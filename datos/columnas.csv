@@ -1,0 +1,109 @@
+tabla,columna,titulo,titulo_en
+elementos,,elementos,elements
+elementos,numero,número atómico,atomic number
+elementos,simbolo,símbolo,symbol
+elementos,nombre,nombre,name
+elementos,nombre_en,nombre (inglés),name (English)
+elementos,masa,masa atómica (u),atomic mass (u)
+elementos,grupo,grupo,group
+elementos,periodo,periodo,period
+elementos,bloque,bloque,block
+elementos,categoria,categoría,category
+elementos,categoria_en,categoría (inglés),category (English)
+elementos,estado,estado a 25 °C,state at 25 °C
+elementos,estado_en,estado a 25 °C (inglés),state at 25 °C (English)
+elementos,electronegatividad,electronegatividad (Pauling),electronegativity (Pauling)
+elementos,configuracion,configuración electrónica,electron configuration
+elementos,radio_pm,radio atómico (pm),atomic radius (pm)
+elementos,ionizacion_eV,energía de ionización (eV),ionization energy (eV)
+elementos,afinidad_eV,afinidad electrónica (eV),electron affinity (eV)
+elementos,oxidacion,estados de oxidación,oxidation states
+elementos,fusion_K,punto de fusión (K),melting point (K)
+elementos,ebullicion_K,punto de ebullición (K),boiling point (K)
+elementos,densidad_g_cm3,densidad (g/cm³),density (g/cm³)
+elementos,descubrimiento,descubrimiento,discovery
+elementos,descubrimiento_en,descubrimiento (inglés),discovery (English)
+elementos,radiactivo,radiactivo,radioactive
+particulas,,partículas,particles
+particulas,simbolo,símbolo,symbol
+particulas,signo,notación,notation
+particulas,nombre,nombre,name
+particulas,nombre_en,nombre (inglés),name (English)
+particulas,tipo,tipo,type
+particulas,tipo_en,tipo (inglés),type (English)
+particulas,generacion,generación,generation
+particulas,masa_MeV,masa (MeV/c²),mass (MeV/c²)
+particulas,carga,carga (e),charge (e)
+particulas,espin,espín,spin
+particulas,vida_s,vida media (s),mean lifetime (s)
+particulas,vida_s_en,vida media (s) (inglés),mean lifetime (s) (English)
+particulas,momento_mag,momento magnético,magnetic moment
+particulas,unidad_mag,unidad del momento,moment unit
+particulas,dipolo_ecm,momento dipolar eléctrico (e·cm),electric dipole moment (e·cm)
+particulas,antiparticula,antipartícula,antiparticle
+particulas,quarks,quarks,quarks
+particulas,nota,nota,note
+particulas,nota_en,nota (inglés),note (English)
+unidades,,unidades,units
+unidades,categoria,magnitud,quantity
+unidades,categoria_en,magnitud (inglés),quantity (English)
+unidades,unidad,símbolo,symbol
+unidades,nombre,nombre,name
+unidades,nombre_en,nombre (inglés),name (English)
+unidades,factor,factor,factor
+unidades,desplazamiento,desplazamiento,offset
+unidades,otros,otros nombres,other names
+constantes,,constantes,constants
+constantes,simbolo,símbolo,symbol
+constantes,nombre,nombre,name
+constantes,nombre_en,nombre (inglés),name (English)
+constantes,valor,valor,value
+constantes,unidad,unidad,unit
+constantes,grupo,grupo,group
+constantes,grupo_en,grupo (inglés),group (English)
+alimentos,,alimentos,foods
+alimentos,nombre,alimento,food
+alimentos,nombre_en,alimento (inglés),food (English)
+alimentos,grupo,grupo,group
+alimentos,grupo_en,grupo (inglés),group (English)
+alimentos,kcal,kcal por 100 g,kcal per 100 g
+alimentos,proteina,proteína (g),protein (g)
+alimentos,grasa,grasa (g),fat (g)
+alimentos,carbohidratos,carbohidratos (g),carbohydrates (g)
+alimentos,fibra,fibra (g),fiber (g)
+alimentos,plato,parte del plato,plate part
+alimentos,plato_en,parte del plato (inglés),plate part (English)
+alimentos,calcio,calcio (mg),calcium (mg)
+alimentos,hierro,hierro (mg),iron (mg)
+alimentos,magnesio,magnesio (mg),magnesium (mg)
+alimentos,fosforo,fósforo (mg),phosphorus (mg)
+alimentos,potasio,potasio (mg),potassium (mg)
+alimentos,sodio,sodio (mg),sodium (mg)
+alimentos,zinc,zinc (mg),zinc (mg)
+alimentos,cobre,cobre (mg),copper (mg)
+alimentos,manganeso,manganeso (mg),manganese (mg)
+alimentos,selenio,selenio (µg),selenium (µg)
+alimentos,vitamina_a,vitamina A (µg EAR),vitamin A (µg RAE)
+alimentos,vitamina_c,vitamina C (mg),vitamin C (mg)
+alimentos,vitamina_d,vitamina D (µg),vitamin D (µg)
+alimentos,vitamina_e,vitamina E (mg),vitamin E (mg)
+alimentos,vitamina_k,vitamina K (µg),vitamin K (µg)
+alimentos,vitamina_b1,vitamina B1 - tiamina (mg),vitamin B1 - thiamin (mg)
+alimentos,vitamina_b2,vitamina B2 - riboflavina (mg),vitamin B2 - riboflavin (mg)
+alimentos,vitamina_b3,vitamina B3 - niacina (mg),vitamin B3 - niacin (mg)
+alimentos,vitamina_b5,vitamina B5 - ácido pantoténico (mg),vitamin B5 - pantothenic acid (mg)
+alimentos,vitamina_b6,vitamina B6 (mg),vitamin B6 (mg)
+alimentos,folato,folato - vitamina B9 (µg EFD),folate - vitamin B9 (µg DFE)
+alimentos,vitamina_b12,vitamina B12 (µg),vitamin B12 (µg)
+alimentos,fdc_id,registro del USDA (FDC ID),USDA record (FDC ID)
+porciones,,porciones,portions
+porciones,alimento,alimento,food
+porciones,alimento_en,alimento (inglés),food (English)
+porciones,medida,medida,measure
+porciones,medida_en,medida (inglés),measure (English)
+porciones,gramos,gramos,grams
+columnas,,columnas,columns
+columnas,tabla,tabla,table
+columnas,columna,columna,column
+columnas,titulo,título,title
+columnas,titulo_en,título (inglés),title (English)

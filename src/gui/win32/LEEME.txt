@@ -1,0 +1,24 @@
+AmazingCalc para Windows — versión portátil
+==========================================
+
+Esta carpeta tiene todo lo necesario y se puede mover o copiar a cualquier sitio, a una memoria
+USB o a otro equipo con Windows. No hay que instalar nada: la calculadora usa siempre la carpeta
+datos que está a su lado. Mueva la carpeta entera, no sólo el programa.
+
+  AmazingCalc.exe     la calculadora con ventanas (doble clic)
+  ncalc.exe           la versión de consola (ncalc, o ncalc -e "2+2")
+  datos\              tablas (elementos, partículas, unidades, constantes, alimentos, porciones
+                      y títulos de columnas). Aquí se guardan también la sesión (sesion.ncp) y
+                      la configuración (ventana.ini), que se crean al cerrar la calculadora
+  ejemplos\           programas de ejemplo (Archivo > Ejecutar archivo de programa)
+
+Acceso directo: clic derecho en AmazingCalc.exe > Mostrar más opciones > Enviar a > Escritorio. Si
+mueve la carpeta, vuelva a crearlo.
+
+Ponga la carpeta donde pueda escribir (Documentos, Escritorio, una USB). En "Archivos de programa"
+Windows no deja guardar la sesión ni los cambios de las tablas.
+
+Al abrirla en otro equipo, Windows puede avisar de que el programa es de un editor desconocido,
+porque no tiene firma digital.
+
+Requisitos: Windows 10 u 11 de 64 bits.

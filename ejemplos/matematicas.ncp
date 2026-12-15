@@ -1,0 +1,45 @@
+# matematicas.ncp — ejemplos del lenguaje de AmazingCalc
+# Ejecutar:  build\ncalc ejemplos\matematicas.ncp
+# o dentro de la consola:  :load ejemplos/matematicas.ncp
+
+# Función de una línea
+hipotenusa(a, b) = sqrt(a^2 + b^2)
+
+# Función con bloque, bucle y return
+func es_primo(n)
+    if n < 2 then return 0 end
+    for d = 2 to sqrt(n)
+        if n % d == 0 then return 0 end
+    end
+    return 1
+end
+
+# Raíz por el método de Newton
+func newton_raiz(x)
+    r = x
+    while abs(r * r - x) > 1e-12
+        r = (r + x / r) / 2
+    end
+    return r
+end
+
+# Tabla de pagos de un préstamo (sistema francés)
+func cuota(capital, tasa_anual, meses)
+    i = tasa_anual / 100 / 12
+    return capital * i / (1 - (1 + i)^-meses)
+end
+
+print("Hipotenusa de 3 y 4:", hipotenusa(3, 4))
+
+lista = ""
+cuenta = 0
+for n = 1 to 50
+    if es_primo(n) then
+        lista = lista + str(n) + " "
+        cuenta = cuenta + 1
+    end
+end
+print("Primos hasta 50 (" + str(cuenta) + "):", lista)
+
+print("Raíz de 2 por Newton:", newton_raiz(2))
+print("Cuota mensual de 30000 al 10% en 300 meses:", round(cuota(30000, 10, 300), 2))

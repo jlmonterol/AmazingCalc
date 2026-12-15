@@ -1,0 +1,47 @@
+simbolo,nombre,valor,unidad,grupo,nombre_en,grupo_en
+c,velocidad de la luz en el vacío,299792458,m/s,Universales,speed of light in vacuum,Universal
+h,constante de Planck,6.62607015e-34,J·s,Universales,Planck constant,Universal
+hbar,constante de Planck reducida,1.054571817e-34,J·s,Universales,reduced Planck constant,Universal
+G,constante de gravitación universal,6.6743e-11,m³/(kg·s²),Universales,Newtonian constant of gravitation,Universal
+mu0,permeabilidad magnética del vacío,1.25663706127e-06,N/A²,Universales,vacuum magnetic permeability,Universal
+eps0,permitividad eléctrica del vacío,8.8541878188e-12,F/m,Universales,vacuum electric permittivity,Universal
+Z0,impedancia característica del vacío,376.730313412,Ω,Universales,characteristic impedance of vacuum,Universal
+e,carga elemental,1.602176634e-19,C,Electromagnéticas,elementary charge,Electromagnetic
+Phi0,cuanto de flujo magnético,2.067833848e-15,Wb,Electromagnéticas,magnetic flux quantum,Electromagnetic
+G0,cuanto de conductancia,7.748091729e-05,S,Electromagnéticas,conductance quantum,Electromagnetic
+KJ,constante de Josephson,483597848400000,Hz/V,Electromagnéticas,Josephson constant,Electromagnetic
+RK,constante de von Klitzing,25812.80745,Ω,Electromagnéticas,von Klitzing constant,Electromagnetic
+muB,magnetón de Bohr,9.2740100657e-24,J/T,Electromagnéticas,Bohr magneton,Electromagnetic
+muN,magnetón nuclear,5.0507837393e-27,J/T,Electromagnéticas,nuclear magneton,Electromagnetic
+alpha,constante de estructura fina,0.0072973525643,,Atómicas y nucleares,fine-structure constant,Atomic and nuclear
+alpha_inv,inversa de la constante de estructura fina,137.035999177,,Atómicas y nucleares,inverse fine-structure constant,Atomic and nuclear
+Rinf,constante de Rydberg,10973731.568157,1/m,Atómicas y nucleares,Rydberg constant,Atomic and nuclear
+a0,radio de Bohr,5.29177210544e-11,m,Atómicas y nucleares,Bohr radius,Atomic and nuclear
+Eh,energía de Hartree,4.359744722206e-18,J,Atómicas y nucleares,Hartree energy,Atomic and nuclear
+me,masa del electrón,9.1093837139e-31,kg,Atómicas y nucleares,electron mass,Atomic and nuclear
+mp,masa del protón,1.67262192595e-27,kg,Atómicas y nucleares,proton mass,Atomic and nuclear
+mn,masa del neutrón,1.67492750056e-27,kg,Atómicas y nucleares,neutron mass,Atomic and nuclear
+mmu,masa del muon,1.883531627e-28,kg,Atómicas y nucleares,muon mass,Atomic and nuclear
+md,masa del deuterón,3.3435837768e-27,kg,Atómicas y nucleares,deuteron mass,Atomic and nuclear
+malpha,masa de la partícula alfa,6.644657345e-27,kg,Atómicas y nucleares,alpha particle mass,Atomic and nuclear
+mp_me,cociente masa del protón / masa del electrón,1836.152673426,,Atómicas y nucleares,proton-electron mass ratio,Atomic and nuclear
+e_me,cociente carga / masa del electrón,-175882000838,C/kg,Atómicas y nucleares,electron charge to mass quotient,Atomic and nuclear
+ge,factor g del electrón,-2.00231930436092,,Atómicas y nucleares,electron g factor,Atomic and nuclear
+gammap,razón giromagnética del protón,267522187.08,1/(s·T),Atómicas y nucleares,proton gyromagnetic ratio,Atomic and nuclear
+re,radio clásico del electrón,2.8179403205e-15,m,Atómicas y nucleares,classical electron radius,Atomic and nuclear
+lambdaC,longitud de onda de Compton,2.42631023538e-12,m,Atómicas y nucleares,Compton wavelength,Atomic and nuclear
+sigmae,sección eficaz de Thomson,6.6524587051e-29,m²,Atómicas y nucleares,Thomson cross section,Atomic and nuclear
+NA,constante de Avogadro,6.02214076e+23,1/mol,Físico-químicas,Avogadro constant,Physico-chemical
+k,constante de Boltzmann,1.380649e-23,J/K,Físico-químicas,Boltzmann constant,Physico-chemical
+R,constante de los gases ideales,8.314462618,J/(mol·K),Físico-químicas,molar gas constant,Physico-chemical
+F,constante de Faraday,96485.33212,C/mol,Físico-químicas,Faraday constant,Physico-chemical
+u,unidad de masa atómica,1.66053906892e-27,kg,Físico-químicas,atomic mass unit,Physico-chemical
+sigma,constante de Stefan-Boltzmann,5.670374419e-08,W/(m²·K⁴),Físico-químicas,Stefan-Boltzmann constant,Physico-chemical
+b,constante de desplazamiento de Wien,0.002897771955,m·K,Físico-químicas,Wien wavelength displacement constant,Physico-chemical
+c1,primera constante de radiación,3.741771852e-16,W·m²,Físico-químicas,first radiation constant,Physico-chemical
+c2,segunda constante de radiación,0.01438776877,m·K,Físico-químicas,second radiation constant,Physico-chemical
+Vm,volumen molar del gas ideal (273.15 K y 101.325 kPa),0.02241396954,m³/mol,Físico-químicas,molar volume of ideal gas (273.15 K and 101.325 kPa),Physico-chemical
+g,aceleración normal de la gravedad,9.80665,m/s²,Valores adoptados,standard acceleration of gravity,Adopted values
+atm,atmósfera normal,101325,Pa,Valores adoptados,standard atmosphere,Adopted values
+eV,electronvoltio,1.602176634e-19,J,Valores adoptados,electronvolt,Adopted values
+T0,cero de la escala Celsius,273.15,K,Valores adoptados,zero of the Celsius scale,Adopted values

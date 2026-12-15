@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=AmazingCalc
+GenericName=Calculadora programable
+Comment=Calculadora científica programable con base de datos de tablas
+Exec=amazingcalc
+Icon=amazingcalc
+Terminal=false
+Categories=Utility;Calculator;
+Keywords=calculadora;calculator;científica;programable;tabla periódica;
+StartupNotify=true
+StartupWMClass=amazingcalc

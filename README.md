@@ -19,6 +19,7 @@ Pomodoro.
 - [Tecnologías utilizadas](#tecnologías-utilizadas)
 - [Arquitectura](#arquitectura)
 - [Estructura del proyecto](#estructura-del-proyecto)
+- [Descargar](#descargar)
 - [Compilar](#compilar)
 - [Guía de uso](#guía-de-uso)
 - [Usar la consola](#usar-la-consola)
@@ -131,7 +132,6 @@ sonidos del Pomodoro se generan en el propio programa, y el icono, con un script
 ```
 AmazingCalc_C/
 ├── README.md                  este archivo
-├── LICENSE                    licencia MIT
 ├── Makefile                   compilación con GNU Make (Windows y Linux)
 ├── build.ps1                  compilación en Windows con WinLibs
 ├── src/
@@ -207,8 +207,7 @@ AmazingCalc_C/
 │   ├── ESPECIFICACION.md      funciones, estado y comparación con Calc98
 │   ├── LENGUAJE.md            referencia del lenguaje de programación
 │   ├── BASE_DE_DATOS.md       tablas, funciones de consulta y edición
-│   ├── FUENTES_ALIMENTOS.md   registro del USDA de cada alimento
-│   └── TRASPASO_LINUX.md      registro de compilación y pruebas en Linux
+│   └── FUENTES_ALIMENTOS.md   registro del USDA de cada alimento
 ├── herramientas/              scripts de PowerShell para el desarrollo
 │   ├── generar_elementos.ps1  crea elementos.csv desde los datos de PubChem
 │   ├── generar_particulas.ps1 crea particulas.csv
@@ -219,13 +218,21 @@ AmazingCalc_C/
 ├── tests/
 │   ├── test_core.c            pruebas del motor
 │   └── test_comunes.c         pruebas de nutrición y Pomodoro
-├── VersionFinalWindows/       versión portátil para Windows, lista para usar
-└── VersionFinalLinux/         versión portátil para Linux, lista para usar
+├── LICENSE                    licencia MIT
+└── .gitignore                 archivos que no se suben al repositorio
 ```
 
 Al compilar se crea `build/` (en Linux, `build/Linux/`). Al usar la calculadora, se crean en `datos/`
 la sesión (`sesion.ncp`) y la configuración (`ventana.ini`). Ninguno se sube al repositorio
-(ver `.gitignore`).
+(ver `.gitignore`), igual que las carpetas portátiles `VersionFinalWindows/` y `VersionFinalLinux/`
+que crea `version-final`.
+
+## Descargar
+
+Los programas listos para usar, sin compilar, están en
+[Releases](https://github.com/jlmonterol/amazingcalc/releases): una carpeta portátil para Windows
+10 u 11 de 64 bits y otra para Linux de 64 bits con GTK 3. Se descomprimen y se usan sin instalar.
+Para otras distribuciones o sistemas, se compila como se explica abajo.
 
 ## Compilar
 
@@ -473,7 +480,6 @@ tablas se pueden editar o ampliar desde **Ver > Tablas** o con cualquier editor 
 - [docs/LENGUAJE.md](docs/LENGUAJE.md): referencia del lenguaje de programación.
 - [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md): tablas, consultas, edición y tablas bilingües.
 - [docs/FUENTES_ALIMENTOS.md](docs/FUENTES_ALIMENTOS.md): fuentes de cada alimento.
-- [docs/TRASPASO_LINUX.md](docs/TRASPASO_LINUX.md): compilación y pruebas en Linux.
 
 ## Origen y licencia de Calc98
 

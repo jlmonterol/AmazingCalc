@@ -1,0 +1,164 @@
+# AmazingCalc — compila con GCC en Linux y con MinGW-w64 (w64devkit / MSYS2) en Windows.
+# En Linux todo lo compilado va a build/Linux (en Windows, a build\), para no mezclarlo.
+#   make          -> consola (build/Linux/ncalc)
+#   make gtk      -> calculadora con ventanas en Linux (build/Linux/amazingcalc, necesita libgtk-3-dev)
+#   make gui      -> calculadora con ventanas en Windows (build/AmazingCalc.exe)
+#   make test     -> pruebas del motor
+#   make escritorio -> build/Linux/amazingcalc.desktop e icono junto al ejecutable (Linux)
+#   make instalar-usuario / desinstalar-usuario  -> menú de aplicaciones del usuario, sin sudo
+#   make version-final -> VersionFinalLinux/: carpeta portátil con ejecutables, tablas e icono
+#   sudo make install / uninstall   (Linux; PREFIX=/usr/local por defecto)
+#   make clean
+
+ifeq ($(origin CC),default)
+  CC := gcc
+endif
+CFLAGS  ?= -std=c11 -O2 -Wall -Wextra -pedantic
+LDLIBS  := -lm
+# Opciones extra de enlace (build.ps1 las usa para evitar rutas con espacios en Windows)
+EXTRA_LDFLAGS ?=
+
+ifeq ($(OS),Windows_NT)
+  EXE   := .exe
+  MKDIR  = if not exist $(BUILD) mkdir $(BUILD)
+  RMDIR  = if exist $(BUILD) rmdir /s /q $(BUILD)
+  TESTRUN = "$(BUILD)/test_core.exe"
+  TESTRUN2 = "$(BUILD)/test_comunes.exe"
+  CLI_LIBS := -lshell32
+else
+  EXE   :=
+  MKDIR  = mkdir -p $(BUILD)
+  RMDIR  = rm -rf $(BUILD)
+  TESTRUN = ./$(BUILD)/test_core
+  TESTRUN2 = ./$(BUILD)/test_comunes
+  CLI_LIBS :=
+endif
+
+CORE_SRC := src/core/lexer.c src/core/parser.c src/core/eval.c \
+            src/core/builtins.c src/core/format.c src/core/db.c src/core/fileio.c \
+            src/core/cplx.c src/core/matrix.c src/core/lang.c src/core/textos_en.c
+CORE_HDR := src/core/calc.h src/core/internal.h
+
+ifeq ($(OS),Windows_NT)
+  BUILD := build
+else
+  BUILD := build/Linux
+endif
+
+all: $(BUILD)/ncalc$(EXE)
+
+$(BUILD)/ncalc$(EXE): $(CORE_SRC) $(CORE_HDR) src/cli/main.c | $(BUILD)
+	$(CC) $(CFLAGS) -Isrc/core -o $@ $(CORE_SRC) src/cli/main.c $(EXTRA_LDFLAGS) $(CLI_LIBS) $(LDLIBS)
+
+$(BUILD)/test_core$(EXE): $(CORE_SRC) $(CORE_HDR) tests/test_core.c | $(BUILD)
+	$(CC) $(CFLAGS) -Isrc/core -o $@ $(CORE_SRC) tests/test_core.c $(EXTRA_LDFLAGS) $(LDLIBS)
+
+# Interfaz gráfica de Windows (API Win32)
+COMMON_SRC := src/gui/common/modos.c src/gui/common/temas.c src/gui/common/textos.c src/gui/common/nutricion.c src/gui/common/pantalla.c src/gui/common/constantes.c src/gui/common/periodica.c src/gui/common/energia.c src/gui/common/cronometro.c src/gui/common/ascii.c src/gui/common/atajos.c src/gui/common/pomodoro.c
+COMMON_HDR := src/gui/common/modos.h src/gui/common/temas.h src/gui/common/textos.h src/gui/common/nutricion.h src/gui/common/pantalla.h src/gui/common/constantes.h src/gui/common/periodica.h src/gui/common/energia.h src/gui/common/cronometro.h src/gui/common/ascii.h src/gui/common/atajos.h src/gui/common/pomodoro.h
+GUI_SRC := src/gui/win32/app.c src/gui/win32/editor.c src/gui/win32/viewers.c src/gui/win32/convert.c src/gui/win32/matrices.c src/gui/win32/tema.c src/gui/win32/opciones.c src/gui/win32/nutricion.c src/gui/win32/constantes.c src/gui/win32/periodica.c src/gui/win32/particulas.c src/gui/win32/detalle.c src/gui/win32/energia.c src/gui/win32/ascii.c src/gui/win32/atajos.c src/gui/win32/micronutrientes.c src/gui/win32/pomodoro.c
+GUI_DEP := src/gui/win32/gui.h src/gui/win32/app.rc src/gui/win32/app.manifest src/gui/win32/app.ico
+
+gui: $(BUILD)/AmazingCalc.exe
+
+$(BUILD)/app_res.o: $(GUI_DEP) | $(BUILD)
+	windres --include-dir src/gui/win32 -o $@ src/gui/win32/app.rc
+
+$(BUILD)/AmazingCalc.exe: $(CORE_SRC) $(CORE_HDR) $(GUI_SRC) $(COMMON_SRC) $(COMMON_HDR) src/gui/win32/gui.h $(BUILD)/app_res.o | $(BUILD)
+	$(CC) $(CFLAGS) -Wno-missing-field-initializers -municode -mwindows -Isrc/core -Isrc/gui/common -o $@ $(CORE_SRC) $(COMMON_SRC) $(GUI_SRC) $(BUILD)/app_res.o $(EXTRA_LDFLAGS) -lcomctl32 -lcomdlg32 -lgdi32 -lshell32 -ldwmapi -luxtheme -lwinmm $(LDLIBS)
+
+# Interfaz gráfica de Linux (GTK 3, la del sistema). GLib usa extensiones de GNU: gnu11.
+GTK_SRC := src/gui/gtk/app.c src/gui/gtk/editor.c src/gui/gtk/viewers.c src/gui/gtk/convert.c src/gui/gtk/matrices.c src/gui/gtk/opciones.c src/gui/gtk/nutricion.c src/gui/gtk/constantes.c src/gui/gtk/periodica.c src/gui/gtk/particulas.c src/gui/gtk/detalle.c src/gui/gtk/energia.c src/gui/gtk/ascii.c src/gui/gtk/atajos.c src/gui/gtk/micronutrientes.c src/gui/gtk/pomodoro.c
+GTK_PKG := gtk+-3.0
+PREFIX  ?= /usr/local
+
+gtk: $(BUILD)/amazingcalc
+
+$(BUILD)/amazingcalc: $(CORE_SRC) $(CORE_HDR) $(GTK_SRC) $(COMMON_SRC) $(COMMON_HDR) src/gui/gtk/gui.h | $(BUILD)
+	$(CC) -std=gnu11 -O2 -Wall -Wextra -Wno-missing-field-initializers -Isrc/core -Isrc/gui/common $(shell pkg-config --cflags $(GTK_PKG)) -o $@ \
+	    $(CORE_SRC) $(COMMON_SRC) $(GTK_SRC) $(shell pkg-config --libs $(GTK_PKG)) $(LDLIBS)
+
+# Acceso directo para usar la versión de build/Linux sin instalarla: el .desktop con la ruta
+# completa del ejecutable y del icono (un ejecutable de Linux no lleva el icono dentro: lo
+# pone el escritorio a partir del .desktop). El icono también va junto al ejecutable.
+APPS_DIR  := $(HOME)/.local/share/applications
+ICONS_DIR := $(HOME)/.local/share/icons/hicolor/256x256/apps
+
+escritorio: $(BUILD)/amazingcalc.desktop $(BUILD)/amazingcalc.png
+
+$(BUILD)/amazingcalc.png: src/gui/gtk/amazingcalc.png | $(BUILD)
+	cp $< $@
+
+$(BUILD)/amazingcalc.desktop: src/gui/gtk/amazingcalc.desktop $(BUILD)/amazingcalc | $(BUILD)
+	sed -e 's|^Exec=.*|Exec="$(CURDIR)/$(BUILD)/amazingcalc"|' \
+	    -e 's|^Icon=.*|Icon=$(CURDIR)/$(BUILD)/amazingcalc.png|' \
+	    -e 's|^\[Desktop Entry\]|&\nPath=$(CURDIR)/$(BUILD)|' $< > $@
+	chmod +x $@
+
+# en el menú de aplicaciones del usuario (sin sudo), apuntando a la versión de build/Linux
+instalar-usuario: escritorio
+	install -Dm644 $(BUILD)/amazingcalc.png $(ICONS_DIR)/amazingcalc.png
+	install -Dm755 $(BUILD)/amazingcalc.desktop $(APPS_DIR)/amazingcalc.desktop
+	rm -f $(APPS_DIR)/nuevacalc.desktop $(ICONS_DIR)/nuevacalc.png   # el nombre anterior a la 1.0
+	-update-desktop-database $(APPS_DIR) 2>/dev/null
+	-gtk-update-icon-cache -q -t $(HOME)/.local/share/icons/hicolor 2>/dev/null
+
+desinstalar-usuario:
+	rm -f $(APPS_DIR)/amazingcalc.desktop $(ICONS_DIR)/amazingcalc.png
+	-update-desktop-database $(APPS_DIR) 2>/dev/null
+
+# Versión portátil: se puede mover a cualquier sitio u otro equipo. La calculadora usa la
+# carpeta datos/ que tiene al lado (y guarda ahí la sesión y la configuración). Sólo lleva las
+# tablas .csv, no la sesión ni la configuración de quien la compila. Si la carpeta ya existe,
+# se actualizan los programas y los ejemplos, y se copian las tablas que falten; las distintas
+# de las del proyecto no se pisan (pueden tener cambios del usuario), pero se avisa.
+DIST := VersionFinalLinux
+
+version-final: $(BUILD)/amazingcalc $(BUILD)/ncalc
+	mkdir -p $(DIST)/datos $(DIST)/ejemplos
+	rm -f $(DIST)/nuevacalc $(DIST)/nuevacalc.png   # el nombre anterior a la 1.0
+	cp $(BUILD)/amazingcalc $(BUILD)/ncalc src/gui/gtk/crear-acceso-directo.sh $(DIST)/
+	strip $(DIST)/amazingcalc $(DIST)/ncalc
+	-chmod 755 $(DIST)/amazingcalc $(DIST)/ncalc $(DIST)/crear-acceso-directo.sh 2>/dev/null
+	cp src/gui/gtk/amazingcalc.png src/gui/gtk/LEEME.txt $(DIST)/
+	cp ejemplos/*.ncp $(DIST)/ejemplos/
+	@for f in datos/*.csv; do \
+	    if [ ! -e $(DIST)/$$f ]; then cp $$f $(DIST)/$$f; \
+	    elif ! cmp -s $$f $(DIST)/$$f; then echo "Aviso: $(DIST)/$$f es distinta de $$f y no se reemplaza (puede tener cambios del usuario; bórrela para poner la del proyecto)"; fi; \
+	done
+	@echo "Lista: $(DIST)/ (se puede mover o copiar entera)"
+
+install: $(BUILD)/amazingcalc $(BUILD)/ncalc
+	install -Dm755 $(BUILD)/amazingcalc $(DESTDIR)$(PREFIX)/bin/amazingcalc
+	install -Dm755 $(BUILD)/ncalc $(DESTDIR)$(PREFIX)/bin/ncalc
+	install -Dm644 src/gui/gtk/amazingcalc.desktop $(DESTDIR)$(PREFIX)/share/applications/amazingcalc.desktop
+	install -Dm644 src/gui/gtk/amazingcalc.png $(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/amazingcalc.png
+	install -Dm644 datos/elementos.csv $(DESTDIR)$(PREFIX)/share/amazingcalc/elementos.csv
+	install -Dm644 datos/unidades.csv $(DESTDIR)$(PREFIX)/share/amazingcalc/unidades.csv
+	install -Dm644 datos/alimentos.csv $(DESTDIR)$(PREFIX)/share/amazingcalc/alimentos.csv
+	install -Dm644 datos/porciones.csv $(DESTDIR)$(PREFIX)/share/amazingcalc/porciones.csv
+	install -Dm644 datos/constantes.csv $(DESTDIR)$(PREFIX)/share/amazingcalc/constantes.csv
+	install -Dm644 datos/particulas.csv $(DESTDIR)$(PREFIX)/share/amazingcalc/particulas.csv
+	install -Dm644 datos/columnas.csv $(DESTDIR)$(PREFIX)/share/amazingcalc/columnas.csv
+
+uninstall:
+	rm -f $(DESTDIR)$(PREFIX)/bin/amazingcalc $(DESTDIR)$(PREFIX)/bin/ncalc
+	rm -f $(DESTDIR)$(PREFIX)/share/applications/amazingcalc.desktop
+	rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/amazingcalc.png
+	rm -rf $(DESTDIR)$(PREFIX)/share/amazingcalc
+
+# la parte común de las interfaces (nutrientes y Pomodoro), sin ventanas
+$(BUILD)/test_comunes$(EXE): $(CORE_SRC) $(CORE_HDR) $(COMMON_SRC) $(COMMON_HDR) tests/test_comunes.c | $(BUILD)
+	$(CC) $(CFLAGS) -Wno-missing-field-initializers -Isrc/core -Isrc/gui/common -o $@ $(CORE_SRC) $(COMMON_SRC) tests/test_comunes.c $(EXTRA_LDFLAGS) $(LDLIBS)
+
+test: $(BUILD)/test_core$(EXE) $(BUILD)/test_comunes$(EXE)
+	$(TESTRUN)
+	$(TESTRUN2)
+
+$(BUILD):
+	$(MKDIR)
+
+clean:
+	$(RMDIR)
+
+.PHONY: all gui gtk version-final escritorio instalar-usuario desinstalar-usuario install uninstall test clean

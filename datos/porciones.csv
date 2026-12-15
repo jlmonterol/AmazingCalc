@@ -1,0 +1,85 @@
+alimento,medida,gramos,alimento_en,medida_en
+Huevo entero crudo,1 huevo grande,50,"Whole egg, raw",1 large egg
+Huevo cocido (duro),1 huevo grande,50,"Egg, hard-boiled",1 large egg
+Huevo frito,1 huevo grande,46,"Egg, fried",1 large egg
+Huevo revuelto,1 huevo grande,61,"Egg, scrambled",1 large egg
+Clara de huevo,1 clara grande,33,Egg white,1 large egg white
+Leche entera,1 taza,244,Whole milk,1 cup
+Leche descremada,1 taza,245,Skim milk,1 cup
+Yogur natural entero,1 taza,245,Plain whole-milk yogurt,1 cup
+Yogur griego natural descremado,1 envase,170,Plain non-fat Greek yogurt,1 container
+Queso cheddar,1 rebanada (1 oz),28.35,Cheddar cheese,1 slice (1 oz)
+Queso cheddar,1 taza rallado,113,Cheddar cheese,"1 cup, shredded"
+Queso mozzarella,1 rebanada (1 oz),28.35,Mozzarella cheese,1 slice (1 oz)
+Queso fresco,1 trozo (1 oz),28.35,Queso fresco,1 piece (1 oz)
+Queso blanco,1 trozo (1 oz),28.35,Queso blanco,1 piece (1 oz)
+Queso parmesano,1 cucharada rallado,5,Parmesan cheese,"1 tablespoon, grated"
+Queso cottage,1 taza,226,Cottage cheese,1 cup
+Mantequilla,1 cucharada,14.2,Butter,1 tablespoon
+Mantequilla,1 cucharadita,4.7,Butter,1 teaspoon
+Pechuga de pollo asada (sin piel),1/2 pechuga,86,"Chicken breast, roasted (skinless)",1/2 breast
+Pechuga de pollo asada (sin piel),1 taza picada,140,"Chicken breast, roasted (skinless)","1 cup, chopped"
+Muslo de pollo asado (sin piel),1 muslo,116,"Chicken thigh, roasted (skinless)",1 thigh
+Carne de res molida 85% magra (cocida),1 hamburguesa (3 oz),85,Ground beef 85% lean (cooked),1 patty (3 oz)
+Lomo de cerdo asado (magro),1 porción (3 oz),85,"Pork tenderloin, roasted (lean)",1 serving (3 oz)
+Atún en agua (escurrido),1 lata,165,Tuna in water (drained),1 can
+Atún en agua (escurrido),1 porción (3 oz),85,Tuna in water (drained),1 serving (3 oz)
+Salmón cocido,1 porción (3 oz),85,"Salmon, cooked",1 serving (3 oz)
+Tilapia cocida,1 filete,87,"Tilapia, cooked",1 fillet
+Camarones cocidos,1 porción (3 oz),85,"Shrimp, cooked",1 serving (3 oz)
+Arroz blanco cocido,1 taza,158,"White rice, cooked",1 cup
+Arroz integral cocido,1 taza,195,"Brown rice, cooked",1 cup
+Avena en hojuelas,1 taza,81,Rolled oats,1 cup
+Avena en hojuelas,1/2 taza,40.5,Rolled oats,1/2 cup
+Pasta cocida,1 taza,140,"Pasta, cooked",1 cup
+Pan blanco,1 rebanada,25,White bread,1 slice
+Pan integral,1 rebanada,32,Whole-wheat bread,1 slice
+Tortilla de maíz,1 tortilla,26,Corn tortilla,1 tortilla
+Quinua cocida,1 taza,185,"Quinoa, cooked",1 cup
+Maíz dulce cocido,1 taza,164,"Sweet corn, cooked",1 cup
+Papa cocida (sin piel),1 taza en cubos,156,"Potato, boiled (peeled)","1 cup, diced"
+Papas fritas,1 porción pequeña,71,French fries,1 small serving
+Batata (camote) horneada,1 mediana,114,"Sweet potato, baked",1 medium
+Yuca cruda,1 taza,206,"Cassava, raw",1 cup
+Plátano cocido,1 taza en rodajas,137,"Plantain, cooked","1 cup, sliced"
+Lentejas cocidas,1 taza,198,"Lentils, cooked",1 cup
+Frijoles negros cocidos,1 taza,172,"Black beans, cooked",1 cup
+Frijoles rojos cocidos,1 taza,177,"Kidney beans, cooked",1 cup
+Garbanzos cocidos,1 taza,164,"Chickpeas, cooked",1 cup
+Arvejas (guisantes) cocidas,1 taza,160,"Green peas, cooked",1 cup
+Tofu firme,1/2 taza,126,Firm tofu,1/2 cup
+Maní tostado (sin sal),1 puñado (1 oz),28.35,"Peanuts, dry-roasted (unsalted)",1 handful (1 oz)
+Maní tostado (sin sal),1 taza,146,"Peanuts, dry-roasted (unsalted)",1 cup
+Mantequilla de maní,1 cucharada,16,Peanut butter,1 tablespoon
+Almendras,1 puñado (1 oz; 23 almendras),28.35,Almonds,1 handful (1 oz; 23 almonds)
+Almendras,1 almendra,1.2,Almonds,1 almond
+Almendras,1 taza,143,Almonds,1 cup
+Nueces,1 puñado (1 oz; 14 mitades),28.35,Walnuts,1 handful (1 oz; 14 halves)
+Nueces,1 taza picada,117,Walnuts,"1 cup, chopped"
+Marañón (anacardo),1 puñado (1 oz),28.35,Cashews,1 handful (1 oz)
+Pistachos,1 puñado (1 oz; 49 pistachos),28.35,Pistachios,1 handful (1 oz; 49 pistachios)
+Semillas de chía,1 cucharada,12,Chia seeds,1 tablespoon
+Banano,1 mediano,118,Banana,1 medium
+Manzana (con piel),1 mediana,182,Apple (with skin),1 medium
+Naranja,1 mediana,131,Orange,1 medium
+Aguacate,1 entero,201,Avocado,1 whole
+Fresas,1 taza,144,Strawberries,1 cup
+Mango,1 taza en trozos,165,Mango,"1 cup, pieces"
+Papaya,1 taza en cubos,140,Papaya,"1 cup, diced"
+Piña,1 taza en trozos,165,Pineapple,"1 cup, pieces"
+Uvas,1 taza,151,Grapes,1 cup
+Sandía,1 taza en cubos,152,Watermelon,"1 cup, diced"
+Brócoli,1 taza picado,91,Broccoli,"1 cup, chopped"
+Zanahoria,1 mediana,61,Carrot,1 medium
+Tomate,1 mediano,123,Tomato,1 medium
+Lechuga romana,1 taza picada,47,Romaine lettuce,"1 cup, chopped"
+Espinaca,1 taza,30,Spinach,1 cup
+Cebolla,1 mediana,110,Onion,1 medium
+Pepino (con piel),1 taza en rodajas,104,Cucumber (with peel),"1 cup, sliced"
+Aceite de oliva,1 cucharada,13.5,Olive oil,1 tablespoon
+Aceite de oliva,1 cucharadita,4.5,Olive oil,1 teaspoon
+Aceite vegetal,1 cucharada,13.6,Vegetable oil,1 tablespoon
+Azúcar blanca,1 cucharadita,4.2,White sugar,1 teaspoon
+Azúcar blanca,1 cucharada,12.6,White sugar,1 tablespoon
+Miel,1 cucharada,21,Honey,1 tablespoon
+Chocolate oscuro 70-85%,1 onza,28.35,Dark chocolate 70-85%,1 ounce

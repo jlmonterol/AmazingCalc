@@ -1,0 +1,22 @@
+AmazingCalc para Linux — versión portátil
+========================================
+
+Esta carpeta tiene todo lo necesario y se puede mover o copiar a cualquier sitio o a otro
+equipo con Linux: la calculadora usa siempre la carpeta datos/ que está a su lado.
+
+  amazingcalc                la calculadora con ventanas (doble clic, o ./amazingcalc)
+  ncalc                      la versión de consola (./ncalc, ./ncalc -e "2+2")
+  datos/                     tablas (elementos, partículas, unidades, constantes, alimentos,
+                             porciones y títulos de columnas). Aquí se guardan también la
+                             sesión (sesion.ncp) y la configuración (ventana.ini)
+  ejemplos/                  programas de ejemplo (Archivo > Ejecutar archivo de programa)
+  amazingcalc.png            icono
+  crear-acceso-directo.sh    pone AmazingCalc con su icono en el menú de aplicaciones
+
+Menú de aplicaciones: ejecute ./crear-acceso-directo.sh. Si mueve la carpeta, vuelva a
+ejecutarlo desde el sitio nuevo. Para quitarlo: ./crear-acceso-directo.sh quitar
+
+Requisitos del otro equipo: Linux de 64 bits (x86-64) con GTK 3, que traen casi todas las
+distribuciones de escritorio, y la biblioteca C (glibc) 2.38 o más nueva: Ubuntu 24.04,
+Zorin OS 18, Linux Mint 22, Debian 13, Fedora 39 o posteriores. En distribuciones más antiguas
+hay que compilarla allí con "make gtk".
