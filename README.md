@@ -26,7 +26,6 @@ fechas, calculadora nutricional con vitaminas y minerales, y un Pomodoro.
 - [Pruebas](#pruebas)
 - [Datos y fuentes](#datos-y-fuentes)
 - [Documentación](#documentación)
-- [Origen y licencia de Calc98](#origen-y-licencia-de-calc98)
 - [Licencia](#licencia)
 
 ## Concepto
@@ -517,14 +516,6 @@ tablas se pueden editar o ampliar desde **Herramientas > Tablas** o con cualquie
 - [docs/LENGUAJE.md](docs/LENGUAJE.md): referencia del lenguaje de programación.
 - [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md): tablas, consultas, edición y tablas bilingües.
 - [docs/FUENTES_ALIMENTOS.md](docs/FUENTES_ALIMENTOS.md): fuentes de cada alimento.
-
-## Origen y licencia de Calc98
-
-AmazingCalc es un proyecto **original e independiente**. Se inspira en las funciones de Calc98, de
-Flow Simulation Limited, y respeta su licencia: no se descompiló, desensambló ni se aplicó ingeniería
-inversa a Calc98, y no se usan sus recursos, archivos de datos, nombre ni marca. Sólo sirvieron de
-referencia su documentación de ayuda y su comportamiento visible. Todo el código, el diseño y los
-datos son propios o vienen de las fuentes públicas citadas arriba.
 
 ## Licencia
 
