@@ -9,6 +9,9 @@
  *   energia.c   calorías y proteína (fórmulas en ../common/energia.c)
  *   micronutrientes.c vitaminas y minerales de un alimento y del plato
  *   pomodoro.c  Pomodoro: ventana y avisos (lógica en ../common/pomodoro.c)
+ *   graficas.c  gráficas de funciones con cairo (escalas y análisis en ../common/graficas.c)
+ *   fechas.c    calculadora de fechas (textos en ../common/calendario.c)
+ *   acerca.c    ventana Acerca de (datos en ../../core/version.h)
  *   matrices.c  cuadrícula para escribir y ver matrices
  *   constantes.c constantes físicas: lista, búsqueda y editor (datos en ../common/constantes.c)
  *   opciones.c  ventana Opciones (idioma, tema y pantalla: ../common/pantalla.c)
@@ -50,6 +53,8 @@ typedef struct {
     GtkWidget   *shortcuts;     /* atajos de teclado */
     GtkWidget   *micro;         /* vitaminas y minerales */
     GtkWidget   *pomodoro;      /* Pomodoro */
+    GtkWidget   *graphs;        /* gráficas de funciones */
+    GtkWidget   *dates;         /* calculadora de fechas */
     int          landscape;     /* teclado horizontal: funciones a la izquierda, números a la derecha */
     int          logic;         /* Logic (modos.h): algebraica, como se introduce o RPN */
     int          autoparen;     /* completar los paréntesis que faltan al calcular */
@@ -140,6 +145,12 @@ void micro_update(int food, double grams);   /* otro alimento, otra cantidad (-1
 void pomodoro_show(void);                /* Pomodoro (pomodoro.c) */
 void pomodoro_relabel(void);
 int  pomodoro_active(void);              /* 1 si hay un Pomodoro en marcha, en pausa o esperando */
+void graphs_show(void);                  /* gráficas de funciones (graficas.c) */
+void graphs_relabel(void);
+void graphs_theme(void);                 /* cambió el tema: vuelve a dibujar */
+void dates_show(void);                   /* calculadora de fechas (fechas.c) */
+void dates_relabel(void);
+void about_show(void);                   /* Acerca de (acerca.c), modal */
 /* panel de matrices dentro de la pantalla (matrices.c) */
 GtkWidget *matrix_create(void);          /* crea el panel; se muestra con matrix_set_visible */
 void matrix_set_visible(int visible);    /* sólo en el modo Matrices */

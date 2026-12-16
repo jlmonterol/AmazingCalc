@@ -1,5 +1,5 @@
-/* periodica.h — datos y disposición de las ventanas gráficas Ver > Tabla periódica y
- * Ver > Partículas elementales, comunes a las interfaces Win32 y GTK. Los datos salen de las
+/* periodica.h — datos y disposición de las ventanas gráficas Herramientas > Tabla periódica y
+ * Herramientas > Partículas elementales, comunes a las interfaces Win32 y GTK. Los datos salen de las
  * tablas datos/elementos.csv y datos/particulas.csv (las mismas de buscar(...)); aquí sólo se
  * decide dónde va cada uno, su color y qué muestra su ficha de datos.
  *

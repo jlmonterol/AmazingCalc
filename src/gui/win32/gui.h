@@ -9,6 +9,9 @@
  *   energia.c   calorías y proteína (fórmulas en ../common/energia.c)
  *   micronutrientes.c vitaminas y minerales de un alimento y del plato
  *   pomodoro.c  Pomodoro: ventana y avisos (lógica en ../common/pomodoro.c)
+ *   graficas.c  gráficas de funciones con GDI+ (escalas y análisis en ../common/graficas.c)
+ *   fechas.c    calculadora de fechas (textos en ../common/calendario.c)
+ *   acerca.c    ventana Acerca de (datos en ../../core/version.h)
  *   constantes.c constantes físicas y su editor (datos en ../common/constantes.c)
  *   matrices.c  panel de matrices (cuadrícula) de la ventana principal
  *   opciones.c  ventana de opciones: idioma, tema y pantalla (../common/pantalla.c)
@@ -50,7 +53,7 @@ typedef struct {
     Calc     *calc;                /* el motor de cálculo */
     UINT      dpi;                 /* resolución actual (96 = 100 %) */
     HWND      main, editor, tables, memory, convert, nutrition, options, constants, periodic, particles, detail, energy,
-              ascii, shortcuts, micro, pomodoro;   /* ventanas (NULL = cerrada) */
+              ascii, shortcuts, micro, pomodoro, graphs, dates;   /* ventanas (NULL = cerrada) */
     HWND      matrix;     /* panel de matrices dentro de la ventana principal (visible en el modo Matrices) */
     HFONT     font_ui, font_button, font_input, font_result, font_mono; /* fuentes, ver fonts_create */
     PrintTarget print_target;      /* adónde va print() */
@@ -174,6 +177,15 @@ void     pomodoro_relabel(void);
 void     pomodoro_fonts_changed(void);
 void     pomodoro_tick(void);               /* temporizador TIMER_POMODORO */
 int      pomodoro_active(void);             /* 1 si hay un Pomodoro en marcha, en pausa o esperando */
+void     graphs_show(void);                 /* gráficas de funciones (graficas.c) */
+void     graphs_relabel(void);
+void     graphs_fonts_changed(void);
+void     graphs_theme(void);                /* cambió el tema: vuelve a pintar */
+void     graphs_shutdown(void);             /* al salir: libera GDI+ */
+void     dates_show(void);                  /* calculadora de fechas (fechas.c) */
+void     dates_relabel(void);
+void     dates_fonts_changed(void);
+void     about_show(void);                  /* Acerca de (acerca.c), modal */
 /* panel de matrices (matrices.c) */
 void     matrix_create(HWND parent);        /* crea el panel (oculto) dentro de la ventana principal */
 int      matrix_height(int width);          /* alto que necesita el panel para mostrar todo */

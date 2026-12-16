@@ -1,4 +1,4 @@
-/* periodica.c — ventana Ver > Tabla periódica (Win32): los 118 elementos dibujados en su lugar,
+/* periodica.c — ventana Herramientas > Tabla periódica (Win32): los 118 elementos dibujados en su lugar,
  * con el color de su categoría (y el símbolo de radiactividad en los que no tienen isótopos
  * estables). Un clic abre la ficha con todos los datos del elemento (detalle.c); doble clic (o Enter, o el botón) inserta su masa en la
  * calculadora. Las flechas recorren los elementos (y la ficha, si está abierta, los sigue).

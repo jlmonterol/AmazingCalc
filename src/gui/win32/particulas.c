@@ -1,4 +1,4 @@
-/* particulas.c — ventana Ver > Partículas elementales (Win32): las partículas del modelo
+/* particulas.c — ventana Herramientas > Partículas elementales (Win32): las partículas del modelo
  * estándar y los hadrones más comunes dibujados como círculos, agrupados por secciones
  * (quarks, leptones, bosones, bariones y mesones) y coloreados por tipo. Un clic abre la ficha
  * con todos sus datos (detalle.c); doble clic (o Enter) inserta su masa en MeV/c². El

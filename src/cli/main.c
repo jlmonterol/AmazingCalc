@@ -4,12 +4,13 @@
  *   ncalc -e "2+2"        evalúa una expresión o programa y termina
  *   ncalc programa.ncp    ejecuta un archivo de programa
  *
- * El idioma de los mensajes se elige con la variable de entorno NCALC_IDIOMA=en (o es) o, en el
- * modo interactivo, con el comando :idioma en | es.
+ * Los mensajes salen en inglés; NCALC_IDIOMA=es los pone en español y, en el modo interactivo,
+ * se cambia con el comando :idioma en | es.
  */#ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L
 #endif
 #include "calc.h"
+#include "version.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -109,7 +110,7 @@ static const CalcText CLI_TEXTS[] = {
     { "  comando desconocido: :%s  (:help para ayuda)\n", "  unknown command: :%s  (:help for help)\n" },
     { "  uso: :idioma es | en", "  usage: :idioma es | en" },
     { "  idioma: español", "  language: English" },
-    { "AmazingCalc 1.0 — calculadora programable (:help para ayuda, :quit para salir)", "AmazingCalc 1.0 — programmable calculator (:help for help, :quit to exit)" },
+    { "%s %s — calculadora programable (:help para ayuda, :quit para salir)", "%s %s — programmable calculator (:help for help, :quit to exit)" },
     { "aviso: %s\n", "warning: %s\n" },
     { "uso: ncalc [-e \"expresión\" | programa.ncp]", "usage: ncalc [-e \"expression\" | program.ncp]" },
 };
@@ -256,7 +257,8 @@ static int repl(Calc *c)
     char *buf = NULL;     /* programa de varias líneas en construcción */
     size_t len = 0;
 
-    puts(T("AmazingCalc 1.0 — calculadora programable (:help para ayuda, :quit para salir)"));
+    printf(T("%s %s — calculadora programable (:help para ayuda, :quit para salir)"), AC_NAME, AC_VERSION);
+    putchar('\n');
     for (;;) {
         if (buf) printf("%*s ... ", (int)strlen(status_line(c)) + 1, "");
         else printf("[%s] > ", status_line(c));
@@ -372,8 +374,8 @@ int main(int argc, char **argv)
     if (wargv) LocalFree(wargv);
 #endif
     calc_add_texts(CLI_TEXTS, sizeof CLI_TEXTS / sizeof CLI_TEXTS[0]);
-    const char *lang = getenv("NCALC_IDIOMA");
-    if (lang && !strncmp(lang, "en", 2)) calc_set_language(CALC_LANG_EN);
+    const char *lang = getenv("NCALC_IDIOMA");   /* en inglés salvo NCALC_IDIOMA=es */
+    calc_set_language(lang && !strncmp(lang, "es", 2) ? CALC_LANG_ES : CALC_LANG_EN);
     Calc *c = calc_new();
     if (!c) { fprintf(stderr, "%s\n", T("memoria insuficiente")); return 1; }
     calc_set_print(c, on_print, NULL);

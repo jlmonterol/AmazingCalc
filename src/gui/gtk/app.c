@@ -91,18 +91,16 @@ static const char HELP_TEXT[] =
     "Funciones propias:  f(x) = x^2 + 1\n"
     "Programas (if, while, for, func...):  Archivo > Editor de programas\n\n"
     "Tablas:  buscar(\"elementos\", \"simbolo\", \"Fe\", \"masa\")\n"
-    "              dato(\"elementos\", 79, \"nombre\")      Ver > Tablas\n\n"
+    "              dato(\"elementos\", 79, \"nombre\")      Herramientas > Tablas\n\n"
     "Lógica:  Modo > algebraica, como se introduce (1 + 2 × 3 = 9) o RPN con pila (Ctrl+R)\n"
-    "Ver > Tabla periódica (Ctrl+P) · Partículas (Ctrl+Mayús+P) · Tabla ASCII (Ctrl+Mayús+A)\n"
-        "Shift (⇧ o F2): segunda función de las teclas · Ver > Atajos de teclado (Ctrl+Mayús+K)\n"
+    "Herramientas > Tabla periódica (Ctrl+P) · Partículas (Ctrl+Mayús+P) · Tabla ASCII (Ctrl+Mayús+A)\n"
+        "Shift (⇧ o F2): segunda función de las teclas · Herramientas > Atajos de teclado (Ctrl+Mayús+K)\n"
         "Modo Tiempo: cronómetro (→ inicio, ← parar, ↑ vuelta, ↓ a cero), cuenta y ahora (F4)\n"
-        "Ver > Pomodoro (Ctrl+D): períodos de estudio y descanso con aviso y sonido\n\n"
+        "Herramientas > Pomodoro (Ctrl+D): períodos de estudio y descanso con aviso y sonido\n"
+        "Herramientas > Gráficas (Ctrl+Mayús+G): funciones y su análisis · Fechas (Ctrl+Mayús+D): diferencia entre fechas\n\n"
     "Teclas:  Enter = calcular · Esc = borrar · ↑ ↓ = entradas anteriores\n"
     "Las funciones y variables se guardan al salir.\n\n"
     "Documentación completa en la carpeta docs/.";
-static const char ABOUT_TEXT[] =
-    "AmazingCalc 1.0\n\nCalculadora científica programable, escrita desde cero en C.\n"
-    "Motor portable (Windows y Linux) con lenguaje de programación y base de datos de tablas.";
 
 /* ======================================================================
  * Textos traducibles
@@ -391,6 +389,7 @@ void app_set_theme(ThemeId id)
     if (g.main) theme_load_css();   /* el CSS se aplica solo a todas las ventanas abiertas */
     periodic_theme();    /* se dibujan con los colores del tema */
     particles_theme();
+    graphs_theme();
 }
 
 /* ======================================================================
@@ -599,17 +598,6 @@ static char *config_path(void)
     return g_build_filename(g.data_dir, "ventana.ini", NULL);
 }
 
-/* idioma por omisión: el del sistema (LANG/LANGUAGE); español si no es otro idioma conocido */
-static int system_language(void)
-{
-    const char *const *names = g_get_language_names();
-    for (; *names; names++) {
-        if (!strcmp(*names, "C") || !strcmp(*names, "POSIX")) continue;
-        return strncmp(*names, "es", 2) == 0 ? CALC_LANG_ES : CALC_LANG_EN;
-    }
-    return CALC_LANG_ES;
-}
-
 /* lee ventana.ini; las claves que faltan quedan con su valor por omisión */
 static void config_load(Config *cf)
 {
@@ -617,7 +605,8 @@ static void config_load(Config *cf)
     cf->w = cf->h = 0;
     cf->angle = ANG_DEG; cf->base = 10; cf->fmt = FMT_NORMAL; cf->digits = 12; cf->top = 0;
     cf->mode = -1; cf->basen = 12; cf->word = 32; cf->sign = 1; cf->fden = 10000; cf->fmixed = 1;
-    cf->lang = system_language(); cf->theme = THEME_LIGHT; cf->mem = 0;
+    cf->lang = CALC_LANG_EN;   /* la primera vez, en inglés; se cambia en Opciones */
+    cf->theme = THEME_LIGHT; cf->mem = 0;
     g.logic = LOGIC_ALGEBRAIC;
     g.autoparen = 1;
     char *path = config_path();
@@ -1816,6 +1805,8 @@ static void cmd_periodic(GtkMenuItem *it, gpointer ud)  { (void)it; (void)ud; pe
 static void cmd_particles(GtkMenuItem *it, gpointer ud) { (void)it; (void)ud; particles_show(); }
 static void cmd_energy(GtkMenuItem *it, gpointer ud) { (void)it; (void)ud; energy_show(); }
 static void cmd_pomodoro(GtkMenuItem *it, gpointer ud) { (void)it; (void)ud; pomodoro_show(); }
+static void cmd_graphs(GtkMenuItem *it, gpointer ud)   { (void)it; (void)ud; graphs_show(); }
+static void cmd_dates(GtkMenuItem *it, gpointer ud)    { (void)it; (void)ud; dates_show(); }
 /* Ver > Cuadrícula de matrices: pasa al modo Matrices y lleva el foco a la cuadrícula */
 static void cmd_matrix(GtkMenuItem *it, gpointer ud)
 {
@@ -1896,7 +1887,7 @@ static void cmd_help(GtkMenuItem *it, gpointer ud)
 static void cmd_about(GtkMenuItem *it, gpointer ud)
 {
     (void)it; (void)ud;
-    app_message(g.main, GTK_MESSAGE_INFO, T("Acerca de AmazingCalc"), T(ABOUT_TEXT));
+    about_show();
 }
 
 /* ---------- guardar y cargar datos, teclado horizontal, valores de fábrica ---------- */
@@ -2290,27 +2281,36 @@ static GtkWidget *build_menu(void)
     add_separator(m);
     for (int i = 0; i < 6; i++) mi_dig[i] = add_check(m, NULL, 1, G_CALLBACK(on_digits), DIGIT_CHOICES[i]);
 
+    /* Ver: lo que cambia la ventana de la calculadora */
     m = add_menu(bar, "&Ver");
-    add_cmd(m, "&Tablas...\tCtrl+T", G_CALLBACK(cmd_tables), CMD_TABLES);
     add_cmd(m, "&Memoria y funciones...\tCtrl+M", G_CALLBACK(cmd_memory), CMD_MEMORY);
-    add_cmd(m, "&Conversión de unidades...\tCtrl+U", G_CALLBACK(cmd_convert), CMD_CONVERT);
     add_cmd(m, "Cuadrícula de matri&ces\tCtrl+K", G_CALLBACK(cmd_matrix), CMD_MATRIX);
-    add_cmd(m, "Calculadora &nutricional...\tCtrl+N", G_CALLBACK(cmd_nutrition), CMD_NUTRITION);
-    add_cmd(m, "Calorías y p&roteína...\tCtrl+G", G_CALLBACK(cmd_energy), CMD_ENERGY);
-    add_cmd(m, "Constantes &físicas...\tCtrl+F", G_CALLBACK(cmd_constants), CMD_CONSTANTS);
-    add_cmd(m, "Tabla &periódica...\tCtrl+P", G_CALLBACK(cmd_periodic), CMD_PERIODIC);
-    add_cmd(m, "P&artículas elementales...", G_CALLBACK(cmd_particles), CMD_PARTICLES);
-    add_cmd(m, "Pomo&doro...", G_CALLBACK(cmd_pomodoro), CMD_POMODORO);
-    add_cmd(m, "Tabla A&SCII...", G_CALLBACK(cmd_ascii), CMD_ASCII);
     add_separator(m);
     add_cmd(m, "&Limpiar historial", G_CALLBACK(cmd_clear_history), CMD_CLEARHIST);
     mi_top = add_check(m, "Siempre &visible", 0, G_CALLBACK(on_topmost), 0);
     cmd_items[CMD_TOPMOST] = mi_top;
     mi_landscape = add_check(m, "Teclado &horizontal", 0, G_CALLBACK(on_landscape), 0);
     cmd_items[CMD_LANDSCAPE] = mi_landscape;
+
+    /* Herramientas: datos y ciencia, gráficas y fechas, nutrición, Pomodoro, configuración */
+    m = add_menu(bar, "&Herramientas");
+    add_cmd(m, "&Tablas...\tCtrl+T", G_CALLBACK(cmd_tables), CMD_TABLES);
+    add_cmd(m, "&Conversión de unidades...\tCtrl+U", G_CALLBACK(cmd_convert), CMD_CONVERT);
+    add_cmd(m, "Constantes &físicas...\tCtrl+F", G_CALLBACK(cmd_constants), CMD_CONSTANTS);
+    add_cmd(m, "Tabla &periódica...\tCtrl+P", G_CALLBACK(cmd_periodic), CMD_PERIODIC);
+    add_cmd(m, "P&artículas elementales...", G_CALLBACK(cmd_particles), CMD_PARTICLES);
+    add_cmd(m, "Tabla A&SCII...", G_CALLBACK(cmd_ascii), CMD_ASCII);
+    add_separator(m);
+    add_cmd(m, "&Gráficas de funciones...", G_CALLBACK(cmd_graphs), CMD_GRAPHS);
+    add_cmd(m, "Calculadora de f&echas...", G_CALLBACK(cmd_dates), CMD_DATES);
+    add_separator(m);
+    add_cmd(m, "Calculadora &nutricional...\tCtrl+N", G_CALLBACK(cmd_nutrition), CMD_NUTRITION);
+    add_cmd(m, "Calculadora de calorías y p&roteína...\tCtrl+G", G_CALLBACK(cmd_energy), CMD_ENERGY);
+    add_separator(m);
+    add_cmd(m, "Pomo&doro...", G_CALLBACK(cmd_pomodoro), CMD_POMODORO);
     add_separator(m);
     add_cmd(m, "&Opciones (idioma, tema y pantalla)...", G_CALLBACK(cmd_options), CMD_OPTIONS);
-    add_cmd(m, "&Atajos de teclado...", G_CALLBACK(cmd_shortcuts), CMD_SHORTCUTS);
+    add_cmd(m, "Atajos de tec&lado...", G_CALLBACK(cmd_shortcuts), CMD_SHORTCUTS);
 
     m = add_menu(bar, "A&yuda");
     add_cmd(m, "&Referencia rápida\tF1", G_CALLBACK(cmd_help), CMD_HELP);
@@ -2506,7 +2506,7 @@ void app_set_language(CalcLang lang)
     update_status();
     /* otras ventanas abiertas: sus textos fijos y luego lo que cada una calcula */
     matrix_relabel();
-    GtkWidget *wins[] = { g.editor, g.tables, g.memory, g.convert, g.nutrition, g.options, g.constants, g.periodic, g.particles, g.detail, g.energy, g.ascii, g.shortcuts, g.micro, g.pomodoro };
+    GtkWidget *wins[] = { g.editor, g.tables, g.memory, g.convert, g.nutrition, g.options, g.constants, g.periodic, g.particles, g.detail, g.energy, g.ascii, g.shortcuts, g.micro, g.pomodoro, g.graphs, g.dates };
     for (size_t i = 0; i < G_N_ELEMENTS(wins); i++) tr_refresh(wins[i]);
     editor_relabel();
     tables_refresh();
@@ -2516,6 +2516,8 @@ void app_set_language(CalcLang lang)
     micro_relabel();
     energy_relabel();
     pomodoro_relabel();
+    graphs_relabel();
+    dates_relabel();
     constants_relabel();
     periodic_relabel();
     particles_relabel();

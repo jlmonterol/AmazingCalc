@@ -277,6 +277,11 @@ int            builtin_const(const char *name, cnum *out);
 cnum angle_to_rad(const Calc *c, cnum x);
 cnum rad_to_angle(const Calc *c, cnum x);
 
+/* ---------- fechas (fechas.c) ---------- */
+
+int   date_is_builtin(const char *name);        /* dias_entre sumar_dias sumar_meses dia_semana hoy (y en inglés) */
+Value date_call(Calc *c, const char *name, const Value *a, int n);
+
 /* ---------- números complejos (cplx.c) ---------- */
 
 Value v_cplx(cnum re, cnum im);                 /* con im = 0 devuelve un número real */

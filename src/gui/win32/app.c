@@ -57,7 +57,7 @@ enum {
     IDM_LOGIC0 = 2320,   /* + Logic */
     IDM_LOGIC_RPN_TOGGLE = 2329,   /* Ctrl+R: entra o sale de RPN */
     IDM_RPN0 = 2330,     /* + RpnCmd (órdenes de la pila en el menú) */
-    IDM_PERIODIC = 2340, IDM_PARTICLES, IDM_ENERGY, IDM_POMODORO,
+    IDM_PERIODIC = 2340, IDM_PARTICLES, IDM_ENERGY, IDM_POMODORO, IDM_GRAPHS, IDM_DATES,
     IDM_SAVEDATA = 2350, IDM_LOADDATA, IDM_ASCII, IDM_LANDSCAPE, IDM_SHORTCUTS, IDM_SHIFT,
     IDM_WATCH0 = 2360    /* + orden del cronómetro (WATCH_CMDS) */
 };
@@ -361,7 +361,7 @@ static void config_load(Config *cf)
         if (cf->mode == MODE_BASEN) cf->basen = cf->base;
     }
     /* sin idioma guardado: español si Windows está en español, si no inglés */
-    if (cf->lang < 0) cf->lang = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH ? CALC_LANG_ES : CALC_LANG_EN;
+    if (cf->lang < 0) cf->lang = CALC_LANG_EN;   /* la primera vez, en inglés; se cambia en Opciones */
 }
 
 /* guarda en ventana.ini la posición de la ventana y las opciones */
@@ -706,26 +706,36 @@ static HMENU build_menu(void)
     }
     add_popup(bar, fmt, "&Formato");
 
+    /* Ver: lo que cambia la ventana de la calculadora */
     HMENU view = CreatePopupMenu();
-    add_cmd(view, IDM_TABLES, "&Tablas...\tCtrl+T", CMD_TABLES);
     add_cmd(view, IDM_MEMORY, "&Memoria y funciones...\tCtrl+M", CMD_MEMORY);
-    add_cmd(view, IDM_CONVERT, "&Conversión de unidades...\tCtrl+U", CMD_CONVERT);
     add_cmd(view, IDM_MATRIX, "Cuadrícula de matri&ces\tCtrl+K", CMD_MATRIX);
-    add_cmd(view, IDM_CONSTANTS, "Constantes &físicas...\tCtrl+F", CMD_CONSTANTS);
-    add_cmd(view, IDM_PERIODIC, "Tabla &periódica...\tCtrl+P", CMD_PERIODIC);
-    add_cmd(view, IDM_PARTICLES, "P&artículas elementales...", CMD_PARTICLES);
-    add_cmd(view, IDM_NUTRITION, "Calculadora &nutricional...\tCtrl+N", CMD_NUTRITION);
-    add_cmd(view, IDM_ENERGY, "Calorías y p&roteína...\tCtrl+G", CMD_ENERGY);
-    add_cmd(view, IDM_POMODORO, "Pomo&doro...", CMD_POMODORO);
-    add_cmd(view, IDM_ASCII, "Tabla A&SCII...", CMD_ASCII);
     AppendMenuW(view, MF_SEPARATOR, 0, NULL);
     add_cmd(view, IDM_CLEARHIST, "&Limpiar historial", CMD_CLEARHIST);
     add_cmd(view, IDM_TOPMOST, "Siempre &visible", CMD_TOPMOST);
     add_cmd(view, IDM_LANDSCAPE, "Teclado &horizontal", CMD_LANDSCAPE);
-    AppendMenuW(view, MF_SEPARATOR, 0, NULL);
-    add_cmd(view, IDM_OPTIONS, "&Opciones (idioma, tema y pantalla)...", CMD_OPTIONS);
-    add_cmd(view, IDM_SHORTCUTS, "&Atajos de teclado...", CMD_SHORTCUTS);
     add_popup(bar, view, "&Ver");
+
+    /* Herramientas: datos y ciencia, gráficas y fechas, nutrición, Pomodoro, configuración */
+    HMENU tools = CreatePopupMenu();
+    add_cmd(tools, IDM_TABLES, "&Tablas...\tCtrl+T", CMD_TABLES);
+    add_cmd(tools, IDM_CONVERT, "&Conversión de unidades...\tCtrl+U", CMD_CONVERT);
+    add_cmd(tools, IDM_CONSTANTS, "Constantes &físicas...\tCtrl+F", CMD_CONSTANTS);
+    add_cmd(tools, IDM_PERIODIC, "Tabla &periódica...\tCtrl+P", CMD_PERIODIC);
+    add_cmd(tools, IDM_PARTICLES, "P&artículas elementales...", CMD_PARTICLES);
+    add_cmd(tools, IDM_ASCII, "Tabla A&SCII...", CMD_ASCII);
+    AppendMenuW(tools, MF_SEPARATOR, 0, NULL);
+    add_cmd(tools, IDM_GRAPHS, "&Gráficas de funciones...", CMD_GRAPHS);
+    add_cmd(tools, IDM_DATES, "Calculadora de f&echas...", CMD_DATES);
+    AppendMenuW(tools, MF_SEPARATOR, 0, NULL);
+    add_cmd(tools, IDM_NUTRITION, "Calculadora &nutricional...\tCtrl+N", CMD_NUTRITION);
+    add_cmd(tools, IDM_ENERGY, "Calculadora de calorías y p&roteína...\tCtrl+G", CMD_ENERGY);
+    AppendMenuW(tools, MF_SEPARATOR, 0, NULL);
+    add_cmd(tools, IDM_POMODORO, "Pomo&doro...", CMD_POMODORO);
+    AppendMenuW(tools, MF_SEPARATOR, 0, NULL);
+    add_cmd(tools, IDM_OPTIONS, "&Opciones (idioma, tema y pantalla)...", CMD_OPTIONS);
+    add_cmd(tools, IDM_SHORTCUTS, "Atajos de tec&lado...", CMD_SHORTCUTS);
+    add_popup(bar, tools, "&Herramientas");
 
     HMENU help = CreatePopupMenu();
     add_cmd(help, IDM_HELP, "&Referencia rápida\tF1", CMD_HELP);
@@ -735,8 +745,8 @@ static HMENU build_menu(void)
     if (g.th->dark) {
         /* títulos de la barra dibujados por la ventana; el dato de cada uno es su texto
          * traducido (TW da un puntero permanente) */
-        static const char *const TOP[] = { "&Archivo", "&Modo", "&Formato", "&Ver", "A&yuda" };
-        for (int i = 0; i < 5; i++)
+        static const char *const TOP[] = { "&Archivo", "&Modo", "&Formato", "&Ver", "&Herramientas", "A&yuda" };
+        for (int i = 0; i < 6; i++)
             ModifyMenuW(bar, (UINT)i, MF_BYPOSITION | MF_OWNERDRAW | MF_POPUP,
                         (UINT_PTR)GetSubMenu(bar, i), (LPCWSTR)TW(TOP[i]));
         MENUINFO mi = { sizeof mi };
@@ -1770,12 +1780,13 @@ static void show_help(void)
         "Funciones propias:  f(x) = x^2 + 1\n"
         "Programas (if, while, for, func...):  Archivo > Editor de programas\n\n"
         "Tablas:  buscar(\"elementos\", \"simbolo\", \"Fe\", \"masa\")\n"
-        "              dato(\"elementos\", 79, \"nombre\")      Ver > Tablas\n\n"
+        "              dato(\"elementos\", 79, \"nombre\")      Herramientas > Tablas\n\n"
         "Lógica:  Modo > algebraica, como se introduce (1 + 2 × 3 = 9) o RPN con pila (Ctrl+R)\n"
-        "Ver > Tabla periódica (Ctrl+P) · Partículas (Ctrl+Mayús+P) · Tabla ASCII (Ctrl+Mayús+A)\n"
-        "Shift (⇧ o F2): segunda función de las teclas · Ver > Atajos de teclado (Ctrl+Mayús+K)\n"
+        "Herramientas > Tabla periódica (Ctrl+P) · Partículas (Ctrl+Mayús+P) · Tabla ASCII (Ctrl+Mayús+A)\n"
+        "Shift (⇧ o F2): segunda función de las teclas · Herramientas > Atajos de teclado (Ctrl+Mayús+K)\n"
         "Modo Tiempo: cronómetro (→ inicio, ← parar, ↑ vuelta, ↓ a cero), cuenta y ahora (F4)\n"
-        "Ver > Pomodoro (Ctrl+D): períodos de estudio y descanso con aviso y sonido\n\n"
+        "Herramientas > Pomodoro (Ctrl+D): períodos de estudio y descanso con aviso y sonido\n"
+        "Herramientas > Gráficas (Ctrl+Mayús+G): funciones y su análisis · Fechas (Ctrl+Mayús+D): diferencia entre fechas\n\n"
         "Teclas:  Enter = calcular · Esc = borrar · ↑ ↓ = entradas anteriores\n"
         "Las funciones y variables se guardan al salir.\n\n"
         "Documentación completa en la carpeta docs/."),
@@ -1900,6 +1911,8 @@ void app_set_language(CalcLang l)
     micro_relabel();
     energy_relabel();
     pomodoro_relabel();
+    graphs_relabel();
+    dates_relabel();
     constants_relabel();
     periodic_relabel();
     particles_relabel();
@@ -1961,6 +1974,7 @@ static int cmd_idm(int c)
     case CMD_PARTICLES: return IDM_PARTICLES;     case CMD_NUTRITION: return IDM_NUTRITION;
     case CMD_ENERGY: return IDM_ENERGY;           case CMD_ASCII: return IDM_ASCII;
     case CMD_POMODORO: return IDM_POMODORO;
+    case CMD_GRAPHS: return IDM_GRAPHS;           case CMD_DATES: return IDM_DATES;
     case CMD_CLEARHIST: return IDM_CLEARHIST;     case CMD_TOPMOST: return IDM_TOPMOST;
     case CMD_LANDSCAPE: return IDM_LANDSCAPE;     case CMD_OPTIONS: return IDM_OPTIONS;
     case CMD_SHORTCUTS: return IDM_SHORTCUTS;     case CMD_SHIFT: return IDM_SHIFT;
@@ -2117,6 +2131,8 @@ void app_display_changed(void)
     micro_fonts_changed();
     energy_fonts_changed();
     pomodoro_fonts_changed();
+    graphs_fonts_changed();
+    dates_fonts_changed();
     constants_fonts_changed();
     periodic_fonts_changed();
     particles_fonts_changed();
@@ -2139,12 +2155,13 @@ void app_set_theme(ThemeId id)
 {
     theme_set(id);
     rebuild_menu();
-    HWND wins[] = { g.main, g.editor, g.tables, g.memory, g.convert, g.nutrition, g.options, g.constants, g.periodic, g.particles, g.detail, g.energy, g.ascii, g.shortcuts, g.micro, g.pomodoro };   /* el panel de matrices va con g.main */
+    HWND wins[] = { g.main, g.editor, g.tables, g.memory, g.convert, g.nutrition, g.options, g.constants, g.periodic, g.particles, g.detail, g.energy, g.ascii, g.shortcuts, g.micro, g.pomodoro, g.graphs, g.dates };   /* el panel de matrices va con g.main */
     for (size_t i = 0; i < sizeof wins / sizeof wins[0]; i++) theme_apply(wins[i]);
     matrix_theme();
     periodic_theme();
     particles_theme();
     detail_theme();
+    graphs_theme();
 }
 
 /* respuesta a un comando del menú, de una tecla o de la lista del historial */
@@ -2267,6 +2284,8 @@ static void on_command(HWND hwnd, int id, int code)
     case IDM_PARTICLES: particles_show(); break;
     case IDM_ENERGY:    energy_show(); break;
     case IDM_POMODORO:  pomodoro_show(); break;
+    case IDM_GRAPHS:    graphs_show(); break;
+    case IDM_DATES:     dates_show(); break;
     case IDM_FMT_NORMAL: case IDM_FMT_FIX: case IDM_FMT_SCI: case IDM_FMT_ENG: {
         int d;
         calc_get_format(g.calc, &d);
@@ -2288,15 +2307,11 @@ static void on_command(HWND hwnd, int id, int code)
         break;
     }
     case IDM_HELP: show_help(); break;
-    case IDM_ABOUT:
-        MessageBoxW(hwnd, TW(
-            "AmazingCalc 1.0\n\nCalculadora científica programable, escrita desde cero en C.\n"
-            "Motor portable (Windows y Linux) con lenguaje de programación y base de datos de tablas."),
-            TW("Acerca de AmazingCalc"), MB_OK | MB_ICONINFORMATION);
-        break;
+    case IDM_ABOUT:     about_show(); break;
     }
     if (id >= IDM_EDITOR && id != IDM_OPTIONS && id != IDM_NUTRITION && id != IDM_CONSTANTS &&
         id != IDM_PERIODIC && id != IDM_PARTICLES && id != IDM_ENERGY && id != IDM_ASCII && id != IDM_SHORTCUTS && id != IDM_POMODORO &&
+        id != IDM_GRAPHS && id != IDM_DATES && id != IDM_ABOUT &&
         g.main) SetFocus(h_input);
 }
 
@@ -2520,6 +2535,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
         if (g.nutrition && IsDialogMessageW(g.nutrition, &m)) continue;
         if (g.micro && IsDialogMessageW(g.micro, &m)) continue;
         if (g.pomodoro && IsDialogMessageW(g.pomodoro, &m)) continue;
+        if (g.graphs && IsDialogMessageW(g.graphs, &m)) continue;
+        if (g.dates && IsDialogMessageW(g.dates, &m)) continue;
         if (g.energy && IsDialogMessageW(g.energy, &m)) continue;
         if (g.constants && IsDialogMessageW(g.constants, &m)) continue;
         if (g.options && IsDialogMessageW(g.options, &m)) continue;
@@ -2529,6 +2546,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
         DispatchMessageW(&m);
     }
     if (haccel) DestroyAcceleratorTable(haccel);
+    graphs_shutdown();
     calc_free(g.calc);
     return 0;
 }

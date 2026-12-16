@@ -217,6 +217,40 @@ void       calc_each_var(const Calc *c, calc_var_cb cb, void *ud);
 int        calc_has_var(const Calc *c, const char *name);
 void       calc_each_func(const Calc *c, calc_fn_cb cb, void *ud);
 
+/* ---------- funciones de una variable (gráficas) ---------- */
+
+/* Una expresión en x, preparada una sola vez para calcularla con muchos valores de x (gráficas).
+ * Puede usar las funciones y variables del usuario; x es local y tapa una variable x global.
+ * angle: unidad de los ángulos al calcular (sin(x) con x en radianes o en grados).
+ * calc_fn_compile devuelve NULL y deja el mensaje en err si la expresión no es válida.
+ * calc_fn_eval devuelve 1 y el valor en *y, o 0 donde no hay un resultado real (ln(-1), 1/0...). */
+typedef struct CalcFn CalcFn;
+CalcFn    *calc_fn_compile(Calc *c, const char *expr, AngleMode angle, char *err, size_t errsz);
+int        calc_fn_eval(Calc *c, CalcFn *f, cnum x, cnum *y);
+void       calc_fn_free(CalcFn *f);
+
+/* ---------- fechas (calendario gregoriano, años 1 a 9999) ---------- */
+
+#define CALC_DATE_MIN_YEAR 1
+#define CALC_DATE_MAX_YEAR 9999
+typedef enum { CALC_DATE_DAYS, CALC_DATE_WEEKS, CALC_DATE_MONTHS, CALC_DATE_YEARS } CalcDateUnit;
+/* diferencia entre dos fechas: sign = -1 si 'hasta' es anterior a 'desde'; los demás campos
+ * son siempre positivos. total: días; years, months, weeks, days: la misma diferencia en
+ * años, meses, semanas y días completos (20 ago - 15 dic: 3 meses, 3 semanas y 4 días) */
+typedef struct { int sign, years, months, weeks, days; long total; } CalcDateDiff;
+int        calc_date_leap(int y);
+int        calc_date_month_days(int y, int m);
+int        calc_date_valid(int y, int m, int d);
+long       calc_date_to_days(int y, int m, int d);   /* días desde el 1/1/1970 */
+void       calc_date_from_days(long z, int *y, int *m, int *d);
+int        calc_date_weekday(int y, int m, int d);   /* 0 = lunes ... 6 = domingo */
+void       calc_date_today(int *y, int *m, int *d);
+/* suma n unidades (negativo: resta); con meses y años, 31 ene + 1 mes = 28 (o 29) feb */
+int        calc_date_add(int y, int m, int d, long n, CalcDateUnit u, int *ry, int *rm, int *rd);
+void       calc_date_diff(int y1, int m1, int d1, int y2, int m2, int d2, CalcDateDiff *r);
+/* "2026-08-20", "20/08/2026", "20-08-2026", "hoy"; 0 si no es una fecha válida */
+int        calc_date_parse(const char *s, int *y, int *m, int *d);
+
 /* ---------- idioma de los mensajes ---------- */
 
 /* Idioma de los mensajes del motor y de las interfaces. Es uno para todo el programa. */

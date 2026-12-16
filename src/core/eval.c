@@ -318,7 +318,7 @@ static int is_reserved(const char *name)
 {
     cnum dummy;
     return builtin_find(name) || builtin_const(name, &dummy) || is_keyword(name) || is_value_builtin(name) ||
-           db_is_builtin(name) || cplx_is_builtin(name) || mat_is_builtin(name);
+           db_is_builtin(name) || cplx_is_builtin(name) || mat_is_builtin(name) || date_is_builtin(name);
 }
 
 /* guarda (o reemplaza) una función del usuario: f(x) = expr (is_expr) o func ... end */
@@ -388,7 +388,7 @@ static Value lookup_var(Calc *c, const char *name)
     /* en modo complejo, i es la unidad imaginaria si no hay una variable i */
     if (c->cur_cplx && !strcmp(name, "i")) return v_cplx(0, 1);
     if (builtin_find(name) || fn_find(c, name) || is_value_builtin(name) || db_is_builtin(name) ||
-        cplx_is_builtin(name) || mat_is_builtin(name))
+        cplx_is_builtin(name) || mat_is_builtin(name) || date_is_builtin(name))
         calc_fail(c, TR("'%s' es una función: use %s(...)"), name, name);
     else if (c->cur_base != 10) {
         int b = c->cur_base;
@@ -768,6 +768,7 @@ static Value eval_db_call(Calc *c, const Node *n)
 static Value eval_value_call(Calc *c, const Node *n, Value (*fn)(Calc *, const char *, const Value *, int))
 {
     Value vals[CALC_MAX_ARGS];
+    vals[0] = v_none();   /* hoy() no tiene argumentos */
     int k;
     for (k = 0; k < n->nargs; k++) {
         vals[k] = eval(c, n->args[k]);
@@ -788,6 +789,7 @@ static Value eval_call(Calc *c, const Node *n)
     if (db_is_builtin(n->name)) return eval_db_call(c, n);
 
     if (cplx_is_builtin(n->name) || mat_is_builtin(n->name)) return eval_value_call(c, n, mat_is_builtin(n->name) ? mat_call : cplx_call);
+    if (date_is_builtin(n->name)) return eval_value_call(c, n, date_call);
 
     const Builtin *b = builtin_find(n->name);
     if (!b) { calc_fail(c, TR("función no definida: %s"), n->name); return v_none(); }
@@ -1195,6 +1197,95 @@ CalcStatus calc_eval_text(Calc *c, const char *src, char *out, size_t outsz, cha
         return CALC_ERROR;
     }
     return CALC_VALUE;
+}
+
+/* ---------- funciones de una variable (gráficas) ---------- */
+
+struct CalcFn {
+    Node     *expr;    /* la expresión (dentro de prog) */
+    Node     *prog;    /* el programa analizado */
+    AngleMode angle;   /* unidad de ángulo al calcular */
+};
+
+/* nodos que cambian el estado de la calculadora: no se aceptan en una gráfica */
+static int changes_state(const Node *n)
+{
+    if (!n) return 0;
+    if (n->k == N_ASSIGN || n->k == N_SETINDEX || n->k == N_FUNCDEF || n->k == N_FUNC) return 1;
+    if (n->k == N_CALL && !strcmp(n->name, "print")) return 1;
+    if (changes_state(n->a) || changes_state(n->b)) return 1;
+    for (int i = 0; i < n->nargs; i++) if (changes_state(n->args[i])) return 1;
+    return 0;
+}
+
+static int is_expression(const Node *n)
+{
+    switch (n->k) {
+    case N_NUM: case N_STR: case N_VAR: case N_UNARY: case N_BINARY: case N_CALL: case N_MATRIX: case N_INDEX: return 1;
+    default: return 0;
+    }
+}
+
+CalcFn *calc_fn_compile(Calc *c, const char *src, AngleMode angle, char *err, size_t errsz)
+{
+    (void)c;
+    int incomplete;
+    if (errsz) err[0] = '\0';
+    Node *prog = parse_program(src, 10, 0, err, errsz, &incomplete);
+    if (!prog) return NULL;
+    if (prog->nargs != 1 || !is_expression(prog->args[0]) || changes_state(prog->args[0])) {
+        if (errsz) snprintf(err, errsz, "%s", prog->nargs == 0 ? TR("escriba una expresión en x, p. ej. sin(x)")
+                                                                : TR("se espera sólo una expresión en x, p. ej. 2*sin(x) + 1"));
+        node_free(prog);
+        return NULL;
+    }
+    CalcFn *f = malloc(sizeof *f);
+    if (!f) { node_free(prog); if (errsz) snprintf(err, errsz, "%s", TR("memoria insuficiente")); return NULL; }
+    f->prog = prog;
+    f->expr = prog->args[0];
+    f->angle = angle;
+    return f;
+}
+
+int calc_fn_eval(Calc *c, CalcFn *f, cnum x, cnum *y)
+{
+    Frame fr;
+    memset(&fr, 0, sizeof fr);
+    if (!vars_set(&fr.vars, &fr.n, &fr.cap, "x", v_num(x))) return 0;
+    AngleMode saved_angle = c->angle;
+    long long saved_limit = c->step_limit;
+    c->angle = f->angle;
+    if (!c->step_limit || c->step_limit > 200000) c->step_limit = 200000;   /* una función recursiva no cuelga la gráfica */
+    c->failed = 0;
+    c->err[0] = '\0';
+    c->depth = 0;
+    c->steps = 0;
+    c->cancel = 0;
+    c->line = 0;
+    c->cur_base = 10;
+    c->cur_roman = 0;
+    c->cur_cplx = 0;
+    c->multiline = 0;
+    c->frame = &fr;
+    Value v = eval(c, f->expr);
+    c->frame = NULL;
+    c->angle = saved_angle;
+    c->step_limit = saved_limit;
+    v_free(c->retval);
+    c->retval = v_none();
+    frame_free(&fr);
+    int ok = !c->failed && v.k == V_NUM && isfinite(v.n);
+    if (ok) *y = v.n;
+    v_free(v);
+    c->failed = 0;
+    return ok;
+}
+
+void calc_fn_free(CalcFn *f)
+{
+    if (!f) return;
+    node_free(f->prog);
+    free(f);
 }
 
 /* ---------- complejos y matrices para la interfaz ---------- */

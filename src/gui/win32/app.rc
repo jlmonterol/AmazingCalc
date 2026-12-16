@@ -1,11 +1,12 @@
 #include <windows.h>
+#include "version.h"
 
 1 ICON "app.ico"
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION     1,0,0,0
-PRODUCTVERSION  1,0,0,0
+FILEVERSION     AC_VERSION_RC
+PRODUCTVERSION  AC_VERSION_RC
 FILEOS          VOS_NT_WINDOWS32
 FILETYPE        VFT_APP
 BEGIN
@@ -14,10 +15,12 @@ BEGIN
         BLOCK "0C0A04B0"
         BEGIN
             VALUE "FileDescription", "AmazingCalc - calculadora programable"
-            VALUE "FileVersion", "1.0.0"
+            VALUE "FileVersion", AC_VERSION_TXT
             VALUE "ProductName", "AmazingCalc"
-            VALUE "ProductVersion", "1.0.0"
+            VALUE "ProductVersion", AC_VERSION_TXT
             VALUE "OriginalFilename", "AmazingCalc.exe"
+            VALUE "CompanyName", AC_AUTHOR
+            VALUE "LegalCopyright", "Copyright (c) 2026 " AC_AUTHOR ". MIT"
         END
     END
     BLOCK "VarFileInfo"

@@ -1,4 +1,4 @@
-/* opciones.c — ventana Opciones (Ver > Opciones) de la interfaz GTK: idioma, tema y pantalla
+/* opciones.c — ventana Opciones (Herramientas > Opciones) de la interfaz GTK: idioma, tema y pantalla
  * (símbolo decimal, separador de miles, alineación, fuente y colores del resultado; las
  * opciones de pantalla están en ../common/pantalla.c), lógica, teclado horizontal, atajos de
  * teclado y valores de fábrica.

@@ -1,4 +1,4 @@
-/* periodica.c — ventana Ver > Tabla periódica (GTK): los 118 elementos dibujados con cairo en
+/* periodica.c — ventana Herramientas > Tabla periódica (GTK): los 118 elementos dibujados con cairo en
  * su lugar, con el color de su categoría (y el símbolo de radiactividad en los que no tienen
  * isótopos estables). Un clic abre la ficha con todos los datos del elemento (detalle.c); doble clic (o Enter, o el botón) inserta su masa en
  * la calculadora. Las flechas recorren los elementos (y la ficha, si está abierta, los sigue). Los datos y la disposición son comunes con Win32: ../common/periodica.c */

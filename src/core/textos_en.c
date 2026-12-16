@@ -7,6 +7,13 @@
 #include "internal.h"
 
 const CalcText CALC_TEXTS_CORE[] = {
+    /* fechas y gráficas */
+    { "%s: \"%s\" no es una fecha válida (use \"2026-08-20\" o \"20/08/2026\")", "%s: \"%s\" is not a valid date (use \"2026-08-20\" or \"20/08/2026\")" },
+    { "%s: la fecha va entre comillas, p. ej. \"2026-08-20\"", "%s: the date goes in quotes, e.g. \"2026-08-20\"" },
+    { "%s: la cantidad debe ser un número entero", "%s: the amount must be a whole number" },
+    { "%s: la fecha resultante está fuera de los años 1 a 9999", "%s: the resulting date is outside the years 1 to 9999" },
+    { "escriba una expresión en x, p. ej. sin(x)", "type an expression in x, e.g. sin(x)" },
+    { "se espera sólo una expresión en x, p. ej. 2*sin(x) + 1", "only an expression in x is expected, e.g. 2*sin(x) + 1" },
     /* funciones matemáticas */
     { "tangente no definida en ese ángulo", "tangent undefined at that angle" },
     { "asin: el argumento debe estar entre -1 y 1", "asin: the argument must be between -1 and 1" },

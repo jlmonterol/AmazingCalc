@@ -1,4 +1,4 @@
-/* opciones.c — ventana Ver > Opciones: idioma de la interfaz, tema de colores y pantalla
+/* opciones.c — ventana Herramientas > Opciones: idioma de la interfaz, tema de colores y pantalla
  * (símbolo decimal, separador de miles, alineación, fuente y colores del resultado; ver
  * ../common/pantalla.h), lógica, teclado horizontal, atajos de teclado y valores de fábrica.
  * Los cambios se aplican al momento y se guardan al salir (ventana.ini). */

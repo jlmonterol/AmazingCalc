@@ -2,7 +2,7 @@
  *
  * Cada orden de la calculadora (abrir una ventana, cambiar de modo, el cronómetro...) puede tener
  * un atajo: Ctrl, Alt y Mayús con una letra, un número o F1-F12. Los atajos se cambian en
- * Ver > Atajos de teclado y se guardan en ventana.ini (atajo.nombre=Ctrl+T); sólo se escriben los
+ * Herramientas > Atajos de teclado y se guardan en ventana.ini (atajo.nombre=Ctrl+T); sólo se escriben los
  * que difieren de los de fábrica. Las interfaces traducen el atajo a sus códigos de tecla. */
 #ifndef AMAZINGCALC_ATAJOS_H
 #define AMAZINGCALC_ATAJOS_H
@@ -15,9 +15,9 @@ typedef enum {
     CMD_MODE_DEC, CMD_MODE_HEX, CMD_MODE_BIN, CMD_MODE_OCT, CMD_MODE_ANGLE, CMD_MODE_TIME,
     CMD_MODE_FTIN, CMD_MODE_ROMAN, CMD_MODE_IP, CMD_MODE_FRAC, CMD_MODE_STAT, CMD_MODE_FIN,
     CMD_MODE_CPLX, CMD_MODE_MAT, CMD_RPN_TOGGLE,
-    CMD_TABLES, CMD_MEMORY, CMD_CONVERT, CMD_MATRIX, CMD_CONSTANTS, CMD_PERIODIC, CMD_PARTICLES,
-    CMD_NUTRITION, CMD_ENERGY, CMD_POMODORO, CMD_ASCII,
-    CMD_CLEARHIST, CMD_TOPMOST, CMD_LANDSCAPE, CMD_OPTIONS, CMD_SHORTCUTS,
+    CMD_MEMORY, CMD_MATRIX, CMD_CLEARHIST, CMD_TOPMOST, CMD_LANDSCAPE,     /* menú Ver */
+    CMD_TABLES, CMD_CONVERT, CMD_CONSTANTS, CMD_PERIODIC, CMD_PARTICLES, CMD_ASCII,   /* menú Herramientas */
+    CMD_GRAPHS, CMD_DATES, CMD_NUTRITION, CMD_ENERGY, CMD_POMODORO, CMD_OPTIONS, CMD_SHORTCUTS,
     CMD_SHIFT, CMD_WATCH_START, CMD_WATCH_STOP, CMD_WATCH_LAP, CMD_WATCH_RESET, CMD_WATCH_COUNT,
     CMD_WATCH_NOW,
     CMD_HELP,
