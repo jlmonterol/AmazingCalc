@@ -36,8 +36,8 @@ endif
 
 CORE_SRC := src/core/lexer.c src/core/parser.c src/core/eval.c \
             src/core/builtins.c src/core/format.c src/core/db.c src/core/fileio.c \
-            src/core/cplx.c src/core/matrix.c src/core/lang.c src/core/textos_en.c
-CORE_HDR := src/core/calc.h src/core/internal.h
+            src/core/cplx.c src/core/matrix.c src/core/lang.c src/core/textos_en.c src/core/fechas.c
+CORE_HDR := src/core/calc.h src/core/internal.h src/core/version.h
 
 ifeq ($(OS),Windows_NT)
   BUILD := build
@@ -54,21 +54,21 @@ $(BUILD)/test_core$(EXE): $(CORE_SRC) $(CORE_HDR) tests/test_core.c | $(BUILD)
 	$(CC) $(CFLAGS) -Isrc/core -o $@ $(CORE_SRC) tests/test_core.c $(EXTRA_LDFLAGS) $(LDLIBS)
 
 # Interfaz gráfica de Windows (API Win32)
-COMMON_SRC := src/gui/common/modos.c src/gui/common/temas.c src/gui/common/textos.c src/gui/common/nutricion.c src/gui/common/pantalla.c src/gui/common/constantes.c src/gui/common/periodica.c src/gui/common/energia.c src/gui/common/cronometro.c src/gui/common/ascii.c src/gui/common/atajos.c src/gui/common/pomodoro.c
-COMMON_HDR := src/gui/common/modos.h src/gui/common/temas.h src/gui/common/textos.h src/gui/common/nutricion.h src/gui/common/pantalla.h src/gui/common/constantes.h src/gui/common/periodica.h src/gui/common/energia.h src/gui/common/cronometro.h src/gui/common/ascii.h src/gui/common/atajos.h src/gui/common/pomodoro.h
-GUI_SRC := src/gui/win32/app.c src/gui/win32/editor.c src/gui/win32/viewers.c src/gui/win32/convert.c src/gui/win32/matrices.c src/gui/win32/tema.c src/gui/win32/opciones.c src/gui/win32/nutricion.c src/gui/win32/constantes.c src/gui/win32/periodica.c src/gui/win32/particulas.c src/gui/win32/detalle.c src/gui/win32/energia.c src/gui/win32/ascii.c src/gui/win32/atajos.c src/gui/win32/micronutrientes.c src/gui/win32/pomodoro.c
+COMMON_SRC := src/gui/common/modos.c src/gui/common/temas.c src/gui/common/textos.c src/gui/common/nutricion.c src/gui/common/pantalla.c src/gui/common/constantes.c src/gui/common/periodica.c src/gui/common/energia.c src/gui/common/cronometro.c src/gui/common/ascii.c src/gui/common/atajos.c src/gui/common/pomodoro.c src/gui/common/graficas.c src/gui/common/calendario.c
+COMMON_HDR := src/gui/common/modos.h src/gui/common/temas.h src/gui/common/textos.h src/gui/common/nutricion.h src/gui/common/pantalla.h src/gui/common/constantes.h src/gui/common/periodica.h src/gui/common/energia.h src/gui/common/cronometro.h src/gui/common/ascii.h src/gui/common/atajos.h src/gui/common/pomodoro.h src/gui/common/graficas.h src/gui/common/calendario.h
+GUI_SRC := src/gui/win32/app.c src/gui/win32/editor.c src/gui/win32/viewers.c src/gui/win32/convert.c src/gui/win32/matrices.c src/gui/win32/tema.c src/gui/win32/opciones.c src/gui/win32/nutricion.c src/gui/win32/constantes.c src/gui/win32/periodica.c src/gui/win32/particulas.c src/gui/win32/detalle.c src/gui/win32/energia.c src/gui/win32/ascii.c src/gui/win32/atajos.c src/gui/win32/micronutrientes.c src/gui/win32/pomodoro.c src/gui/win32/acerca.c src/gui/win32/fechas.c src/gui/win32/graficas.c
 GUI_DEP := src/gui/win32/gui.h src/gui/win32/app.rc src/gui/win32/app.manifest src/gui/win32/app.ico
 
 gui: $(BUILD)/AmazingCalc.exe
 
-$(BUILD)/app_res.o: $(GUI_DEP) | $(BUILD)
-	windres --include-dir src/gui/win32 -o $@ src/gui/win32/app.rc
+$(BUILD)/app_res.o: $(GUI_DEP) src/core/version.h | $(BUILD)
+	windres --include-dir src/gui/win32 --include-dir src/core -o $@ src/gui/win32/app.rc
 
 $(BUILD)/AmazingCalc.exe: $(CORE_SRC) $(CORE_HDR) $(GUI_SRC) $(COMMON_SRC) $(COMMON_HDR) src/gui/win32/gui.h $(BUILD)/app_res.o | $(BUILD)
-	$(CC) $(CFLAGS) -Wno-missing-field-initializers -municode -mwindows -Isrc/core -Isrc/gui/common -o $@ $(CORE_SRC) $(COMMON_SRC) $(GUI_SRC) $(BUILD)/app_res.o $(EXTRA_LDFLAGS) -lcomctl32 -lcomdlg32 -lgdi32 -lshell32 -ldwmapi -luxtheme -lwinmm $(LDLIBS)
+	$(CC) $(CFLAGS) -Wno-missing-field-initializers -municode -mwindows -Isrc/core -Isrc/gui/common -o $@ $(CORE_SRC) $(COMMON_SRC) $(GUI_SRC) $(BUILD)/app_res.o $(EXTRA_LDFLAGS) -lcomctl32 -lcomdlg32 -lgdi32 -lshell32 -ldwmapi -luxtheme -lwinmm -lgdiplus $(LDLIBS)
 
 # Interfaz gráfica de Linux (GTK 3, la del sistema). GLib usa extensiones de GNU: gnu11.
-GTK_SRC := src/gui/gtk/app.c src/gui/gtk/editor.c src/gui/gtk/viewers.c src/gui/gtk/convert.c src/gui/gtk/matrices.c src/gui/gtk/opciones.c src/gui/gtk/nutricion.c src/gui/gtk/constantes.c src/gui/gtk/periodica.c src/gui/gtk/particulas.c src/gui/gtk/detalle.c src/gui/gtk/energia.c src/gui/gtk/ascii.c src/gui/gtk/atajos.c src/gui/gtk/micronutrientes.c src/gui/gtk/pomodoro.c
+GTK_SRC := src/gui/gtk/app.c src/gui/gtk/editor.c src/gui/gtk/viewers.c src/gui/gtk/convert.c src/gui/gtk/matrices.c src/gui/gtk/opciones.c src/gui/gtk/nutricion.c src/gui/gtk/constantes.c src/gui/gtk/periodica.c src/gui/gtk/particulas.c src/gui/gtk/detalle.c src/gui/gtk/energia.c src/gui/gtk/ascii.c src/gui/gtk/atajos.c src/gui/gtk/micronutrientes.c src/gui/gtk/pomodoro.c src/gui/gtk/acerca.c src/gui/gtk/fechas.c src/gui/gtk/graficas.c
 GTK_PKG := gtk+-3.0
 PREFIX  ?= /usr/local
 

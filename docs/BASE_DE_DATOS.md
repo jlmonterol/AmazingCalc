@@ -30,7 +30,7 @@ numero,simbolo,nombre,masa,grupo,periodo,bloque,categoria,estado,electronegativi
 
 ## Editar las tablas en AmazingCalc
 
-El visor de tablas (Ver > Tablas, Ctrl+T) también las edita, sin necesidad de otro programa:
+El visor de tablas (Herramientas > Tablas, Ctrl+T) también las edita, sin necesidad de otro programa:
 
 - **Elegir una celda:** con el ratón, o con ↑ ↓ y ← → (la celda elegida se ve en el color de
   acento).
@@ -188,7 +188,7 @@ buscar("elementos", "nombre_en", "Gold", "numero")      → 79
 buscar("elementos", "simbolo", "Fe", "fusion_K")        → 1811
 ```
 
-Se pueden agregar columnas editando el CSV. La ventana **Ver > Tabla periódica** (Ctrl+P)
+Se pueden agregar columnas editando el CSV. La ventana **Herramientas > Tabla periódica** (Ctrl+P)
 dibuja la tabla con estos datos (columnas `numero`, `simbolo`, `periodo` y, si están, `grupo`,
 `categoria`...); los elementos sin grupo se colocan en las filas de lantánidos y actínidos. Un
 clic abre la ficha del elemento con todas las columnas de arriba.
@@ -229,7 +229,7 @@ buscar("particulas", "simbolo", "mu", "masa_MeV")             → 105.6583755
 buscar("particulas", "nombre", "protón", "masa_MeV") / buscar("particulas", "simbolo", "e", "masa_MeV")   → 1836.15267343
 ```
 
-**Ver > Partículas elementales** dibuja las partículas por secciones; un clic abre la ficha con
+**Herramientas > Partículas elementales** dibuja las partículas por secciones; un clic abre la ficha con
 todas las columnas (y la masa en kg y en u, calculadas). La casilla *Antipartículas* muestra
 cada antipartícula con la carga y el momento magnético de signo contrario y los quarks
 cambiados por sus antiquarks (también con la tecla A). Las filas que se agreguen al CSV aparecen en la sección
@@ -255,7 +255,7 @@ convertir(3, "galón estadounidense", "L")    → 11.356235352
 
 Se pueden agregar unidades o magnitudes nuevas con una fila más. Los factores son los
 valores exactos por definición (pulgada = 0.0254 m, libra = 0.45359237 kg, caloría = 4.184 J).
-La ventana **Ver > Conversión de unidades** (Ctrl+U) usa la misma tabla.
+La ventana **Herramientas > Conversión de unidades** (Ctrl+U) usa la misma tabla.
 
 Magnitudes: longitud, área, volumen, masa, tiempo, velocidad, temperatura, presión, energía,
 potencia, fuerza, ángulo, datos, frecuencia, viscosidad dinámica (Pa·s, P, cP, reyn) y
@@ -298,7 +298,7 @@ constante("constante de Planck")             → 6.62607015e-34
 ```
 
 Se busca primero por símbolo (distingue mayúsculas: `h` no es `H`) y después por nombre. La
-ventana **Ver > Constantes físicas** (Ctrl+F) permite buscar, filtrar por grupo, ordenar,
+ventana **Herramientas > Constantes físicas** (Ctrl+F) permite buscar, filtrar por grupo, ordenar,
 insertar el valor o la llamada `constante(...)`, y agregar, modificar o borrar constantes;
 los cambios se guardan en el mismo archivo.
 
@@ -315,7 +315,7 @@ Agricultura de los EE. UU., de dominio público), igual que los pesos de las med
 Son valores medios de referencia: cambian con la variedad, la receta y la forma de cocinar,
 así que conviene usar el alimento ya cocido cuando se pesa cocido.
 
-La ventana **Ver > Calculadora nutricional** (Ctrl+N) usa estas tablas: se busca el
+La ventana **Herramientas > Calculadora nutricional** (Ctrl+N) usa estas tablas: se busca el
 alimento (sin importar tildes ni mayúsculas, en español o en inglés), se escribe la cantidad
 en g, kg, oz, lb o en una medida casera y se ven calorías, proteína, grasa, carbohidratos,
 fibra y el reparto de las calorías (4 kcal/g de proteína y carbohidratos, 9 kcal/g de grasa).
@@ -378,7 +378,7 @@ diabetes. Si la tabla no tiene la columna `plato`, la clase se deduce del grupo.
 
 ### Calorías y proteína
 
-La ventana **Ver > Calorías y proteína** (Ctrl+G, o el botón del mismo nombre en la
+La ventana **Herramientas > Calorías y proteína** (Ctrl+G, o el botón del mismo nombre en la
 calculadora nutricional) estima cuánta energía y cuánta proteína necesita una persona adulta al
 día. No usa tablas: las fórmulas están en `src/gui/common/energia.c`.
 

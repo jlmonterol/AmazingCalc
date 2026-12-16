@@ -1,4 +1,4 @@
-# AmazingCalc 1.0
+# AmazingCalc 1.1
 
 **Calculadora científica programable para Windows y Linux, escrita desde cero en C.**
 
@@ -8,8 +8,8 @@ messages and data tables are available in Spanish and English.*
 AmazingCalc reúne en un programa pequeño, de menos de 1 MB y sin instalación, una calculadora
 científica completa, un lenguaje de programación, una base de datos de tablas editables y un
 conjunto de herramientas para el estudio y la ciencia: conversión de unidades, constantes físicas,
-tabla periódica, partículas elementales, calculadora nutricional con vitaminas y minerales, y un
-Pomodoro.
+tabla periódica, partículas elementales, gráficas de funciones con su análisis, calculadora de
+fechas, calculadora nutricional con vitaminas y minerales, y un Pomodoro.
 
 ## Contenido
 
@@ -26,6 +26,7 @@ Pomodoro.
 - [Pruebas](#pruebas)
 - [Datos y fuentes](#datos-y-fuentes)
 - [Documentación](#documentación)
+- [Origen y licencia de Calc98](#origen-y-licencia-de-calc98)
 - [Licencia](#licencia)
 
 ## Concepto
@@ -67,6 +68,8 @@ Windows, pero reescrita de forma original e independiente y llevada más allá:
 | Programación | Variables, funciones de una línea y con bloque, recursión, `if / elif / else`, `while`, `for`, texto; editor de programas con F5 |
 | Base de datos | Tablas CSV editables en una ventana (celdas, filas, columnas, deshacer) y consultables desde fórmulas |
 | Conversión de unidades | 179 unidades en 20 magnitudes, incluido el consumo de combustible y las monedas del euro |
+| Gráficas | Hasta 4 funciones de x en el plano cartesiano, en radianes (marcas en múltiplos de π) o grados; acercar, alejar y mover con el ratón; valores bajo el cursor; asíntotas punteadas; análisis: período, amplitud, línea media, desfase, máximos, mínimos, ceros y asíntotas; modelo A·sen(B·x + C) + D |
+| Fechas | Diferencia entre dos fechas en años, meses, semanas y días, total de días (y "atrás" si la segunda es anterior); sumar o restar días, semanas, meses o años; funciones `dias_entre`, `sumar_dias`, `sumar_meses`, `dia_semana` y `hoy` |
 | Ciencia | 46 constantes CODATA 2022, tabla periódica de 118 elementos con ficha completa, 51 partículas elementales (PDG 2024) |
 | Nutrición | 73 alimentos y 84 medidas caseras; calorías, macronutrientes, 10 minerales y 12 vitaminas con % del valor diario; plato saludable; calorías y proteína diarias |
 | Estudio | Pomodoro con estudio, descanso, ciclos y descanso final, aviso modal y dos sonidos; cronómetro y cuenta regresiva |
@@ -120,7 +123,7 @@ sonidos del Pomodoro se generan en el propio programa, y el icono, con un script
   depende de ninguna interfaz; su API está en `calc.h`.
 - **Lógica común** (`src/gui/common`): lo que comparten las dos interfaces sin dibujar nada:
   teclados de cada modo, temas, textos traducidos, nutrición, Pomodoro, cronómetro, tabla periódica,
-  atajos, energía y formato de la pantalla.
+  atajos, energía, formato de la pantalla, escalas y análisis de las gráficas y textos de las fechas.
 - **Interfaces** (`src/gui/win32`, `src/gui/gtk`): un archivo por ventana, con el mismo nombre en
   las dos, de modo que cada función se implementa igual en ambos sistemas.
 - **Traducciones:** la clave es el texto en español; `T()` (ventanas) y `TR()` (motor) devuelven el
@@ -136,6 +139,7 @@ AmazingCalc_C/
 ├── src/
 │   ├── core/                  motor de cálculo, portable
 │   │   ├── calc.h             API pública del motor
+│   │   ├── version.h          nombre, versión, autor y fecha (Acerca de y recursos)
 │   │   ├── internal.h         tipos y funciones internos
 │   │   ├── lexer.c            analizador léxico
 │   │   ├── parser.c           analizador sintáctico (algebraica, como se introduce, RPN)
@@ -145,6 +149,7 @@ AmazingCalc_C/
 │   │   ├── matrix.c           matrices
 │   │   ├── format.c           formato de resultados en cada modo
 │   │   ├── db.c               tablas CSV: lectura, consulta y edición
+│   │   ├── fechas.c           calendario: diferencia, sumas y funciones de fechas
 │   │   ├── fileio.c           sesiones y programas .ncp
 │   │   ├── lang.c             idioma de los mensajes
 │   │   └── textos_en.c        mensajes del motor en inglés
@@ -160,6 +165,8 @@ AmazingCalc_C/
 │       │   ├── nutricion.c    alimentos, plato, vitaminas y minerales
 │       │   ├── energia.c      metabolismo, calorías y proteína diarias
 │       │   ├── pomodoro.c     lógica, textos y sonidos del Pomodoro
+│       │   ├── graficas.c     escalas, muestreo y análisis de las gráficas
+│       │   ├── calendario.c   textos de la calculadora de fechas
 │       │   ├── cronometro.c   cronómetro y cuenta regresiva
 │       │   ├── periodica.c    distribución de la tabla periódica
 │       │   ├── constantes.c   constantes físicas
@@ -182,12 +189,15 @@ AmazingCalc_C/
 │       │   ├── micronutrientes.c  vitaminas y minerales
 │       │   ├── energia.c      calorías y proteína
 │       │   ├── pomodoro.c     Pomodoro y su aviso
+│       │   ├── graficas.c     gráficas de funciones (GDI+)
+│       │   ├── fechas.c       calculadora de fechas
+│       │   ├── acerca.c       ventana Acerca de
 │       │   ├── ascii.c        tabla ASCII
 │       │   ├── atajos.c       atajos de teclado
 │       │   ├── opciones.c     opciones
 │       │   └── LEEME.txt      instrucciones de la versión portátil
 │       └── gtk/               interfaz de Linux (GTK 3), con los mismos archivos
-│           ├── ...            app.c, editor.c, viewers.c, pomodoro.c...
+│           ├── ...            app.c, editor.c, viewers.c, pomodoro.c, graficas.c (cairo)...
 │           ├── amazingcalc.desktop  acceso del menú de aplicaciones
 │           ├── amazingcalc.png      icono
 │           ├── crear-acceso-directo.sh
@@ -216,7 +226,7 @@ AmazingCalc_C/
 │   └── fuentes/               datos de origen (PubChem)
 ├── tests/
 │   ├── test_core.c            pruebas del motor
-│   └── test_comunes.c         pruebas de nutrición y Pomodoro
+│   └── test_comunes.c         pruebas de nutrición, Pomodoro, gráficas y fechas
 ├── LICENSE                    licencia MIT
 └── .gitignore                 archivos que no se suben al repositorio
 ```
@@ -324,7 +334,7 @@ versiones tienen las mismas ventanas, menús y atajos:
     y luego *inicio* hacen un reloj). Con la entrada vacía, → inicia, ← para, ↑ marca vuelta y
     ↓ pone a cero; también F5-F9 y F4. Al parar, el tiempo queda en `ans` (en horas, como
     `1:30:00`) para usarlo en un cálculo o guardarlo en una memoria.
-  - **Tabla ASCII** (tecla *ASCII* en los modos enteros, Ver > Tabla ASCII o Ctrl+Mayús+A): los
+  - **Tabla ASCII** (tecla *ASCII* en los modos enteros, Herramientas > Tabla ASCII o Ctrl+Mayús+A): los
     códigos 0-127 en la base del modo, con el carácter y su descripción (los de control, con
     su secuencia `^C` y su nombre). Doble clic o Enter escribe el código en la calculadora.
   - *Fracciones* (`1 1/2 + 2/3` = `2 1/6`), *Estadística* (Dat agrega datos; n, Σx, x̄,
@@ -349,7 +359,7 @@ versiones tienen las mismas ventanas, menús y atajos:
   en un valor en color lo inserta en la calculadora; *Copiar todo* copia la ficha. Doble clic
   (o Enter) inserta la masa; *Insertar búsqueda* inserta `buscar("elementos", ...)`. Las
   flechas recorren los elementos y la ficha los sigue; Espacio la abre.
-- **Partículas elementales** (Ver > Partículas elementales): 51 partículas dibujadas como
+- **Partículas elementales** (Herramientas > Partículas elementales): 51 partículas dibujadas como
   círculos por secciones (quarks, leptones, bosones de gauge, Higgs, bariones y mesones) y
   coloreadas por tipo. Un clic abre su ficha: masa en MeV/c², kg y u, carga, espín, vida
   media, momento magnético, momento dipolar eléctrico, antipartícula, contenido de quarks y
@@ -373,27 +383,53 @@ versiones tienen las mismas ventanas, menús y atajos:
   bajar o subir de peso (con aviso si quedan bajo el mínimo recomendado) y la proteína diaria
   según el ejercicio, con su reparto por comida. La calculadora nutricional muestra qué parte de
   esa meta cubre el plato.
-- **Pomodoro** (Ver > Pomodoro, Ctrl+D): minutos de estudio, de descanso, número de ciclos y
+- **Pomodoro** (Herramientas > Pomodoro, Ctrl+D): minutos de estudio, de descanso, número de ciclos y
   descanso final. Al terminar cada período suena un aviso (uno para el estudio y otro distinto
   para el descanso) y una ventana modal dice qué terminó y qué sigue; el siguiente empieza al
   aceptarla. Se puede pausar, saltar un período o detener por completo, también desde el aviso.
   Sigue aunque se cierre su ventana: el tiempo se ve en el título de la calculadora.
-- **Menús:** formato y dígitos, unidad de ángulo; *Siempre visible*; *Teclado horizontal*
-  (Ctrl+Mayús+H): las funciones a la izquierda y las teclas principales a la derecha, para
-  pantallas anchas.
-- **Atajos de teclado** (Ver > Atajos de teclado, Ctrl+Mayús+K): todas las órdenes (abrir
+- **Gráficas de funciones** (Herramientas > Gráficas de funciones, Ctrl+Mayús+G): hasta cuatro funciones
+  de `x` (y1 a y4), cada una con su color y su casilla para mostrarla u ocultarla. Usan todo lo de
+  la calculadora: `2*sin(x - pi/4) + 1`, `tan(x)`, `f(x)^2` con una función propia `f`. La unidad
+  de x es radianes (marcas en múltiplos de π: π/2, π, 3π/2...) o grados (90°, 180°...); la
+  primera vez se toma la de la calculadora. La rueda del ratón acerca o aleja (con Mayús sólo x,
+  con Ctrl sólo y), arrastrar mueve el plano, doble clic vuelve a la vista inicial y las flechas,
+  `+` y `-` hacen lo mismo con el teclado. Al pasar el ratón se ven x e y de cada curva. La vista
+  se puede escribir (`-2pi` a `2pi`) y la *y automática* se ajusta a las funciones. Donde la
+  función salta al infinito (asíntotas de `tan`) la curva se corta y se marca una línea punteada.
+  El **análisis** de la función elegida da el corte con el eje y, el período, la amplitud, la
+  línea media, la frecuencia angular B y el desfase respecto de `sen x`, los máximos, los mínimos,
+  los ceros y las asíntotas, escritos como fórmulas (`x = π/4 + k·2π`). El **modelo**
+  `y = A·f(B·x + C) + D`, con `f` seno, coseno o tangente, arma la función y la pone en y1.
+  *Nombres de los ejes* rotula x, -x, y y -y en los extremos del plano (se puede quitar).
+  *Copiar imagen* lleva la gráfica al portapapeles.
+- **Calculadora de fechas** (Herramientas > Calculadora de fechas, Ctrl+Mayús+D): día, mes y año de las
+  fechas *Desde* y *Hasta* (con el día de la semana y el botón *Hoy*) y la diferencia en años,
+  meses, semanas y días, más el total de días; si *Hasta* es anterior dice "atrás". Por ejemplo,
+  del 20 de agosto al 15 de diciembre de 2026: 3 meses, 3 semanas y 4 días, total 117 días. Se
+  puede contar también el último día, intercambiar las fechas e insertar el total en la
+  calculadora. Abajo, sumar o restar días, semanas, meses o años a la fecha *Desde*.
+- **Acerca de** (Ayuda > Acerca de AmazingCalc): versión, autores, correo, repositorio de
+  GitHub, fecha y licencia.
+- **Menús:** *Archivo*, *Modo*, *Formato* (formato y dígitos, unidad de ángulo), *Ver* (lo que
+  cambia la ventana de la calculadora: memoria y funciones, cuadrícula de matrices, limpiar
+  historial, *Siempre visible* y *Teclado horizontal*), *Herramientas* (tablas, unidades,
+  constantes, tabla periódica, partículas, ASCII, gráficas, fechas, nutrición, calorías,
+  Pomodoro, opciones y atajos, en grupos separados) y *Ayuda*. *Teclado horizontal* (Ctrl+Mayús+H) pone las funciones
+  a la izquierda y las teclas principales a la derecha, para pantallas anchas.
+- **Atajos de teclado** (Herramientas > Atajos de teclado, Ctrl+Mayús+K): todas las órdenes (abrir
   ventanas, cambiar de modo, cronómetro, Shift...) pueden tener un atajo con Ctrl, Alt o Mayús
   y una letra o un número, o una tecla F1-F12. *Cambiar* espera la combinación nueva, *Quitar*
   la deja sin atajo y *Valores de fábrica* vuelve a los de siempre. Los menús muestran el atajo
   actual. De fábrica: Partículas Ctrl+Mayús+P, Fracciones Ctrl+0, Estadística Ctrl+Mayús+E,
-  Finanzas Ctrl+Mayús+I, Complejos Ctrl+Mayús+C, Matrices Ctrl+Mayús+M, Limpiar historial
-  Ctrl+L, además de los de siempre.
+  Finanzas Ctrl+Mayús+I, Complejos Ctrl+Mayús+C, Matrices Ctrl+Mayús+M, Gráficas Ctrl+Mayús+G,
+  Fechas Ctrl+Mayús+D, Limpiar historial Ctrl+L, además de los de siempre.
 - **Guardar datos como / Cargar datos** (menú Archivo, Ctrl+Mayús+S y Ctrl+O): guardan en un
   `.ncp` las funciones, memorias, variables y datos de estadística, para llevarlos a otro equipo
   o tener varios juegos de datos. Al cargar, lo actual se guarda antes en
   `datos/sesion_anterior.ncp`.
-- **Opciones** (Ver > Opciones): idioma de toda la interfaz y de los mensajes (español o
-  inglés; la primera vez se toma el del sistema) y tema **Claro**, **Oscuro** o **Ámbar**
+- **Opciones** (Herramientas > Opciones): idioma de toda la interfaz y de los mensajes (español o
+  inglés; la primera vez está en inglés) y tema **Claro**, **Oscuro** o **Ámbar**
   para todas las ventanas; lógica de cálculo y *Completar paréntesis*. En *Pantalla*: símbolo decimal (punto o coma), separador de miles
   (ninguno, coma, punto, espacio o apóstrofo), alineación, fuente y colores del resultado.
   La entrada se sigue escribiendo con punto decimal. Los cambios se ven al momento y se
@@ -422,8 +458,8 @@ build/ncalc -e "nCr(10,5)"   # una expresión
 build/ncalc programa.ncp     # un archivo de programa (ver ejemplos/)
 ```
 
-Los mensajes salen en inglés con `:idioma en` (o `:language en`) dentro de la consola, o con
-la variable de entorno `NCALC_IDIOMA=en`. Las funciones de tablas tienen nombre en inglés
+Los mensajes salen en inglés; en español con `:idioma es` (o `:language es`) dentro de la
+consola, o con la variable de entorno `NCALC_IDIOMA=es`. Las funciones de tablas tienen nombre en inglés
 (`lookup`, `cell_value`, `show_table`...) y las tablas y columnas se pueden nombrar por su
 título en inglés: `lookup("elements", "symbol", "Fe", "atomic mass (u)")`.
 
@@ -453,9 +489,11 @@ Ejemplo de sesión:
 make test            # Linux
 ```
 
-- `tests/test_core.c`: 446 pruebas del motor (operadores, modos, lenguaje, tablas, formato...).
-- `tests/test_comunes.c`: 133 pruebas de la lógica común (minerales y vitaminas comparados con el
-  USDA, totales del plato, ciclo completo del Pomodoro, pausa, límites y sonidos).
+- `tests/test_core.c`: 481 pruebas del motor (operadores, modos, lenguaje, tablas, formato, fechas
+  y funciones para las gráficas...).
+- `tests/test_comunes.c`: 167 pruebas de la lógica común (minerales y vitaminas comparados con el
+  USDA, totales del plato, ciclo completo del Pomodoro, pausa, límites y sonidos; marcas de los
+  ejes, curvas, asíntotas y análisis de las gráficas; textos de las fechas).
 - En Windows, `build.ps1 test` revisa además que cada texto de la interfaz y cada columna de las
   tablas tenga su traducción (`herramientas/revisar_textos.ps1`).
 
@@ -471,7 +509,7 @@ make test            # Linux
 | Valores diarios | FDA, 21 CFR 101.9 |
 
 Una celda vacía en una tabla significa que la fuente no tiene el dato; no se estima. Todas las
-tablas se pueden editar o ampliar desde **Ver > Tablas** o con cualquier editor de CSV.
+tablas se pueden editar o ampliar desde **Herramientas > Tablas** o con cualquier editor de CSV.
 
 ## Documentación
 
@@ -480,9 +518,18 @@ tablas se pueden editar o ampliar desde **Ver > Tablas** o con cualquier editor 
 - [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md): tablas, consultas, edición y tablas bilingües.
 - [docs/FUENTES_ALIMENTOS.md](docs/FUENTES_ALIMENTOS.md): fuentes de cada alimento.
 
+## Origen y licencia de Calc98
+
+AmazingCalc es un proyecto **original e independiente**. Se inspira en las funciones de Calc98, de
+Flow Simulation Limited, y respeta su licencia: no se descompiló, desensambló ni se aplicó ingeniería
+inversa a Calc98, y no se usan sus recursos, archivos de datos, nombre ni marca. Sólo sirvieron de
+referencia su documentación de ayuda y su comportamiento visible. Todo el código, el diseño y los
+datos son propios o vienen de las fuentes públicas citadas arriba.
+
 ## Licencia
 
-Copyright © 2026 Jose Luis Montero ([jlmonterol@outlook.com](mailto:jlmonterol@outlook.com)).
+Copyright © 2026 Jose Luis Montero Castellanos y Jose Luis Montero Laguado
+([jlmonterol@outlook.com](mailto:jlmonterol@outlook.com)).
 Repositorio: <https://github.com/jlmonterol/amazingcalc>
 
 AmazingCalc se distribuye bajo la [licencia MIT](LICENSE): se puede usar, copiar, modificar y

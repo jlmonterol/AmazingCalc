@@ -6,6 +6,8 @@
 #include <string.h>
 
 #include "calc.h"
+#include "calendario.h"
+#include "graficas.h"
 #include "nutricion.h"
 #include "pomodoro.h"
 #include "textos.h"
@@ -156,12 +158,131 @@ static void test_pomodoro(void)
     free(w2);
 }
 
+/* análisis de una función: la línea que empieza con prefix contiene want */
+static int analysis_has(Calc *c, const char *expr, int deg, const char *want)
+{
+    char err[200], out[3000];
+    GraphView v;
+    graph_view_default(&v, deg);
+    CalcFn *f = calc_fn_compile(c, expr, deg ? ANG_DEG : ANG_RAD, err, sizeof err);
+    if (!f) return 0;
+    graph_auto_y(c, &f, 1, &v);
+    graph_analyze(c, f, &v, out, sizeof out);
+    calc_fn_free(f);
+    if (strstr(out, want)) return 1;
+    printf("       análisis de %s:\n%s\n", expr, out);
+    return 0;
+}
+
+static void test_graphs(void)
+{
+    Calc *c = calc_new();
+    GraphTick tk[64];
+    GraphView v;
+    graph_view_default(&v, 0);
+    int n = graph_ticks(v.x0, v.x1, 800, GAX_PI, tk, 64);
+    ok(n == 9 && !strcmp(tk[0].label, "-2π") && !strcmp(tk[4].label, "0") && !strcmp(tk[5].label, "π/2"), "gráficas: marcas en π");
+    n = graph_ticks(-360, 360, 800, GAX_DEG, tk, 64);
+    ok(n == 9 && !strcmp(tk[8].label, "360°"), "gráficas: marcas en grados");
+    n = graph_ticks(-3, 3, 500, GAX_NUM, tk, 64);
+    ok(n == 7 && !strcmp(tk[3].label, "0"), "gráficas: marcas numéricas");
+    n = graph_ticks(0.1, 0.2, 500, GAX_PI, tk, 64);
+    ok(n > 2 && !strcmp(tk[0].label, "0.10"), "gráficas: muy cerca, números");
+    ok(near_to(graph_ux(&v, 800, graph_px(&v, 800, 1.25)), 1.25) && near_to(graph_uy(&v, 500, graph_py(&v, 500, -2)), -2),
+       "gráficas: píxeles y unidades");
+    graph_zoom(&v, 0.5, 0.5, 0.5);
+    ok(near_to(v.x1 - v.x0, 2 * 3.14159265358979323846) && near_to(v.y1, 1.5), "gráficas: acercar");
+    graph_pan(&v, 400, 0, 800, 500);
+    ok(near_to(v.x1, 0), "gráficas: mover");
+
+    char s[64];
+    graph_x_text(3 * 3.14159265358979323846 / 4, 0, s, sizeof s);
+    ok(!strcmp(s, "3π/4 ≈ 2.3562"), "gráficas: x en π");
+    graph_num(2.50000, s, sizeof s);
+    ok(!strcmp(s, "2.5"), "gráficas: número");
+    double d;
+    ok(graph_parse(c, "-2pi", &d) && near_to(d, -2 * 3.14159265358979323846) && !graph_parse(c, "abc(", &d), "gráficas: campo de la vista");
+    graph_model_expr(0, "2", "1", "-pi/4", "1", s, sizeof s);
+    ok(!strcmp(s, "2*sin(x - pi/4) + 1"), "gráficas: modelo");
+    graph_model_expr(2, "-1", "2", "", "0", s, sizeof s);
+    ok(!strcmp(s, "-tan(2*x)"), "gráficas: modelo con tan");
+    graph_model_expr(1, "", "", "", "", s, sizeof s);
+    ok(!strcmp(s, "cos(x)"), "gráficas: modelo vacío");
+
+    /* curvas: tan se corta en las asíntotas */
+    char err[200];
+    graph_view_default(&v, 0);
+    CalcFn *f = calc_fn_compile(c, "tan(x)", ANG_RAD, err, sizeof err);
+    GraphCurve cv = { 0 };
+    ok(graph_sample(c, f, &v, 800, 500, &cv) && cv.nseg == 5 && cv.nasym == 4, "gráficas: tan en tramos");
+    calc_fn_free(f);
+    f = calc_fn_compile(c, "sin(x)", ANG_RAD, err, sizeof err);
+    ok(graph_sample(c, f, &v, 800, 500, &cv) && cv.nseg == 1 && cv.nasym == 0 && cv.n == 1601, "gráficas: sin en un tramo");
+    calc_fn_free(f);
+    graph_curve_free(&cv);
+
+    ok(analysis_has(c, "sin(x)", 0, "Período: 2π ≈ 6.2832"), "análisis: período de sin");
+    ok(analysis_has(c, "sin(x)", 0, "Máximo: y = 1 en x = π/2 + k·2π"), "análisis: máximo de sin");
+    ok(analysis_has(c, "sin(x)", 0, "Ceros: x = k·π"), "análisis: ceros de sin");
+    ok(analysis_has(c, "2*sin(x - pi/4) + 1", 0, "Desfase: π/4 ≈ 0.7854 a la derecha"), "análisis: desfase");
+    ok(analysis_has(c, "2*sin(x - pi/4) + 1", 0, "Amplitud: 2"), "análisis: amplitud");
+    ok(analysis_has(c, "2*sin(x - pi/4) + 1", 0, "Línea media: y = 1"), "análisis: línea media");
+    ok(analysis_has(c, "3*cos(2*x)-1", 0, "Período: π ≈ 3.1416"), "análisis: período de cos 2x");
+    ok(analysis_has(c, "tan(x)", 0, "Asíntotas verticales: x = π/2 + k·π"), "análisis: asíntotas de tan");
+    ok(analysis_has(c, "tan(x)", 1, "Asíntotas verticales: x = 90° + k·180°"), "análisis: tan en grados");
+    ok(analysis_has(c, "cos(x)", 1, "Máximo: y = 1 en x = k·360°"), "análisis: cos en grados");
+    ok(analysis_has(c, "x^2-2", 0, "Ceros en la vista: x = -1.4142; 1.4142"), "análisis: no periódica");
+    ok(analysis_has(c, "1/x", 0, "Asíntotas verticales: x = 0"), "análisis: 1/x");
+    {   /* vista acercada (un poco más de un período): el desfase se sigue encontrando */
+        char out[3000];
+        GraphView z = { -199.0062, 261.7938, -0.8, 0.8, 1 };
+        CalcFn *s = calc_fn_compile(c, "sin(x)", ANG_DEG, out, sizeof out);
+        graph_analyze(c, s, &z, out, sizeof out);
+        calc_fn_free(s);
+        ok(strstr(out, "Desfase: ninguno") != NULL, "análisis: vista acercada");
+    }
+    calc_free(c);
+}
+
+static void test_dates(void)
+{
+    CalcDateDiff d;
+    char a[200], b[200], e[200];
+    cal_diff(2026, 8, 20, 2026, 12, 15, 0, &d);
+    cal_diff_text(&d, a, sizeof a);
+    cal_total_text(&d, b, sizeof b, e, sizeof e);
+    ok(!strcmp(a, "3 meses, 3 semanas y 4 días") && !strcmp(b, "117 días") && !strcmp(e, "16 semanas y 5 días · 2,808 horas"),
+       "fechas: el ejemplo");
+    cal_diff(2026, 12, 15, 2026, 8, 20, 1, &d);
+    cal_diff_text(&d, a, sizeof a);
+    cal_total_text(&d, b, sizeof b, e, sizeof e);
+    ok(!strcmp(a, "3 meses, 3 semanas y 5 días") && !strcmp(b, "118 días atrás"), "fechas: al revés con el último día");
+    cal_diff(2025, 1, 1, 2026, 1, 2, 0, &d);
+    cal_diff_text(&d, a, sizeof a);
+    ok(!strcmp(a, "1 año y 1 día"), "fechas: singular");
+    cal_diff(2026, 3, 3, 2026, 3, 3, 0, &d);
+    cal_diff_text(&d, a, sizeof a);
+    ok(!strcmp(a, "0 días"), "fechas: el mismo día");
+    cal_long_date(2026, 12, 15, 1, a, sizeof a);
+    ok(!strcmp(a, "martes, 15 de diciembre de 2026"), "fechas: fecha larga");
+    calc_set_language(CALC_LANG_EN);
+    cal_long_date(2026, 12, 15, 1, a, sizeof a);
+    cal_diff(2026, 8, 20, 2026, 12, 15, 0, &d);
+    cal_diff_text(&d, b, sizeof b);
+    cal_total_text(&d, e, sizeof e, a + 100, 100);
+    ok(!strcmp(a, "Tuesday, December 15, 2026") && !strcmp(b, "3 months, 3 weeks and 4 days") && !strcmp(e, "117 days"),
+       "fechas: en inglés");
+    calc_set_language(CALC_LANG_ES);
+}
+
 int main(void)
 {
     textos_registrar();
     calc_set_language(CALC_LANG_ES);
     test_nutrition();
     test_pomodoro();
+    test_graphs();
+    test_dates();
     printf("%d/%d pruebas comunes correctas\n", total - fails, total);
     return fails != 0;
 }

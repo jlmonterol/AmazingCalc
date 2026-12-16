@@ -169,7 +169,29 @@ end
 | Combinatoria | `fact nPr nCr gamma` |
 | Texto | `print(...) str(x) num(texto) len(texto) type(x)` |
 | Sexagesimal, IP, romanos | `dms(g, m, s) hms(h, m, s) ip(a, b, c, d) romano(x)` |
+| Fechas | `dias_entre sumar_dias sumar_meses dia_semana hoy`, y en inglés `days_between add_days add_months weekday today` (ver abajo) |
 | Tablas (`datos/*.csv`) | `dato buscar buscar_fila filas columnas columna crear_tabla agregar poner borrar_fila existe_tabla mostrar convertir constante`, y en inglés `cell_value lookup lookup_row table_rows table_columns column_name create_table add_row set_cell delete_row table_exists show_table convert constant` (ver [BASE_DE_DATOS.md](BASE_DE_DATOS.md)) |
+
+### Fechas
+
+Las fechas se escriben como texto, `"AAAA-MM-DD"` o `"DD/MM/AAAA"` (también con `-` o `.` en
+lugar de `/`), o con `"hoy"` (`"today"`). Van del año 1 al 9999 del calendario gregoriano.
+
+| Función | Resultado |
+|---|---|
+| `dias_entre(a, b)` | días de `a` a `b`; negativo si `b` es anterior. `dias_entre("2026-08-20", "15/12/2026")` = 117 |
+| `sumar_dias(fecha, n)` | la fecha `n` días después (antes si `n` es negativo), como `"AAAA-MM-DD"`: `sumar_dias("2026-08-20", 117)` = `"2026-12-15"` |
+| `sumar_meses(fecha, n)` | `n` meses después; si el día no existe queda el último del mes: `sumar_meses("2026-01-31", 1)` = `"2026-02-28"` |
+| `dia_semana(fecha)` | 1 = lunes ... 7 = domingo: `dia_semana("2026-12-15")` = 2 (martes) |
+| `hoy()` | la fecha de hoy, `"AAAA-MM-DD"` |
+
+Para la diferencia en años, meses, semanas y días se usa **Herramientas > Calculadora de fechas**.
+
+### Gráficas
+
+En **Herramientas > Gráficas de funciones** cada función se escribe como una expresión de `x`:
+`2*sin(x - pi/4) + 1`, `tan(x)/2`, `f(x) + 1` con una función propia `f`. La `x` de la gráfica es
+local: no cambia la variable `x` de la calculadora. No se permiten asignaciones ni definiciones.
 
 ## Seguridad
 

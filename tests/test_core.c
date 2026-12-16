@@ -772,6 +772,83 @@ static void ok_rpn(Calc *c, int level, const char *want)
     }
 }
 
+static void check(int cond, const char *what)
+{
+    total++;
+    if (!cond) { fails++; printf("FALLA  %s\n", what); }
+}
+
+static void test_dates_graphs(void)
+{
+    Calc *c = calc_new();
+    char err[256];
+    CalcDateDiff d;
+    /* el ejemplo de la versión 1.1: 3 meses, 3 semanas y 4 días; 117 días */
+    calc_date_diff(2026, 8, 20, 2026, 12, 15, &d);
+    check(d.sign == 1 && d.years == 0 && d.months == 3 && d.weeks == 3 && d.days == 4 && d.total == 117, "fechas: ejemplo");
+    calc_date_diff(2026, 12, 15, 2026, 8, 20, &d);
+    check(d.sign == -1 && d.months == 3 && d.weeks == 3 && d.days == 4 && d.total == 117, "fechas: al revés");
+    calc_date_diff(2026, 1, 31, 2026, 2, 28, &d);
+    check(d.months == 1 && d.weeks == 0 && d.days == 0 && d.total == 28, "fechas: fin de mes");
+    calc_date_diff(2024, 2, 29, 2025, 2, 28, &d);
+    check(d.years == 1 && d.months == 0 && d.days == 0 && d.total == 365, "fechas: 29 de febrero");
+    calc_date_diff(2000, 1, 1, 2026, 12, 15, &d);
+    check(d.years == 26 && d.months == 11 && d.weeks == 2 && d.days == 0 && d.total == 9845, "fechas: años");
+    calc_date_diff(2026, 5, 5, 2026, 5, 5, &d);
+    check(d.total == 0 && d.months == 0 && d.days == 0, "fechas: el mismo día");
+    int y, m, dd;
+    check(calc_date_weekday(2026, 8, 20) == 3 && calc_date_weekday(2026, 12, 15) == 1, "fechas: día de la semana");
+    check(calc_date_to_days(1970, 1, 1) == 0 && calc_date_to_days(2000, 3, 1) == 11017, "fechas: número de día");
+    calc_date_from_days(calc_date_to_days(1, 1, 1), &y, &m, &dd);
+    check(y == 1 && m == 1 && dd == 1, "fechas: año 1");
+    check(calc_date_add(2026, 1, 31, 1, CALC_DATE_MONTHS, &y, &m, &dd) && y == 2026 && m == 2 && dd == 28, "fechas: sumar un mes");
+    check(calc_date_add(2026, 12, 15, -117, CALC_DATE_DAYS, &y, &m, &dd) && m == 8 && dd == 20, "fechas: restar días");
+    check(!calc_date_add(9999, 12, 31, 1, CALC_DATE_DAYS, &y, &m, &dd), "fechas: después del 9999");
+    check(calc_date_parse("20/08/2026", &y, &m, &dd) && y == 2026 && m == 8 && dd == 20, "fechas: dd/mm/aaaa");
+    check(calc_date_parse(" 2026-08-20 ", &y, &m, &dd) && dd == 20, "fechas: aaaa-mm-dd");
+    check(!calc_date_parse("31/02/2026", &y, &m, &dd) && !calc_date_parse("2026/08-20", &y, &m, &dd) &&
+          !calc_date_parse("20/8/26", &y, &m, &dd), "fechas: inválidas");
+    ok_val(c, "dias_entre(\"2026-08-20\", \"15/12/2026\")", 117);
+    ok_val(c, "days_between(\"2026-12-15\", \"2026-08-20\")", -117);
+    ok_text(c, "sumar_dias(\"2026-08-20\", 117)", "2026-12-15");
+    ok_text(c, "sumar_meses(\"2026-01-31\", 1)", "2026-02-28");
+    ok_val(c, "dia_semana(\"2026-12-15\")", 2);
+    ok_err(c, "dias_entre(2026, \"2026-08-20\")");
+    ok_err(c, "sumar_dias(\"2026-02-30\", 1)");
+    ok_err(c, "hoy = 3");   /* nombre de función */
+
+    /* funciones de una variable para las gráficas */
+    cnum yv;
+    CalcFn *f = calc_fn_compile(c, "2*sin(x - pi/4) + 1", ANG_RAD, err, sizeof err);
+    check(f && calc_fn_eval(c, f, 3 * 3.14159265358979323846 / 4, &yv) && fabs(yv - 3) < 1e-12, "gráfica: radianes");
+    calc_fn_free(f);
+    f = calc_fn_compile(c, "sin(x)", ANG_DEG, err, sizeof err);
+    check(f && calc_fn_eval(c, f, 90, &yv) && fabs(yv - 1) < 1e-12, "gráfica: grados");
+    calc_fn_free(f);
+    f = calc_fn_compile(c, "ln(x)", ANG_RAD, err, sizeof err);
+    check(f && !calc_fn_eval(c, f, -1, &yv) && calc_fn_eval(c, f, 1, &yv) && yv == 0, "gráfica: sin valor");
+    calc_fn_free(f);
+    f = calc_fn_compile(c, "tan(x)", ANG_DEG, err, sizeof err);
+    check(f && !calc_fn_eval(c, f, 90, &yv), "gráfica: tan(90°)");
+    calc_fn_free(f);
+    ok_val(c, "x = 7", 7);
+    calc_eval(c, "g(t) = t^2", NULL, err, sizeof err);
+    f = calc_fn_compile(c, "g(x) + 1", ANG_RAD, err, sizeof err);
+    check(f && calc_fn_eval(c, f, 3, &yv) && yv == 10, "gráfica: función del usuario");
+    calc_fn_free(f);
+    ok_val(c, "x", 7);   /* la x de la gráfica no toca la variable x */
+    check(!calc_fn_compile(c, "y = sin(x)", ANG_RAD, err, sizeof err) && err[0], "gráfica: asignación");
+    check(!calc_fn_compile(c, "sin(x", ANG_RAD, err, sizeof err) && err[0], "gráfica: error de sintaxis");
+    check(!calc_fn_compile(c, "", ANG_RAD, err, sizeof err), "gráfica: vacía");
+    f = calc_fn_compile(c, "r(x) = 1", ANG_RAD, err, sizeof err);
+    check(!f, "gráfica: definición");
+    f = calc_fn_compile(c, "loop(x)", ANG_RAD, err, sizeof err);
+    calc_eval(c, "loop(n) = loop(n)", NULL, err, sizeof err);
+    check(f && !calc_fn_eval(c, f, 1, &yv), "gráfica: recursión infinita");
+    calc_fn_free(f);
+    calc_free(c);
+}
+
 static void test_logic(void)
 {
     Calc *c = calc_new();
@@ -989,6 +1066,7 @@ int main(void)
     test_display_modes();
     test_fractions_stats_finance();
     test_complex_matrix();
+    test_dates_graphs();
 
     calc_free(c);
     printf("%d/%d pruebas correctas\n", total - fails, total);

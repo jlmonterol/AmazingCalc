@@ -101,15 +101,18 @@ Estado: ✅ hecho en el motor · ⏳ pendiente
 | Función | Estado |
 |---|---|
 | Cronómetro, cuenta regresiva y hora actual (modo Tiempo: teclas inicio, parar, vuelta, a cero, cuenta y ahora; flechas → ← ↑ ↓ con la entrada vacía; el tiempo queda en `ans` en horas) | ✅ |
-| Pomodoro: estudio, descanso, ciclos y descanso final, con aviso modal y dos sonidos, pausa, saltar y detener (Ver > Pomodoro, Ctrl+D; función propia, no está en Calc98) | ✅ |
-| Tabla ASCII (0-127, en la base del modo; tecla ASCII en los modos enteros, Ver > Tabla ASCII, Ctrl+Mayús+A) | ✅ |
+| Pomodoro: estudio, descanso, ciclos y descanso final, con aviso modal y dos sonidos, pausa, saltar y detener (Herramientas > Pomodoro, Ctrl+D; función propia, no está en Calc98) | ✅ |
+| Tabla ASCII (0-127, en la base del modo; tecla ASCII en los modos enteros, Herramientas > Tabla ASCII, Ctrl+Mayús+A) | ✅ |
+| Gráficas de funciones: hasta 4 funciones de x, radianes (marcas en π) o grados, zoom y desplazamiento con el ratón, valores bajo el cursor, asíntotas, análisis (período, amplitud, línea media, desfase, máximos, mínimos, ceros), modelo A·f(B·x + C) + D y copiar imagen (Herramientas > Gráficas de funciones, Ctrl+Mayús+G; versión 1.1, no está en Calc98) | ✅ |
+| Calculadora de fechas: diferencia en años, meses, semanas y días y total de días, contar el último día, sumar o restar días, semanas, meses o años; funciones `dias_entre`, `sumar_dias`, `sumar_meses`, `dia_semana`, `hoy` (Herramientas > Calculadora de fechas, Ctrl+Mayús+D; versión 1.1) | ✅ |
+| Acerca de: versión, autor, correo, GitHub, fecha y licencia (versión 1.1) | ✅ |
 | Guardar datos como / Cargar datos (funciones, memorias, variables y datos de estadística en un `.ncp`; antes de cargar se guarda lo actual en `sesion_anterior.ncp`) | ✅ |
 | Valores de fábrica (Opciones: borra `ventana.ini` y vuelve a abrir AmazingCalc; no toca funciones, memorias ni tablas) | ✅ |
 | Copiar/pegar pantalla | ⏳ |
-| Atajos de teclado configurables (Ver > Atajos de teclado, Ctrl+Mayús+K; se guardan en `ventana.ini`) | ✅ |
+| Atajos de teclado configurables (Herramientas > Atajos de teclado, Ctrl+Mayús+K; se guardan en `ventana.ini`) | ✅ |
 | Tecla Shift (segunda función: sinh, log₂, ∛, nCr, MC, M−, <cnv, <<1...; F2) | ✅ |
 | Teclado horizontal (funciones a la izquierda, teclas principales a la derecha; Ctrl+Mayús+H) | ✅ |
-| Idioma de la interfaz y de los mensajes: español e inglés (Ver > Opciones; `:idioma` en la consola) | ✅ |
+| Idioma de la interfaz y de los mensajes: español e inglés (Herramientas > Opciones; `:idioma` en la consola) | ✅ |
 | Temas Claro, Oscuro y Ámbar en todas las ventanas | ✅ |
 
 ## 3. Funciones nuevas: programabilidad
