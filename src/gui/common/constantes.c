@@ -10,7 +10,7 @@
 #include "nutricion.h"   /* text_search */
 #include "textos.h"
 
-#define TABLE "constantes"
+#define TABLE "constants"
 
 static Const *items;          /* constantes leídas */
 static int    nitems;
@@ -18,15 +18,7 @@ static int    col[CF_N];      /* columna de cada campo en la tabla (-1 si falta)
 static int    col_en[CF_N];   /* su gemela en inglés (-1 si no hay) */
 static int    ncols;          /* columnas de la tabla */
 
-static const char *const COL_NAMES[CF_N] = { "simbolo", "nombre", "valor", "unidad", "grupo" };
-
-/* igualdad sin distinguir mayúsculas (ASCII) */
-static int same_ci(const char *a, const char *b)
-{
-    for (; *a || *b; a++, b++)
-        if (tolower((unsigned char)*a) != tolower((unsigned char)*b)) return 0;
-    return 1;
-}
+static const char *const COL_NAMES[CF_N] = { "simbolo", "nombre", "valor", "unidad", "grupo" };   /* nombres de la 1.1 */
 
 void const_free(void)
 {
@@ -41,16 +33,12 @@ int const_load(Calc *c, char *err, size_t errsz)
     int rows;
     if (!calc_table_size(c, TABLE, &rows, &ncols, err, errsz)) return 0;
     for (int k = 0; k < CF_N; k++) {
-        col[k] = -1;
-        char h[128];
-        col_en[k] = -1;
+        /* por su nombre en español de la 1.1 (la tabla _titles lo traduce): "nombre" es la columna
+         * name_es (texto en español) y "nombre_en" la columna name (en inglés) */
         char twin[64];
         snprintf(twin, sizeof twin, "%s_en", COL_NAMES[k]);
-        for (int j = 0; j < ncols; j++) {
-            if (!calc_table_header(c, TABLE, j, h, sizeof h)) continue;
-            if (same_ci(h, COL_NAMES[k])) col[k] = j;
-            else if (same_ci(h, twin)) col_en[k] = j;
-        }
+        col[k] = calc_table_find_col(c, TABLE, COL_NAMES[k]);
+        col_en[k] = calc_table_find_col(c, TABLE, twin);
     }
     if (col[CF_SYM] < 0 || col[CF_VALUE] < 0) {
         snprintf(err, errsz, "%s", T("A la tabla 'constantes' le faltan las columnas simbolo y valor."));

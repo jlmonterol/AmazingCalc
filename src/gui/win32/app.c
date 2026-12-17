@@ -12,12 +12,14 @@
 
 #include <commdlg.h>
 #include <shellapi.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
 
 #include "ascii.h"
+#include "ayuda.h"
 #include "atajos.h"
 #include "cronometro.h"
 #include "pomodoro.h"
@@ -43,7 +45,7 @@ enum {
     IDM_FMT_NORMAL, IDM_FMT_FIX, IDM_FMT_SCI, IDM_FMT_ENG,
     IDM_DIG_4, IDM_DIG_6, IDM_DIG_8, IDM_DIG_10, IDM_DIG_12, IDM_DIG_15,
     IDM_TABLES, IDM_MEMORY, IDM_CONVERT, IDM_TOPMOST, IDM_CLEARHIST,
-    IDM_HELP, IDM_ABOUT, IDM_OPENDATA,
+    IDM_HELP, IDM_ABOUT, IDM_OPENDATA, IDM_RESTOREDB, IDM_BACKUPDB,
     IDM_BASEN0 = 2000,   /* + base (2..36) */
     IDM_MODEX0 = 2100,   /* + ModeId, para los modos desde MODE_ANGLE */
     IDM_FRACDEN0 = 2200, /* + índice en FRAC_DENS */
@@ -89,6 +91,7 @@ static int nkeys;                           /* teclas del modo actual */
 static RECT r_display;                      /* panel de la pantalla (historial, entrada, resultado) */
 static RECT r_status;                       /* barra de estado, dibujada en WM_PAINT */
 static wchar_t status_text[3][128];         /* sus tres partes: modo, ángulo/palabra, formato */
+static wchar_t status_help[400];            /* ayuda de la tecla o del menú bajo el puntero (vacía: las tres partes) */
 static int  result_error;                   /* el resultado grande es un error (en rojo) */
 static char result_text[1100];              /* el resultado grande tal como lo da el motor */
 static int  result_local;                   /* 1: se muestra con el símbolo decimal y los separadores elegidos */
@@ -98,7 +101,7 @@ static int  topmost;                        /* "Siempre visible" */
 static int  shifted;                        /* tecla Shift pulsada: las teclas muestran su segunda función */
 static Watch watch;                         /* cronómetro del modo Tiempo */
 static HACCEL haccel;                       /* atajos de teclado (atajos.c), rehechos al cambiarlos */
-static int  no_config_save;                 /* valores de fábrica: no volver a escribir ventana.ini */
+static int  no_config_save;                 /* valores de fábrica: no volver a guardar la configuración */
 
 /* historial de entradas (flechas arriba/abajo) */
 static wchar_t **inputs;     /* entradas anteriores, la más reciente al final */
@@ -296,7 +299,51 @@ static void config_path(wchar_t *buf, int n)
     free(d);
 }
 
-/* lee ventana.ini; las claves que faltan quedan con su valor por omisión */
+/* aplica una línea clave=valor de la configuración */
+static void config_line(Config *cf, char *line)
+{
+    int v;
+    char key[32];
+    /* claves de texto: la conversión de cnv> y la fuente del resultado */
+    if (!strncmp(line, "cnv_de=", 7)) { snprintf(g.cnv_from, sizeof g.cnv_from, "%.47s", line + 7); return; }
+    if (!strncmp(line, "cnv_a=", 6)) { snprintf(g.cnv_to, sizeof g.cnv_to, "%.47s", line + 6); return; }
+    if (!strncmp(line, "fuente=", 7)) { snprintf(disp.font, sizeof disp.font, "%.63s", line + 7); return; }
+    if (pomo_config_line(line)) return;
+    if (sc_config_line(line)) return;   /* atajo.nombre=Ctrl+T */
+    unsigned col;
+    if (sscanf(line, "colorresultado=%x", &col) == 1) { disp.result_color = col; return; }
+    if (sscanf(line, "colorpantalla=%x", &col) == 1) { disp.panel_color = col; return; }
+    if (sscanf(line, "%31[^=]=%d", key, &v) != 2) return;
+    if (!strcmp(key, "x")) cf->x = v;
+    else if (!strcmp(key, "y")) cf->y = v;
+    else if (!strcmp(key, "ancho")) cf->w = v;
+    else if (!strcmp(key, "alto")) cf->h = v;
+    else if (!strcmp(key, "angulo") && v >= 0 && v <= 2) cf->angle = v;
+    else if (!strcmp(key, "base") && v >= 2 && v <= 36) cf->base = v;
+    else if (!strcmp(key, "formato") && v >= 0 && v <= 3) cf->fmt = v;
+    else if (!strcmp(key, "digitos") && v >= 0 && v <= 17) cf->digits = v;
+    else if (!strcmp(key, "encima")) cf->top = v != 0;
+    else if (!strcmp(key, "modo") && v >= 0 && v < MODE_COUNT) cf->mode = v;
+    else if (!strcmp(key, "basen") && v >= 2 && v <= 36) cf->basen = v;
+    else if (!strcmp(key, "palabra") && (v == 8 || v == 16 || v == 32 || v == 64)) cf->word = v;
+    else if (!strcmp(key, "signo")) cf->sign = v != 0;
+    else if (!strcmp(key, "fracden") && v >= 2 && v <= 1000000) cf->fden = v;
+    else if (!strcmp(key, "fracmixta")) cf->fmixed = v != 0;
+    else if (!strcmp(key, "idioma") && (v == CALC_LANG_ES || v == CALC_LANG_EN)) cf->lang = v;
+    else if (!strcmp(key, "tema") && v >= 0 && v < THEME_COUNT) cf->theme = v;
+    else if (!strcmp(key, "memoria") && v >= 0 && v < N_MEMORIES) cf->mem = v;
+    else if (!strcmp(key, "comadecimal")) disp.dec_comma = v != 0;
+    else if (!strcmp(key, "miles")) disp.group = (DispGroup)v;
+    else if (!strcmp(key, "alineacion")) disp.align = (DispAlign)v;
+    else if (!strcmp(key, "tamfuente")) disp.font_size = v;
+    else if (!strcmp(key, "logica") && v >= 0 && v < LOGIC_COUNT) g.logic = v;
+    else if (!strcmp(key, "parentesis")) g.autoparen = v != 0;
+    else if (!strcmp(key, "horizontal")) g.landscape = v != 0;
+    else if (!strcmp(key, "ayuda") && v >= 0 && v < HELP_COUNT) help_mode = v;
+}
+
+/* lee la configuración (de la base; si aún no está ahí, de ventana.ini); las claves que faltan
+ * quedan con su valor por omisión */
 static void config_load(Config *cf)
 {
     cf->x = cf->y = CW_USEDEFAULT;
@@ -306,53 +353,24 @@ static void config_load(Config *cf)
     cf->lang = -1; cf->theme = THEME_LIGHT; cf->mem = 0;
     g.logic = LOGIC_ALGEBRAIC;
     g.autoparen = 1;
-    wchar_t path[2200];
-    config_path(path, 2200);
-    FILE *f = _wfopen(path, L"r");
-    if (f) {
-        char line[256];
-        while (fgets(line, sizeof line, f)) {
-            int v;
-            char key[32];
-            line[strcspn(line, "\r\n")] = 0;
-            /* claves de texto: la conversión de cnv> y la fuente del resultado */
-            if (!strncmp(line, "cnv_de=", 7)) { snprintf(g.cnv_from, sizeof g.cnv_from, "%.47s", line + 7); continue; }
-            if (!strncmp(line, "cnv_a=", 6)) { snprintf(g.cnv_to, sizeof g.cnv_to, "%.47s", line + 6); continue; }
-            if (!strncmp(line, "fuente=", 7)) { snprintf(disp.font, sizeof disp.font, "%.63s", line + 7); continue; }
-            if (pomo_config_line(line)) continue;
-            if (sc_config_line(line)) continue;   /* atajo.nombre=Ctrl+T */
-            unsigned col;
-            if (sscanf(line, "colorresultado=%x", &col) == 1) { disp.result_color = col; continue; }
-            if (sscanf(line, "colorpantalla=%x", &col) == 1) { disp.panel_color = col; continue; }
-            if (sscanf(line, "%31[^=]=%d", key, &v) != 2) continue;
-            if (!strcmp(key, "x")) cf->x = v;
-            else if (!strcmp(key, "y")) cf->y = v;
-            else if (!strcmp(key, "ancho")) cf->w = v;
-            else if (!strcmp(key, "alto")) cf->h = v;
-            else if (!strcmp(key, "angulo") && v >= 0 && v <= 2) cf->angle = v;
-            else if (!strcmp(key, "base") && v >= 2 && v <= 36) cf->base = v;
-            else if (!strcmp(key, "formato") && v >= 0 && v <= 3) cf->fmt = v;
-            else if (!strcmp(key, "digitos") && v >= 0 && v <= 17) cf->digits = v;
-            else if (!strcmp(key, "encima")) cf->top = v != 0;
-            else if (!strcmp(key, "modo") && v >= 0 && v < MODE_COUNT) cf->mode = v;
-            else if (!strcmp(key, "basen") && v >= 2 && v <= 36) cf->basen = v;
-            else if (!strcmp(key, "palabra") && (v == 8 || v == 16 || v == 32 || v == 64)) cf->word = v;
-            else if (!strcmp(key, "signo")) cf->sign = v != 0;
-            else if (!strcmp(key, "fracden") && v >= 2 && v <= 1000000) cf->fden = v;
-            else if (!strcmp(key, "fracmixta")) cf->fmixed = v != 0;
-            else if (!strcmp(key, "idioma") && (v == CALC_LANG_ES || v == CALC_LANG_EN)) cf->lang = v;
-            else if (!strcmp(key, "tema") && v >= 0 && v < THEME_COUNT) cf->theme = v;
-            else if (!strcmp(key, "memoria") && v >= 0 && v < N_MEMORIES) cf->mem = v;
-            else if (!strcmp(key, "comadecimal")) disp.dec_comma = v != 0;
-            else if (!strcmp(key, "miles")) disp.group = (DispGroup)v;
-            else if (!strcmp(key, "alineacion")) disp.align = (DispAlign)v;
-            else if (!strcmp(key, "tamfuente")) disp.font_size = v;
-            else if (!strcmp(key, "logica") && v >= 0 && v < LOGIC_COUNT) g.logic = v;
-            else if (!strcmp(key, "parentesis")) g.autoparen = v != 0;
-            else if (!strcmp(key, "horizontal")) g.landscape = v != 0;
+    char *text = calc_settings_get(g.calc);
+    if (!text) {   /* sin configuración en la base: ventana.ini, si quedó (no se pudo pasar a la base) */
+        wchar_t path[2200];
+        config_path(path, 2200);
+        FILE *f = _wfopen(path, L"rb");
+        if (f) {
+            text = calloc(65537, 1);
+            if (text) text[fread(text, 1, 65536, f)] = 0;
+            fclose(f);
         }
-        fclose(f);
     }
+    for (char *line = text; line && *line;) {
+        char *e = line + strcspn(line, "\r\n"), end = *e;
+        *e = 0;
+        config_line(cf, line);
+        line = end ? e + 1 : e;
+    }
+    free(text);
     disp_fix();
     /* configuración anterior a los modos: se deduce de la base */
     if (cf->mode < 0) {
@@ -364,7 +382,18 @@ static void config_load(Config *cf)
     if (cf->lang < 0) cf->lang = CALC_LANG_EN;   /* la primera vez, en inglés; se cambia en Opciones */
 }
 
-/* guarda en ventana.ini la posición de la ventana y las opciones */
+/* agrega texto a la configuración que se va a guardar */
+static void cfg_add(char *buf, size_t sz, const char *fmt, ...)
+{
+    size_t n = strlen(buf);
+    if (n + 1 >= sz) return;
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf + n, sz - n, fmt, ap);
+    va_end(ap);
+}
+
+/* guarda en la base la posición de la ventana y las opciones (antes ventana.ini) */
 static void config_save(void)
 {
     if (no_config_save) return;   /* se pidieron los valores de fábrica */
@@ -373,29 +402,26 @@ static void config_save(void)
     RECT r = wp.rcNormalPosition;
     int digits;
     NumFormat fmt = calc_get_format(g.calc, &digits);
-    wchar_t dir[2100];
-    wchar_t *d = u8_to_w(g.data_dir);
-    _snwprintf(dir, 2100, L"%ls", d ? d : L"datos");
-    dir[2099] = 0;
-    free(d);
-    CreateDirectoryW(dir, NULL);
-    wchar_t path[2200];
-    config_path(path, 2200);
-    FILE *f = _wfopen(path, L"w");
-    if (!f) return;
-    fprintf(f, "x=%ld\ny=%ld\nancho=%ld\nalto=%ld\nangulo=%d\nbase=%d\nformato=%d\ndigitos=%d\nencima=%d\n"
+    static char text[32768];
+    text[0] = 0;
+    cfg_add(text, sizeof text, "x=%ld\ny=%ld\nancho=%ld\nalto=%ld\nangulo=%d\nbase=%d\nformato=%d\ndigitos=%d\nencima=%d\n"
                "modo=%d\nbasen=%d\npalabra=%d\nsigno=%d\nfracden=%d\nfracmixta=%d\nidioma=%d\ntema=%d\n",
             r.left, r.top, r.right - r.left, r.bottom - r.top, (int)calc_get_angle(g.calc),
             calc_get_base(g.calc), (int)fmt, digits, topmost, (int)mode, basen, word_bits, word_signed,
             frac_den, frac_mixed, (int)calc_get_language(), (int)g.theme);
-    fprintf(f, "memoria=%d\ncomadecimal=%d\nmiles=%d\nalineacion=%d\ntamfuente=%d\ncolorresultado=%x\ncolorpantalla=%x\n",
+    cfg_add(text, sizeof text, "memoria=%d\ncomadecimal=%d\nmiles=%d\nalineacion=%d\ntamfuente=%d\ncolorresultado=%x\ncolorpantalla=%x\n",
             g.mem_slot, disp.dec_comma, (int)disp.group, (int)disp.align, disp.font_size, disp.result_color, disp.panel_color);
-    fprintf(f, "logica=%d\nparentesis=%d\nhorizontal=%d\n", g.logic, g.autoparen, g.landscape);
-    pomo_config_write(f);
-    sc_config_write(f);
-    if (disp.font[0]) fprintf(f, "fuente=%s\n", disp.font);
-    if (g.cnv_from[0] && g.cnv_to[0]) fprintf(f, "cnv_de=%s\ncnv_a=%s\n", g.cnv_from, g.cnv_to);
-    fclose(f);
+    cfg_add(text, sizeof text, "logica=%d\nparentesis=%d\nhorizontal=%d\nayuda=%d\n", g.logic, g.autoparen, g.landscape, help_mode);
+    pomo_config_write(text, sizeof text);
+    sc_config_write(text, sizeof text);
+    if (disp.font[0]) cfg_add(text, sizeof text, "fuente=%s\n", disp.font);
+    if (g.cnv_from[0] && g.cnv_to[0]) cfg_add(text, sizeof text, "cnv_de=%s\ncnv_a=%s\n", g.cnv_from, g.cnv_to);
+    char err[300];
+    if (calc_settings_put(g.calc, text, err, sizeof err)) {   /* ya está en la base: ventana.ini sobra */
+        wchar_t ini[2200];
+        config_path(ini, 2200);
+        DeleteFileW(ini);
+    }
 }
 
 /* ---------- historial ---------- */
@@ -587,16 +613,46 @@ menus:;
         EnableMenuItem(m, IDM_RPN0 + i, MF_BYCOMMAND | (g.logic == LOGIC_RPN ? MF_ENABLED : MF_GRAYED));
 }
 
+/* texto en español de cada opción y submenú de la barra de menús, para su ayuda en la barra de
+ * estado (WM_MENUSELECT); se vuelve a llenar cada vez que se arma el menú */
+#define MAX_MENU_HELP 160
+static struct { UINT id; HMENU sub; const char *es; } menu_help[MAX_MENU_HELP];
+static int n_menu_help;
+
+static void menu_note(UINT id, HMENU sub, const char *es)
+{
+    if (n_menu_help < MAX_MENU_HELP) {
+        menu_help[n_menu_help].id = id;
+        menu_help[n_menu_help].sub = sub;
+        menu_help[n_menu_help].es = es;
+        n_menu_help++;
+    }
+}
+
+/* la opción (o el submenú) que se marcó en el menú: su ayuda va a la barra de estado */
+static void menu_selected(UINT item, UINT flags, HMENU menu)
+{
+    const char *es = NULL;
+    if (flags == 0xFFFF && !menu) { app_status_help(NULL); return; }
+    HMENU sub = (flags & MF_POPUP) ? GetSubMenu(menu, (int)item) : NULL;
+    for (int i = 0; i < n_menu_help && !es; i++)
+        if (sub ? menu_help[i].sub == sub : (!menu_help[i].sub && menu_help[i].id == item)) es = menu_help[i].es;
+    const char *h = es ? help_menu(es) : NULL;
+    app_status_help(h);
+}
+
 /* agrega una opción de menú con su texto traducido */
 static void add_item(HMENU m, UINT id, const char *es)
 {
     AppendMenuW(m, MF_STRING, id, TW(es));
+    menu_note(id, NULL, es);
 }
 
 /* agrega una opción de menú con el atajo de teclado que tenga ahora la orden cmd */
 static void add_cmd(HMENU m, UINT id, const char *es, CmdId cmd)
 {
     char *tr = w_to_u8(TW(es)), buf[300];
+    menu_note(id, NULL, es);
     sc_menu_text(tr ? tr : es, cmd, buf, sizeof buf);
     free(tr);
     wchar_t *w = u8_to_w(buf);
@@ -608,6 +664,7 @@ static void add_cmd(HMENU m, UINT id, const char *es, CmdId cmd)
 static void add_popup(HMENU m, HMENU sub, const char *es)
 {
     AppendMenuW(m, MF_POPUP, (UINT_PTR)sub, TW(es));
+    menu_note(0, sub, es);
 }
 
 /* crea la barra de menús en el idioma actual. En los temas oscuros los títulos de la barra se
@@ -615,6 +672,7 @@ static void add_popup(HMENU m, HMENU sub, const char *es)
 static HMENU build_menu(void)
 {
     HMENU bar = CreateMenu();
+    n_menu_help = 0;
 
     HMENU file = CreatePopupMenu();
     add_cmd(file, IDM_EDITOR, "&Editor de programas\tCtrl+E", CMD_EDITOR);
@@ -624,6 +682,8 @@ static HMENU build_menu(void)
     add_cmd(file, IDM_SAVEDATA, "Guardar datos &como...", CMD_SAVEDATA);
     add_cmd(file, IDM_LOADDATA, "C&argar datos...", CMD_LOADDATA);
     add_cmd(file, IDM_OPENDATA, "Abrir carpeta de &datos", CMD_OPENDATA);
+    add_item(file, IDM_BACKUPDB, "&Hacer copia de la base de datos");
+    add_item(file, IDM_RESTOREDB, "&Restaurar base de datos de fábrica...");
     AppendMenuW(file, MF_SEPARATOR, 0, NULL);
     add_cmd(file, IDM_EXIT, "&Salir", CMD_QUIT);
     add_popup(bar, file, "&Archivo");
@@ -640,6 +700,7 @@ static HMENU build_menu(void)
         lbl[31] = 0;
         /* en columnas de 12 para que el menú no ocupe toda la pantalla */
         AppendMenuW(bn, MF_STRING | (b > 2 && (b - 2) % 12 == 0 ? MF_MENUBARBREAK : 0), (UINT_PTR)(IDM_BASEN0 + b), lbl);
+        menu_note(IDM_BASEN0 + b, NULL, "Base %d");
     }
     add_popup(md, bn, "Base &N");
     AppendMenuW(md, MF_SEPARATOR, 0, NULL);
@@ -659,6 +720,7 @@ static HMENU build_menu(void)
         _snwprintf(lbl, 64, TW("Denominador hasta %d"), FRAC_DENS[i]);
         lbl[63] = 0;
         AppendMenuW(fr, MF_STRING, (UINT_PTR)(IDM_FRACDEN0 + i), lbl);
+        menu_note(IDM_FRACDEN0 + i, NULL, "Denominador hasta %d");
     }
     AppendMenuW(fr, MF_SEPARATOR, 0, NULL);
     add_item(fr, IDM_FRAC_IMPROPER, "Fracciones &impropias (3/2 en vez de 1 1/2)");
@@ -669,6 +731,7 @@ static HMENU build_menu(void)
         wchar_t lbl[16];
         _snwprintf(lbl, 16, L"%d bits", WORD_CHOICES[i]);
         AppendMenuW(wd, MF_STRING, (UINT_PTR)(IDM_WORD8 + i), lbl);
+        menu_note(IDM_WORD8 + i, NULL, "%d bits");
     }
     AppendMenuW(wd, MF_SEPARATOR, 0, NULL);
     add_item(wd, IDM_SIGNED, "Con &signo (complemento a dos)");
@@ -703,6 +766,7 @@ static HMENU build_menu(void)
         _snwprintf(lbl, 32, TW("%d dígitos"), DIGIT_CHOICES[i]);
         lbl[31] = 0;
         AppendMenuW(fmt, MF_STRING, (UINT_PTR)(IDM_DIG_4 + i), lbl);
+        menu_note(IDM_DIG_4 + i, NULL, "%d dígitos");
     }
     add_popup(bar, fmt, "&Formato");
 
@@ -1618,7 +1682,11 @@ static void paint_main(HWND hwnd, HDC dc)
     SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, TC(t->dim));
     int x[4] = { r_status.left + S(10), r_status.left + S(120), r_status.left + S(240), r_status.right - S(8) };
-    for (int i = 0; i < 3; i++) {
+    if (status_help[0]) {   /* ayuda de la tecla o del menú: ocupa toda la barra */
+        RECT r = { x[0], r_status.top + 1, x[3], r_status.bottom };
+        SetTextColor(dc, TC(t->text));
+        DrawTextW(dc, status_help, -1, &r, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+    } else for (int i = 0; i < 3; i++) {
         RECT r = { x[i], r_status.top + 1, x[i + 1] - S(8), r_status.bottom };
         DrawTextW(dc, status_text[i], -1, &r, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
     }
@@ -1838,6 +1906,37 @@ static void save_session(int quiet)
 
 /* ---------- modos ---------- */
 
+/* ---------- ayuda: globos de las teclas y barra de estado ---------- */
+
+int app_key_help(int index, char *title, size_t tsz, char *body, size_t bsz)
+{
+    if (index < 0 || index >= nkeys) return 0;
+    return help_key(&cur->keys[index], (int)mode, shifted, g.logic == LOGIC_RPN, title, tsz, body, bsz);
+}
+
+int app_key_status(int index, char *out, size_t sz)
+{
+    if (index < 0 || index >= nkeys) return 0;
+    return help_key_status(&cur->keys[index], (int)mode, shifted, g.logic == LOGIC_RPN, out, sz);
+}
+
+void app_status_help(const char *text)
+{
+    wchar_t *w = text && help_status_on() ? u8_to_w(text) : NULL;
+    if (wcscmp(status_help, w ? w : L"")) {
+        wcsncpy(status_help, w ? w : L"", 399);
+        status_help[399] = 0;
+        if (g.main) InvalidateRect(g.main, &r_status, FALSE);
+    }
+    free(w);
+}
+
+void app_help_mode_changed(void)
+{
+    help_apply();
+    app_status_help(NULL);
+}
+
 /* crea las teclas del modo actual (los dígitos que no existen en la base quedan desactivados) */
 static void create_keys(void)
 {
@@ -1852,6 +1951,7 @@ static void create_keys(void)
         DWORD st = WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | (key_enabled(&cur->keys[i], base) ? 0 : WS_DISABLED);
         h_keys[i] = CreateWindowExW(0, L"BUTTON", key_labels[i], st, 0, 0, 0, 0, g.main,
                                     (HMENU)(INT_PTR)(IDC_KEY0 + i), g.inst, NULL);
+        help_key_tooltip(h_keys[i], i);
     }
 }
 
@@ -2089,7 +2189,29 @@ static void load_data(void)
     app_after_run();
 }
 
-/* Opciones > Valores de fábrica: borra ventana.ini (idioma, tema, pantalla, modo, atajos...) y
+/* Archivo > Restaurar base de datos de fábrica: vuelve a poner las tablas de fábrica desde
+ * amazingcalc_default.db (las tablas propias y la configuración se conservan) */
+static void restore_database(HWND parent)
+{
+    if (MessageBoxW(parent, TW("Las tablas de fábrica (elementos, partículas, unidades, constantes, alimentos y porciones) "
+                               "volverán a quedar como vienen con AmazingCalc, desde la copia amazingcalc_default.db.\n\n"
+                               "Sus tablas propias, funciones, memorias y configuración se conservan, y antes se guarda "
+                               "una copia de la base actual en la carpeta datos\\respaldos.\n\n¿Continuar?"),
+                    TW("Restaurar base de datos de fábrica"), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES) return;
+    static char report[4096];
+    int ok = calc_db_restore(g.calc, NULL, report, sizeof report);
+    if (g.tables) tables_refresh();
+    periodic_data_changed();
+    particles_data_changed();
+    convert_data_changed();
+    constants_data_changed();
+    nutrition_data_changed();
+    wchar_t *w = u8_to_w(report);
+    MessageBoxW(parent, w ? w : L"", TW("Restaurar base de datos de fábrica"), MB_OK | (ok ? MB_ICONINFORMATION : MB_ICONWARNING));
+    free(w);
+}
+
+/* Opciones > Valores de fábrica: borra la configuración (idioma, tema, pantalla, modo, atajos...) y
  * vuelve a abrir AmazingCalc. Las funciones, memorias y tablas no se tocan. */
 void app_factory_reset(HWND parent)
 {
@@ -2102,6 +2224,7 @@ void app_factory_reset(HWND parent)
     wchar_t ini[2200];
     config_path(ini, 2200);
     DeleteFileW(ini);
+    calc_settings_clear(g.calc);
     no_config_save = 1;
     wchar_t exe[2048];
     if (GetModuleFileNameW(NULL, exe, 2048)) ShellExecuteW(NULL, L"open", exe, NULL, NULL, SW_SHOWNORMAL);
@@ -2158,6 +2281,7 @@ void app_set_theme(ThemeId id)
     HWND wins[] = { g.main, g.editor, g.tables, g.memory, g.convert, g.nutrition, g.options, g.constants, g.periodic, g.particles, g.detail, g.energy, g.ascii, g.shortcuts, g.micro, g.pomodoro, g.graphs, g.dates };   /* el panel de matrices va con g.main */
     for (size_t i = 0; i < sizeof wins / sizeof wins[0]; i++) theme_apply(wins[i]);
     matrix_theme();
+    help_apply();
     periodic_theme();
     particles_theme();
     detail_theme();
@@ -2306,6 +2430,17 @@ static void on_command(HWND hwnd, int id, int code)
         if (d) { CreateDirectoryW(d, NULL); ShellExecuteW(hwnd, L"open", d, NULL, NULL, SW_SHOWNORMAL); free(d); }
         break;
     }
+    case IDM_RESTOREDB: restore_database(hwnd); break;
+    case IDM_BACKUPDB: {
+        char path[1400], err[600] = "", msg[2200];
+        int ok = calc_db_backup(g.calc, path, sizeof path, err, sizeof err);
+        if (ok) snprintf(msg, sizeof msg, T("Copia de la base de datos guardada en:\n%s"), path);
+        wchar_t *w = u8_to_w(ok ? msg : err);
+        MessageBoxW(hwnd, w ? w : L"", TW("Hacer copia de la base de datos"), MB_OK | (ok ? MB_ICONINFORMATION : MB_ICONWARNING));
+        free(w);
+        if (g.tables) tables_refresh();
+        break;
+    }
     case IDM_HELP: show_help(); break;
     case IDM_ABOUT:     about_show(); break;
     }
@@ -2338,6 +2473,9 @@ static LRESULT CALLBACK main_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         matrix_create(hwnd);
         SetWindowSubclass(h_input, input_proc, 1, 0);
         SendMessageW(h_input, EM_SETCUEBANNER, TRUE, (LPARAM)TW("Escriba una expresión y pulse Enter"));
+        tr_tooltip(h_input, "Escriba aquí la expresión o el programa de una línea y pulse Enter. ↑ y ↓ recorren lo escrito antes.");
+        tr_tooltip(h_history, "Historial: doble clic en una línea la vuelve a escribir en la entrada.");
+        tr_tooltip(h_stack, "Pila RPN: x es el nivel de abajo. Doble clic copia un valor a la entrada.");
         apply_fonts();
         return 0;
     }
@@ -2392,6 +2530,12 @@ static LRESULT CALLBACK main_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         theme_menubar_line(hwnd);
         return r;
     }
+    case WM_MENUSELECT:   /* ayuda de la opción marcada en la barra de estado */
+        menu_selected(LOWORD(wp), HIWORD(wp), (HMENU)lp);
+        break;
+    case WM_EXITMENULOOP:
+        app_status_help(NULL);
+        break;
     case WM_COMMAND:
         on_command(hwnd, LOWORD(wp), HIWORD(wp));
         return 0;
@@ -2463,6 +2607,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     calc_set_print(g.calc, on_print, NULL);
     find_data_dir();
     calc_set_data_dir(g.calc, g.data_dir);
+    /* la primera vez: base a partir de la de fábrica y datos de la 1.1 (se avisa al abrir) */
+    static char mig_report[8192];
+    int migrated = calc_migrate(g.calc, mig_report, sizeof mig_report);
 
     Config cf;
     config_load(&cf);
@@ -2521,6 +2668,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     UpdateWindow(hwnd);
     if (session_error) history_add_u8(err, H_ERROR);
     if (g.logic == LOGIC_RPN) rpn_refresh();
+    if (migrated) {
+        wchar_t *w = u8_to_w(mig_report);
+        MessageBoxW(hwnd, w ? w : L"", migrated > 0 ? TW("Datos de la versión 1.1") : TW("Base de datos"),
+                    MB_OK | (migrated > 0 ? MB_ICONINFORMATION : MB_ICONWARNING));
+        free(w);
+    }
 
     accel_rebuild();   /* atajos de teclado (los de fábrica o los de ventana.ini) */
 

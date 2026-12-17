@@ -7,10 +7,15 @@ datos que está a su lado. Mueva la carpeta entera, no sólo el programa.
 
   AmazingCalc.exe     la calculadora con ventanas (doble clic)
   ncalc.exe           la versión de consola (ncalc, o ncalc -e "2+2")
-  datos\              tablas (elementos, partículas, unidades, constantes, alimentos, porciones
-                      y títulos de columnas). Aquí se guardan también la sesión (sesion.ncp) y
-                      la configuración (ventana.ini), que se crean al cerrar la calculadora
+  datos\              base de datos de fábrica (amazingcalc_default.db, de sólo lectura). La
+                      primera vez la calculadora crea a partir de ella amazingcalc.db, con todas
+                      las tablas y la configuración; aquí se guarda también la sesión
+                      (sesion.ncp). Las copias de seguridad van a datos\respaldos
   ejemplos\           programas de ejemplo (Archivo > Ejecutar archivo de programa)
+
+Actualizar desde la 1.1: copie encima de su carpeta los programas nuevos y datos\amazingcalc_default.db.
+Al abrirla, sus tablas .csv y la configuración (ventana.ini) pasan solas a la base de datos;
+los archivos originales quedan en datos\respaldo-1.1. Su sesión (sesion.ncp) se sigue usando.
 
 Acceso directo: clic derecho en AmazingCalc.exe > Mostrar más opciones > Enviar a > Escritorio. Si
 mueve la carpeta, vuelva a crearlo.

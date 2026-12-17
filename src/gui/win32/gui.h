@@ -110,6 +110,16 @@ void     app_shortcuts_changed(void);       /* cambiaron los atajos: menús y ta
 void     app_factory_reset(HWND parent);    /* valores de fábrica: borra ventana.ini y reinicia */
 void     app_set_shift(int on);             /* tecla Shift: segunda función de las teclas */
 
+/* ayuda (globos.c; textos en ../common/ayuda.c) */
+void     help_init(void);                   /* prepara los globos (se llama sola la primera vez) */
+void     help_apply(void);                  /* cambió help_mode o el tema: activa o apaga los globos */
+void     tr_tooltip(HWND ctrl, const char *es);   /* globo traducible de un control (texto en español) */
+void     help_key_tooltip(HWND key, int index);   /* globo de la tecla index del teclado */
+void     app_status_help(const char *text);       /* línea de ayuda en la barra de estado (NULL: la quita) */
+int      app_key_help(int index, char *title, size_t tsz, char *body, size_t bsz);   /* globo de una tecla */
+int      app_key_status(int index, char *out, size_t sz);   /* línea de estado de una tecla */
+void     app_help_mode_changed(void);       /* Opciones > Ayuda */
+
 /* temas (tema.c) */
 COLORREF TC(unsigned rgb);                  /* color 0xRRGGBB de temas.h a COLORREF */
 void     theme_set(ThemeId id);             /* elige el tema: colores, pinceles, menús */

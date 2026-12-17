@@ -406,12 +406,12 @@ void editor_show(void)
     gtk_container_add(GTK_CONTAINER(g.editor), vbox);
 
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-    GtkWidget *run = tool_button(bar, "▶  &Ejecutar (F5)", "Ejecuta el programa (F5)", G_CALLBACK(cmd_run));
+    GtkWidget *run = tool_button(bar, "▶  &Ejecutar (F5)", "Ejecuta el programa (F5). Lo que define queda disponible en la calculadora.", G_CALLBACK(cmd_run));
     gtk_style_context_add_class(gtk_widget_get_style_context(run), "suggested-action");
-    tool_button(bar, "&Nuevo", "Programa nuevo (Ctrl+N)", G_CALLBACK(cmd_new));
-    tool_button(bar, "&Abrir...", "Abrir un programa .ncp (Ctrl+O)", G_CALLBACK(cmd_open));
-    tool_button(bar, "&Guardar", "Guardar (Ctrl+S)", G_CALLBACK(cmd_save));
-    tool_button(bar, "Guardar &como...", "Guardar con otro nombre (Ctrl+Mayús+S)", G_CALLBACK(cmd_save_as));
+    tool_button(bar, "&Nuevo", "Empieza un programa nuevo.", G_CALLBACK(cmd_new));
+    tool_button(bar, "&Abrir...", "Abre un programa .ncp.", G_CALLBACK(cmd_open));
+    tool_button(bar, "&Guardar", "Guarda el programa (Ctrl+S).", G_CALLBACK(cmd_save));
+    tool_button(bar, "Guardar &como...", "Guarda el programa con otro nombre.", G_CALLBACK(cmd_save_as));
     e_file = gtk_label_new("");
     gtk_label_set_ellipsize(GTK_LABEL(e_file), PANGO_ELLIPSIZE_MIDDLE);
     gtk_label_set_xalign(GTK_LABEL(e_file), 0.0f);

@@ -3,10 +3,19 @@
  *   ncalc                 modo interactivo
  *   ncalc -e "2+2"        evalúa una expresión o programa y termina
  *   ncalc programa.ncp    ejecuta un archivo de programa
+ *   ncalc --restaurar-base [tabla]
+ *                         vuelve a poner las tablas de fábrica (todas o una) desde
+ *                         datos/amazingcalc_default.db; las tablas propias se conservan
+ *   ncalc --instalar-fabrica base.db carpeta
+ *                         copia base.db como carpeta/amazingcalc_default.db, de sólo lectura
+ *   ncalc --crear-base carpeta tabla1.csv tabla2.csv...
+ *                         crea de nuevo carpeta/amazingcalc.db con esas tablas (lo usa el Makefile
+ *                         para armar la base de fábrica con las tablas de datos/fuente)
  *
  * Los mensajes salen en inglés; NCALC_IDIOMA=es los pone en español y, en el modo interactivo,
  * se cambia con el comando :idioma en | es.
- */#ifndef _WIN32
+ */
+#ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L
 #endif
 #include "calc.h"
@@ -51,11 +60,13 @@ static const char HELP_ES[] =
         "              :dec :hex :oct :bin :base N             base de salida\n"
         "              :ver normal|dms|hora|pies|romano|ip|fraccion   :complejo\n"
         "              :load archivo.ncp   :vars  :funcs  :help  :quit\n"
-        "Base de datos (tablas en la carpeta datos/, archivos .csv):\n"
+        "Base de datos (datos/amazingcalc.db, SQLite):\n"
         "              dato(\"elementos\", 26, \"masa\")    buscar(\"elementos\", \"simbolo\", \"Fe\", \"masa\")\n"
         "              buscar_fila(t, col, valor)   filas(t)  columnas(t)  columna(t, n)\n"
         "              crear_tabla(t, \"col1\", ...)  agregar(t, v1, ...)  poner(t, fila, col, v)\n"
         "              borrar_fila(t, fila)  existe_tabla(t)  mostrar(t [, desde [, cuántas]])\n"
+        "              importar_csv(\"archivo.csv\", t [, reemplazar])  exportar_csv(t, \"archivo.csv\" [, \";\"])\n"
+        "              sql(\"SELECT name_es FROM elements WHERE number = 26\")   (sólo consultas que leen)\n"
         "Sesión:       funciones y variables se guardan al salir y se cargan al iniciar\n"
         "              :guardar   :borrar nombre   :tabla nombre [desde [cuántas]]   :datos";
 
@@ -82,13 +93,15 @@ static const char HELP_EN[] =
     "              :dec :hex :oct :bin :base N             output base\n"
     "              :ver normal|dms|hora|pies|romano|ip|fraccion   :complejo\n"
     "              :load file.ncp   :vars  :funcs  :help  :idioma es|en  :quit\n"
-    "Database (tables in the datos/ folder, .csv files):\n"
+    "Database (datos/amazingcalc.db, SQLite):\n"
     "              cell_value(\"elements\", 26, \"name\")   lookup(\"elements\", \"symbol\", \"Fe\", \"atomic mass (u)\")\n"
     "              lookup_row(t, col, value)   table_rows(t)  table_columns(t)  column_name(t, n)\n"
     "              create_table(t, \"col1\", ...)  add_row(t, v1, ...)  set_cell(t, row, col, v)\n"
     "              delete_row(t, row)  table_exists(t)  show_table(t [, from [, how many]])\n"
     "              convert(v, \"from\", \"to\")  constant(\"name\")   (the Spanish names also work)\n"
-    "              tables and columns can be named by their English titles (see datos/columnas.csv)\n"
+    "              import_csv(\"file.csv\", t [, replace])  export_csv(t, \"file.csv\" [, \";\"])\n"
+    "              sql(\"SELECT name FROM elements WHERE number = 26\")   (read-only queries)\n"
+    "              tables and columns can also be named by their titles in either language\n"
     "Session:      functions and variables are saved on exit and loaded on start\n"
     "              :guardar   :borrar name   :tabla name [from [how many]]   :datos";
 
@@ -112,7 +125,8 @@ static const CalcText CLI_TEXTS[] = {
     { "  idioma: español", "  language: English" },
     { "%s %s — calculadora programable (:help para ayuda, :quit para salir)", "%s %s — programmable calculator (:help for help, :quit to exit)" },
     { "aviso: %s\n", "warning: %s\n" },
-    { "uso: ncalc [-e \"expresión\" | programa.ncp]", "usage: ncalc [-e \"expression\" | program.ncp]" },
+    { "uso: ncalc [-e \"expresión\" | programa.ncp | --restaurar-base [tabla]]", "usage: ncalc [-e \"expression\" | program.ncp | --restaurar-base [table]]" },
+    { "Base de datos creada: %s/amazingcalc.db (%d tablas)\n", "Database created: %s/amazingcalc.db (%d tables)\n" },
 };
 
 /* muestra la ayuda de :help */
@@ -339,11 +353,16 @@ static void find_data_dir(char *buf, size_t sz)
     struct dirent *e;
     while ((e = readdir(d))) {
         size_t n = strlen(e->d_name);
-        if (n < 5 || strcmp(e->d_name + n - 4, ".csv")) continue;
+        if (n < 4 || (strcmp(e->d_name + n - 4, ".csv") && strcmp(e->d_name + n - 3, ".db"))) continue;   /* la base y tablas sueltas */
         char from[4200], to[4200];
         snprintf(from, sizeof from, "%s/%s", share, e->d_name);
         snprintf(to, sizeof to, "%s/%s", buf, e->d_name);
-        if (stat(to, &st) == 0) continue;
+        /* la base de fábrica (de sólo lectura, nunca cambia aquí) se renueva si la instalada es otra */
+        if (!strcmp(e->d_name, "amazingcalc_default.db")) {
+            struct stat sf;
+            if (stat(to, &st) == 0 && stat(from, &sf) == 0 && st.st_size == sf.st_size && st.st_mtime >= sf.st_mtime) continue;
+            remove(to);
+        } else if (stat(to, &st) == 0) continue;
         FILE *in = fopen(from, "rb"), *out = in ? fopen(to, "wb") : NULL;
         char chunk[8192];
         size_t got;
@@ -379,12 +398,43 @@ int main(int argc, char **argv)
     Calc *c = calc_new();
     if (!c) { fprintf(stderr, "%s\n", T("memoria insuficiente")); return 1; }
     calc_set_print(c, on_print, NULL);
+    int rc = 0;
+    if (argc >= 3 && !strcmp(argv[1], "--crear-base")) {
+        char err[600];
+        calc_set_data_dir(c, argv[2]);
+        if (!calc_db_create(c, (const char *const *)(argv + 3), argc - 3, err, sizeof err)) {
+            fprintf(stderr, "ncalc --crear-base: %s\n", err);
+            rc = 1;
+        } else {
+            printf(T("Base de datos creada: %s/amazingcalc.db (%d tablas)\n"), argv[2], argc - 3);
+        }
+        calc_free(c);
+        return rc;
+    }
+    if (argc == 4 && !strcmp(argv[1], "--instalar-fabrica")) {
+        char err[600];
+        if (!calc_install_default(argv[2], argv[3], err, sizeof err)) {
+            fprintf(stderr, "ncalc --instalar-fabrica: %s\n", err);
+            rc = 1;
+        }
+        calc_free(c);
+        return rc;
+    }
     char dir[2048];
     find_data_dir(dir, sizeof dir);
     calc_set_data_dir(c, dir);
-    int rc = 0;
+    {   /* la primera vez: base a partir de la de fábrica y datos de la 1.1 (el aviso va a stderr) */
+        static char report[8192];
+        int m = calc_migrate(c, report, sizeof report);
+        if (m < 0) fprintf(stderr, T("aviso: %s\n"), report);
+        else if (m > 0) fprintf(stderr, "%s\n", report);
+    }
 
-    if (argc == 3 && !strcmp(argv[1], "-e")) {
+    if ((argc == 2 || argc == 3) && !strcmp(argv[1], "--restaurar-base")) {
+        static char report[4096];
+        rc = !calc_db_restore(c, argc == 3 ? argv[2] : NULL, report, sizeof report);
+        fprintf(rc ? stderr : stdout, "%s\n", report);
+    } else if (argc == 3 && !strcmp(argv[1], "-e")) {
         rc = run_and_show(c, argv[2], 0);
     } else if (argc == 2 && strcmp(argv[1], "-h") && strcmp(argv[1], "--help")) {
         char err[300];
@@ -398,7 +448,7 @@ int main(int argc, char **argv)
         rc = repl(c);
         if (!calc_save_session(c, err, sizeof err)) fprintf(stderr, T("aviso: %s\n"), err);
     } else {
-        puts(T("uso: ncalc [-e \"expresión\" | programa.ncp]"));
+        puts(T("uso: ncalc [-e \"expresión\" | programa.ncp | --restaurar-base [tabla]]"));
         print_help();
     }
     calc_free(c);

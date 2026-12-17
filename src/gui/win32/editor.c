@@ -341,6 +341,11 @@ static LRESULT CALLBACK editor_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         h_open   = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd, (HMENU)(INT_PTR)IDE_OPEN, in, NULL);
         h_save   = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd, (HMENU)(INT_PTR)IDE_SAVE, in, NULL);
         h_saveas = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd, (HMENU)(INT_PTR)IDE_SAVEAS, in, NULL);
+        tr_tooltip(h_run, "Ejecuta el programa (F5). Lo que define queda disponible en la calculadora.");
+        tr_tooltip(h_new, "Empieza un programa nuevo.");
+        tr_tooltip(h_open, "Abre un programa .ncp.");
+        tr_tooltip(h_save, "Guarda el programa (Ctrl+S).");
+        tr_tooltip(h_saveas, "Guarda el programa con otro nombre.");
         h_file   = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_CENTERIMAGE | SS_PATHELLIPSIS | SS_NOPREFIX, 0, 0, 0, 0, hwnd, (HMENU)(INT_PTR)IDE_FILE, in, NULL);
         h_code   = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
                        WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | ES_MULTILINE | ES_AUTOVSCROLL |

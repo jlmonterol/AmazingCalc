@@ -3,7 +3,7 @@
  * Contiene:
  *  - la calculadora: historial, línea de entrada, resultado, teclado del modo y barra de estado;
  *  - los menús (Archivo, Modo, Formato, Ver, Ayuda) y sus comandos;
- *  - la carpeta de datos y la configuración (ventana.ini, mismo formato que en Windows);
+ *  - la carpeta de datos y la configuración (en la base de datos; antes ventana.ini);
  *  - el idioma de la interfaz (tr_widget/tr_refresh) y los temas (hoja de estilos CSS);
  *  - main(), el punto de entrada. */
 #include "gui.h"
@@ -17,6 +17,7 @@
 #include <glib/gstdio.h>
 
 #include "atajos.h"
+#include "ayuda.h"
 #include "cronometro.h"
 #include "pomodoro.h"
 #include "modos.h"
@@ -52,6 +53,9 @@ static GtkWidget *mi_logic[LOGIC_COUNT], *mi_rpn_menu;   /* menú Modo: lógica 
 static int logic_before_rpn;                /* lógica a la que vuelve Ctrl+R */
 static GtkWidget *w_input, *w_result;       /* línea de entrada y resultado grande */
 static GtkWidget *w_status[3];              /* barra de estado: modo · ángulo/palabra · formato */
+static GtkWidget *w_status_parts;           /* la caja con esas tres partes */
+static GtkWidget *w_status_stack;           /* muestra las tres partes o la ayuda, sin cambiar de tamaño */
+static GtkWidget *w_status_help;            /* ayuda de la tecla, el control o el menú bajo el puntero */
 static GtkWidget *w_keypad;                 /* cuadrícula de teclas del modo */
 static GtkWidget *w_mem_key;                /* tecla M0..M9 (memoria elegida) o NULL */
 static GtkWidget *w_mem_menu;               /* menú de esa tecla */
@@ -68,7 +72,7 @@ static char exe_dir[4096];       /* carpeta del ejecutable */
 static int shifted;              /* tecla Shift pulsada: las teclas muestran su segunda función */
 static Watch watch;              /* cronómetro del modo Tiempo (../common/cronometro.c) */
 static guint watch_source;       /* temporizador que refresca la pantalla mientras corre */
-static int no_config_save;       /* valores de fábrica: no volver a escribir ventana.ini */
+static int no_config_save;       /* valores de fábrica: no volver a guardar la configuración */
 static GtkWidget *cmd_items[CMD_COUNT];   /* elemento de menú de cada orden con atajo (atajos.h) */
 static GtkWidget *mi_landscape;  /* Ver > Teclado horizontal */
 
@@ -142,8 +146,6 @@ static void tr_apply(GtkWidget *w)
             gtk_entry_set_placeholder_text(GTK_ENTRY(w), T(es));
         }
     }
-    const char *tip = g_object_get_data(G_OBJECT(w), "tr-tip");
-    if (tip) gtk_widget_set_tooltip_text(w, T(tip));
     if (GTK_IS_TREE_VIEW(w)) {   /* títulos de las columnas */
         GList *cols = gtk_tree_view_get_columns(GTK_TREE_VIEW(w));
         for (GList *l = cols; l; l = l->next) {
@@ -161,11 +163,47 @@ void tr_widget(GtkWidget *w, const char *es)
     tr_apply(w);
 }
 
-/* ayuda emergente traducible: la guarda en el control y la muestra en el idioma actual */
+/* ---------- ayuda: globos y barra de estado (textos en ../common/ayuda.c) ---------- */
+
+/* globo de un control con tr_tooltip: en el idioma actual, si la opción Ayuda lo permite */
+static gboolean on_query_tip(GtkWidget *w, gint x, gint y, gboolean kb, GtkTooltip *tip, gpointer data)
+{
+    (void)x; (void)y; (void)kb; (void)data;
+    const char *es = g_object_get_data(G_OBJECT(w), "tr-tip");
+    if (!es) return FALSE;
+    app_status_help(T(es));
+    if (!help_tips_on()) return FALSE;
+    gtk_tooltip_set_text(tip, T(es));
+    return TRUE;
+}
+
+static gboolean on_tip_enter(GtkWidget *w, GdkEventCrossing *ev, gpointer data)
+{
+    (void)ev; (void)data;
+    const char *es = g_object_get_data(G_OBJECT(w), "tr-tip");
+    if (es) app_status_help(T(es));
+    return FALSE;
+}
+
+static gboolean on_tip_leave(GtkWidget *w, GdkEventCrossing *ev, gpointer data)
+{
+    (void)w; (void)ev; (void)data;
+    app_status_help(NULL);
+    return FALSE;
+}
+
+/* ayuda traducible de un control: globo y línea de la barra de estado */
 void tr_tooltip(GtkWidget *w, const char *es)
 {
+    int first = !g_object_get_data(G_OBJECT(w), "tr-tip");
     g_object_set_data(G_OBJECT(w), "tr-tip", (gpointer)es);
-    gtk_widget_set_tooltip_text(w, T(es));
+    gtk_widget_set_has_tooltip(w, TRUE);
+    if (first) {
+        gtk_widget_add_events(w, GDK_ENTER_NOTIFY_MASK | GDK_LEAVE_NOTIFY_MASK);
+        g_signal_connect(w, "query-tooltip", G_CALLBACK(on_query_tip), NULL);
+        g_signal_connect(w, "enter-notify-event", G_CALLBACK(on_tip_enter), NULL);
+        g_signal_connect(w, "leave-notify-event", G_CALLBACK(on_tip_leave), NULL);
+    }
 }
 
 /* título de columna traducible */
@@ -400,11 +438,18 @@ void app_message(GtkWidget *parent, GtkMessageType type, const char *title, cons
 {
     GtkWidget *d = gtk_message_dialog_new(parent ? GTK_WINDOW(parent) : NULL,
                                           GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-                                          type, GTK_BUTTONS_CLOSE, "%s", title);
+                                          type, GTK_BUTTONS_NONE, "%s", title);
+    gtk_dialog_add_button(GTK_DIALOG(d), T("Cerrar"), GTK_RESPONSE_CLOSE);
     if (text) gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s", text);
     gtk_window_set_title(GTK_WINDOW(d), title);
     gtk_dialog_run(GTK_DIALOG(d));
     gtk_widget_destroy(d);
+}
+
+/* botones No y Sí en el idioma de la calculadora (GTK_BUTTONS_YES_NO los pone en el del sistema) */
+void app_yes_no_buttons(GtkWidget *dialog)
+{
+    gtk_dialog_add_buttons(GTK_DIALOG(dialog), T("No"), GTK_RESPONSE_NO, T("Sí"), GTK_RESPONSE_YES, NULL);
 }
 
 /* agrega a un diálogo de archivos los filtros "Programas de AmazingCalc (*.ncp)" y "Todos los archivos" */
@@ -471,7 +516,7 @@ static void copy_shared_tables(const char *from, const char *to)
     int changed = 0;
     const char *name;
     while ((name = g_dir_read_name(d))) {
-        if (!g_str_has_suffix(name, ".csv") || strchr(name, ' ')) continue;
+        if (!(g_str_has_suffix(name, ".csv") || g_str_has_suffix(name, ".db")) || strchr(name, ' ')) continue;
         char *src = g_build_filename(from, name, NULL), *dst = g_build_filename(to, name, NULL);
         char *src_sum = file_checksum(src), *dst_sum = file_checksum(dst);
         const char *old_sum = g_hash_table_lookup(known, name);
@@ -598,7 +643,51 @@ static char *config_path(void)
     return g_build_filename(g.data_dir, "ventana.ini", NULL);
 }
 
-/* lee ventana.ini; las claves que faltan quedan con su valor por omisión */
+/* aplica una línea clave=valor de la configuración */
+static void config_line(Config *cf, char *line)
+{
+    int v;
+    unsigned col;
+    char key[32];
+    /* textos y colores (hexadecimales) de las opciones de pantalla */
+    if (!strncmp(line, "fuente=", 7)) { g_strlcpy(disp.font, line + 7, sizeof disp.font); return; }
+    if (!strncmp(line, "cnv_de=", 7)) { g_strlcpy(g.cnv_from, line + 7, sizeof g.cnv_from); return; }
+    if (!strncmp(line, "cnv_a=", 6)) { g_strlcpy(g.cnv_to, line + 6, sizeof g.cnv_to); return; }
+    if (pomo_config_line(line)) return;
+    if (sc_config_line(line)) return;   /* atajo.nombre=Ctrl+T */
+    if (sscanf(line, "colorresultado=%x", &col) == 1) { disp.result_color = col; return; }
+    if (sscanf(line, "colorpantalla=%x", &col) == 1) { disp.panel_color = col; return; }
+    if (sscanf(line, "%31[^=]=%d", key, &v) != 2) return;
+    if (!strcmp(key, "x")) cf->x = v;
+    else if (!strcmp(key, "y")) cf->y = v;
+    else if (!strcmp(key, "ancho")) cf->w = v;
+    else if (!strcmp(key, "alto")) cf->h = v;
+    else if (!strcmp(key, "angulo") && v >= 0 && v <= 2) cf->angle = v;
+    else if (!strcmp(key, "base") && v >= 2 && v <= 36) cf->base = v;
+    else if (!strcmp(key, "formato") && v >= 0 && v <= 3) cf->fmt = v;
+    else if (!strcmp(key, "digitos") && v >= 0 && v <= 17) cf->digits = v;
+    else if (!strcmp(key, "encima")) cf->top = v != 0;
+    else if (!strcmp(key, "modo") && v >= 0 && v < MODE_COUNT) cf->mode = v;
+    else if (!strcmp(key, "basen") && v >= 2 && v <= 36) cf->basen = v;
+    else if (!strcmp(key, "palabra") && (v == 8 || v == 16 || v == 32 || v == 64)) cf->word = v;
+    else if (!strcmp(key, "signo")) cf->sign = v != 0;
+    else if (!strcmp(key, "fracden") && v >= 2 && v <= 1000000) cf->fden = v;
+    else if (!strcmp(key, "fracmixta")) cf->fmixed = v != 0;
+    else if (!strcmp(key, "idioma") && (v == CALC_LANG_ES || v == CALC_LANG_EN)) cf->lang = v;
+    else if (!strcmp(key, "tema") && v >= 0 && v < THEME_COUNT) cf->theme = v;
+    else if (!strcmp(key, "memoria") && v >= 0 && v < N_MEMORIES) cf->mem = v;
+    else if (!strcmp(key, "comadecimal")) disp.dec_comma = v != 0;
+    else if (!strcmp(key, "miles") && v >= 0 && v < GROUP_COUNT) disp.group = (DispGroup)v;
+    else if (!strcmp(key, "alineacion") && v >= ALIGN_LEFT && v <= ALIGN_RIGHT) disp.align = (DispAlign)v;
+    else if (!strcmp(key, "tamfuente") && v >= 0 && v <= 72) disp.font_size = v;
+    else if (!strcmp(key, "logica") && v >= 0 && v < LOGIC_COUNT) g.logic = v;
+    else if (!strcmp(key, "parentesis")) g.autoparen = v != 0;
+    else if (!strcmp(key, "horizontal")) g.landscape = v != 0;
+    else if (!strcmp(key, "ayuda") && v >= 0 && v < HELP_COUNT) help_mode = v;
+}
+
+/* lee la configuración (de la base; si aún no está ahí, de ventana.ini); las claves que faltan
+ * quedan con su valor por omisión */
 static void config_load(Config *cf)
 {
     cf->x = cf->y = -100000;
@@ -609,53 +698,20 @@ static void config_load(Config *cf)
     cf->theme = THEME_LIGHT; cf->mem = 0;
     g.logic = LOGIC_ALGEBRAIC;
     g.autoparen = 1;
-    char *path = config_path();
-    FILE *f = fopen(path, "r");
-    g_free(path);
-    if (f) {
-        char line[256];
-        while (fgets(line, sizeof line, f)) {
-            int v;
-            unsigned col;
-            char key[32];
-            line[strcspn(line, "\r\n")] = 0;
-            /* textos y colores (hexadecimales) de las opciones de pantalla */
-            if (!strncmp(line, "fuente=", 7)) { g_strlcpy(disp.font, line + 7, sizeof disp.font); continue; }
-            if (!strncmp(line, "cnv_de=", 7)) { g_strlcpy(g.cnv_from, line + 7, sizeof g.cnv_from); continue; }
-            if (!strncmp(line, "cnv_a=", 6)) { g_strlcpy(g.cnv_to, line + 6, sizeof g.cnv_to); continue; }
-            if (pomo_config_line(line)) continue;
-            if (sc_config_line(line)) continue;   /* atajo.nombre=Ctrl+T */
-            if (sscanf(line, "colorresultado=%x", &col) == 1) { disp.result_color = col; continue; }
-            if (sscanf(line, "colorpantalla=%x", &col) == 1) { disp.panel_color = col; continue; }
-            if (sscanf(line, "%31[^=]=%d", key, &v) != 2) continue;
-            if (!strcmp(key, "x")) cf->x = v;
-            else if (!strcmp(key, "y")) cf->y = v;
-            else if (!strcmp(key, "ancho")) cf->w = v;
-            else if (!strcmp(key, "alto")) cf->h = v;
-            else if (!strcmp(key, "angulo") && v >= 0 && v <= 2) cf->angle = v;
-            else if (!strcmp(key, "base") && v >= 2 && v <= 36) cf->base = v;
-            else if (!strcmp(key, "formato") && v >= 0 && v <= 3) cf->fmt = v;
-            else if (!strcmp(key, "digitos") && v >= 0 && v <= 17) cf->digits = v;
-            else if (!strcmp(key, "encima")) cf->top = v != 0;
-            else if (!strcmp(key, "modo") && v >= 0 && v < MODE_COUNT) cf->mode = v;
-            else if (!strcmp(key, "basen") && v >= 2 && v <= 36) cf->basen = v;
-            else if (!strcmp(key, "palabra") && (v == 8 || v == 16 || v == 32 || v == 64)) cf->word = v;
-            else if (!strcmp(key, "signo")) cf->sign = v != 0;
-            else if (!strcmp(key, "fracden") && v >= 2 && v <= 1000000) cf->fden = v;
-            else if (!strcmp(key, "fracmixta")) cf->fmixed = v != 0;
-            else if (!strcmp(key, "idioma") && (v == CALC_LANG_ES || v == CALC_LANG_EN)) cf->lang = v;
-            else if (!strcmp(key, "tema") && v >= 0 && v < THEME_COUNT) cf->theme = v;
-            else if (!strcmp(key, "memoria") && v >= 0 && v < N_MEMORIES) cf->mem = v;
-            else if (!strcmp(key, "comadecimal")) disp.dec_comma = v != 0;
-            else if (!strcmp(key, "miles") && v >= 0 && v < GROUP_COUNT) disp.group = (DispGroup)v;
-            else if (!strcmp(key, "alineacion") && v >= ALIGN_LEFT && v <= ALIGN_RIGHT) disp.align = (DispAlign)v;
-            else if (!strcmp(key, "tamfuente") && v >= 0 && v <= 72) disp.font_size = v;
-            else if (!strcmp(key, "logica") && v >= 0 && v < LOGIC_COUNT) g.logic = v;
-            else if (!strcmp(key, "parentesis")) g.autoparen = v != 0;
-            else if (!strcmp(key, "horizontal")) g.landscape = v != 0;
-        }
-        fclose(f);
+    char *text = calc_settings_get(g.calc), *file_text = NULL;
+    if (!text) {   /* sin configuración en la base: ventana.ini, si quedó (no se pudo pasar a la base) */
+        char *path = config_path();
+        g_file_get_contents(path, &file_text, NULL, NULL);
+        g_free(path);
     }
+    for (char *line = text ? text : file_text; line && *line;) {
+        char *e = line + strcspn(line, "\r\n"), end = *e;
+        *e = 0;
+        config_line(cf, line);
+        line = end ? e + 1 : e;
+    }
+    free(text);
+    g_free(file_text);
     disp_fix();
     /* configuración anterior a los modos: se deduce de la base */
     if (cf->mode < 0) {
@@ -665,7 +721,7 @@ static void config_load(Config *cf)
     }
 }
 
-/* guarda posición, tamaño, modo, formato, idioma y tema en ventana.ini */
+/* guarda en la base posición, tamaño, modo, formato, idioma, tema y lo demás (antes ventana.ini) */
 static void config_save(void)
 {
     if (no_config_save) return;   /* se pidieron los valores de fábrica */
@@ -673,24 +729,29 @@ static void config_save(void)
     gtk_window_get_position(GTK_WINDOW(g.main), &x, &y);
     gtk_window_get_size(GTK_WINDOW(g.main), &w, &h);
     NumFormat fmt = calc_get_format(g.calc, &digits);
-    g_mkdir_with_parents(g.data_dir, 0755);
-    char *path = config_path();
-    FILE *f = fopen(path, "w");
-    g_free(path);
-    if (!f) return;
-    fprintf(f, "x=%d\ny=%d\nancho=%d\nalto=%d\nangulo=%d\nbase=%d\nformato=%d\ndigitos=%d\nencima=%d\n"
+    GString *s = g_string_new(NULL);
+    g_string_append_printf(s, "x=%d\ny=%d\nancho=%d\nalto=%d\nangulo=%d\nbase=%d\nformato=%d\ndigitos=%d\nencima=%d\n"
                "modo=%d\nbasen=%d\npalabra=%d\nsigno=%d\nfracden=%d\nfracmixta=%d\nidioma=%d\ntema=%d\n",
             x, y, w, h, (int)calc_get_angle(g.calc), calc_get_base(g.calc), (int)fmt, digits, topmost,
             (int)mode, basen, word_bits, word_signed, frac_den, frac_mixed,
             (int)calc_get_language(), (int)g.theme);
-    fprintf(f, "memoria=%d\ncomadecimal=%d\nmiles=%d\nalineacion=%d\ntamfuente=%d\ncolorresultado=%x\ncolorpantalla=%x\n",
+    g_string_append_printf(s, "memoria=%d\ncomadecimal=%d\nmiles=%d\nalineacion=%d\ntamfuente=%d\ncolorresultado=%x\ncolorpantalla=%x\n",
             g.mem_slot, disp.dec_comma, (int)disp.group, (int)disp.align, disp.font_size, disp.result_color, disp.panel_color);
-    fprintf(f, "logica=%d\nparentesis=%d\nhorizontal=%d\n", g.logic, g.autoparen, g.landscape);
-    pomo_config_write(f);
-    sc_config_write(f);
-    if (disp.font[0]) fprintf(f, "fuente=%s\n", disp.font);
-    if (g.cnv_from[0] && g.cnv_to[0]) fprintf(f, "cnv_de=%s\ncnv_a=%s\n", g.cnv_from, g.cnv_to);
-    fclose(f);
+    g_string_append_printf(s, "logica=%d\nparentesis=%d\nhorizontal=%d\nayuda=%d\n", g.logic, g.autoparen, g.landscape, help_mode);
+    static char extra[16384];
+    extra[0] = 0;
+    pomo_config_write(extra, sizeof extra);
+    sc_config_write(extra, sizeof extra);
+    g_string_append(s, extra);
+    if (disp.font[0]) g_string_append_printf(s, "fuente=%s\n", disp.font);
+    if (g.cnv_from[0] && g.cnv_to[0]) g_string_append_printf(s, "cnv_de=%s\ncnv_a=%s\n", g.cnv_from, g.cnv_to);
+    char err[300];
+    if (calc_settings_put(g.calc, s->str, err, sizeof err)) {   /* ya está en la base: ventana.ini sobra */
+        char *ini = config_path();
+        g_remove(ini);
+        g_free(ini);
+    }
+    g_string_free(s, TRUE);
 }
 
 /* ======================================================================
@@ -877,6 +938,33 @@ static void on_angle(GtkCheckMenuItem *it, gpointer data)
     if (updating || !gtk_check_menu_item_get_active(it)) return;
     calc_set_angle(g.calc, (AngleMode)GPOINTER_TO_INT(data));
     update_status();
+}
+
+/* globo de la tecla i del teclado: título en negrita, qué hace, sintaxis o ejemplo, Shift y RPN */
+static gboolean on_key_tip(GtkWidget *w, gint x, gint y, gboolean kb, GtkTooltip *tip, gpointer data)
+{
+    (void)w; (void)x; (void)y; (void)kb;
+    int i = GPOINTER_TO_INT(data);
+    char title[200], body[1200];
+    if (i < 0 || i >= cur->nkeys || !help_tips_on() ||
+        !help_key(&cur->keys[i], (int)mode, shifted, g.logic == LOGIC_RPN, title, sizeof title, body, sizeof body)) return FALSE;
+    char *mt = g_markup_escape_text(title, -1), *mb = g_markup_escape_text(body, -1);
+    char *markup = g_strdup_printf("<b>%s</b>\n%s", mt, mb);
+    gtk_tooltip_set_markup(tip, markup);
+    g_free(markup);
+    g_free(mt);
+    g_free(mb);
+    return TRUE;
+}
+
+static gboolean on_key_enter(GtkWidget *w, GdkEventCrossing *ev, gpointer data)
+{
+    (void)w; (void)ev;
+    int i = GPOINTER_TO_INT(data);
+    char line[700];
+    if (i >= 0 && i < cur->nkeys && help_key_status(&cur->keys[i], (int)mode, shifted, g.logic == LOGIC_RPN, line, sizeof line))
+        app_status_help(line);
+    return FALSE;
 }
 
 /* ======================================================================
@@ -1775,8 +1863,9 @@ static gboolean on_main_delete(GtkWidget *w, GdkEvent *ev, gpointer ud)
 {
     (void)w; (void)ev; (void)ud;
     if (pomodoro_active()) {
-        GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(g.main), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
+        GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(g.main), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE,
                                               "%s", T("Hay un Pomodoro en marcha. ¿Detenerlo y cerrar la calculadora?"));
+        app_yes_no_buttons(d);
         gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_NO);
         int r = gtk_dialog_run(GTK_DIALOG(d));
         gtk_widget_destroy(d);
@@ -1896,7 +1985,8 @@ static void cmd_about(GtkMenuItem *it, gpointer ud)
 static int ask_yes_no(GtkWidget *parent, const char *title, const char *text)
 {
     GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(parent), GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-                                          GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO, "%s", title);
+                                          GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, "%s", title);
+    app_yes_no_buttons(d);
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s", text);
     gtk_window_set_title(GTK_WINDOW(d), title);
     gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_NO);
@@ -1995,7 +2085,43 @@ static void on_landscape(GtkCheckMenuItem *it, gpointer ud)
     app_set_landscape(gtk_check_menu_item_get_active(it));
 }
 
-/* Opciones > Valores de fábrica: borra ventana.ini (idioma, tema, pantalla, modo, atajos...) y
+/* Archivo > Hacer copia de la base de datos: la copia en datos/respaldos */
+static void cmd_backup_db(GtkMenuItem *it, gpointer ud)
+{
+    (void)it; (void)ud;
+    char path[1400], err[600] = "";
+    if (!calc_db_backup(g.calc, path, sizeof path, err, sizeof err)) {
+        app_message(g.main, GTK_MESSAGE_WARNING, T("Hacer copia de la base de datos"), err);
+        return;
+    }
+    char *m = g_strdup_printf(T("Copia de la base de datos guardada en:\n%s"), path);
+    app_message(g.main, GTK_MESSAGE_INFO, T("Hacer copia de la base de datos"), m);
+    g_free(m);
+    if (g.tables) tables_refresh();
+}
+
+/* Archivo > Restaurar base de datos de fábrica: vuelve a poner las tablas de fábrica desde
+ * amazingcalc_default.db (las tablas propias y la configuración se conservan) */
+static void cmd_restore_db(GtkMenuItem *it, gpointer ud)
+{
+    (void)it; (void)ud;
+    if (!ask_yes_no(g.main, T("Restaurar base de datos de fábrica"),
+                    T("Las tablas de fábrica (elementos, partículas, unidades, constantes, alimentos y porciones) "
+                      "volverán a quedar como vienen con AmazingCalc, desde la copia amazingcalc_default.db.\n\n"
+                      "Sus tablas propias, funciones, memorias y configuración se conservan, y antes se guarda "
+                      "una copia de la base actual en la carpeta datos/respaldos.\n\n¿Continuar?"))) return;
+    static char report[4096];
+    int ok = calc_db_restore(g.calc, NULL, report, sizeof report);
+    if (g.tables) tables_refresh();
+    periodic_data_changed();
+    particles_data_changed();
+    convert_data_changed();
+    constants_data_changed();
+    nutrition_data_changed();
+    app_message(g.main, ok ? GTK_MESSAGE_INFO : GTK_MESSAGE_WARNING, T("Restaurar base de datos de fábrica"), report);
+}
+
+/* Opciones > Valores de fábrica: borra la configuración (idioma, tema, pantalla, modo, atajos...) y
  * vuelve a abrir AmazingCalc. Las funciones, memorias y tablas no se tocan. */
 void app_factory_reset(GtkWidget *parent)
 {
@@ -2008,6 +2134,7 @@ void app_factory_reset(GtkWidget *parent)
     char *ini = config_path();
     g_remove(ini);
     g_free(ini);
+    calc_settings_clear(g.calc);
     no_config_save = 1;
     char exe[4096];
     ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
@@ -2102,11 +2229,33 @@ static gboolean on_main_key(GtkWidget *w, GdkEventKey *ev, gpointer ud)
  * Construcción de la ventana
  * ====================================================================== */
 
+/* ayuda de una opción de menú en la barra de estado mientras está marcada (es: su texto en
+ * español, como en ayuda.c) */
+static void on_menu_select(GtkMenuItem *it, gpointer es)
+{
+    (void)it;
+    app_status_help(help_menu(es));
+}
+
+static void on_menu_deselect(GtkMenuItem *it, gpointer es)
+{
+    (void)it; (void)es;
+    app_status_help(NULL);
+}
+
+static void menu_help(GtkWidget *it, const char *es)
+{
+    if (!it || !es) return;
+    g_signal_connect(it, "select", G_CALLBACK(on_menu_select), (gpointer)es);
+    g_signal_connect(it, "deselect", G_CALLBACK(on_menu_deselect), (gpointer)es);
+}
+
 /* menú de primer nivel (Archivo, Modo...); devuelve el menú donde van sus elementos */
 static GtkWidget *add_menu(GtkWidget *bar, const char *label)
 {
     GtkWidget *top = gtk_menu_item_new();
     tr_widget(top, label);
+    menu_help(top, label);
     GtkWidget *menu = gtk_menu_new();
     gtk_menu_set_accel_group(GTK_MENU(menu), accel);
     gtk_menu_item_set_submenu(GTK_MENU_ITEM(top), menu);
@@ -2119,6 +2268,7 @@ static GtkWidget *add_item(GtkWidget *menu, const char *label, GCallback cb, gui
 {
     GtkWidget *it = gtk_menu_item_new();
     tr_widget(it, label);
+    menu_help(it, label);
     if (cb) g_signal_connect(it, "activate", cb, NULL);
     if (key) gtk_widget_add_accelerator(it, "activate", accel, key, mods, GTK_ACCEL_VISIBLE);
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), it);
@@ -2130,6 +2280,7 @@ static GtkWidget *add_radio(GtkWidget *menu, GSList **group, const char *label, 
 {
     GtkWidget *it = gtk_radio_menu_item_new(*group);
     tr_widget(it, label);
+    menu_help(it, label);
     *group = gtk_radio_menu_item_get_group(GTK_RADIO_MENU_ITEM(it));
     g_signal_connect(it, "toggled", cb, GINT_TO_POINTER(value));
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), it);
@@ -2140,7 +2291,7 @@ static GtkWidget *add_radio(GtkWidget *menu, GSList **group, const char *label, 
 static GtkWidget *add_check(GtkWidget *menu, const char *label, int radio, GCallback cb, int value)
 {
     GtkWidget *it = gtk_check_menu_item_new();
-    if (label) tr_widget(it, label);
+    if (label) { tr_widget(it, label); menu_help(it, label); }
     gtk_check_menu_item_set_draw_as_radio(GTK_CHECK_MENU_ITEM(it), radio);
     g_signal_connect(it, "toggled", cb, GINT_TO_POINTER(value));
     if (menu) gtk_menu_shell_append(GTK_MENU_SHELL(menu), it);
@@ -2189,6 +2340,8 @@ static GtkWidget *build_menu(void)
     add_cmd(m, "Guardar datos &como...", G_CALLBACK(cmd_save_data), CMD_SAVEDATA);
     add_cmd(m, "C&argar datos...", G_CALLBACK(cmd_load_data), CMD_LOADDATA);
     add_cmd(m, "Abrir carpeta de &datos", G_CALLBACK(cmd_open_data), CMD_OPENDATA);
+    add_item(m, "&Hacer copia de la base de datos", G_CALLBACK(cmd_backup_db), 0, 0);
+    add_item(m, "&Restaurar base de datos de fábrica...", G_CALLBACK(cmd_restore_db), 0, 0);
     add_separator(m);
     add_cmd(m, "&Salir", G_CALLBACK(cmd_quit), CMD_QUIT);
 
@@ -2202,11 +2355,13 @@ static GtkWidget *build_menu(void)
     /* Base N: bases 2 a 36 en tres columnas */
     GtkWidget *bn_item = gtk_menu_item_new();
     tr_widget(bn_item, "Base &N");
+    menu_help(bn_item, "Base &N");
     GtkWidget *bn = gtk_menu_new();
     for (int b = 2; b <= 36; b++) {
         char lbl[24];
         snprintf(lbl, sizeof lbl, "Base %d", b);
         mi_basen[b] = add_check(NULL, NULL, 1, G_CALLBACK(on_basen), b);
+        menu_help(mi_basen[b], "Base %d");
         gtk_menu_item_set_label(GTK_MENU_ITEM(mi_basen[b]), lbl);
         int col = (b - 2) / 12, row = (b - 2) % 12;
         gtk_menu_attach(GTK_MENU(bn), mi_basen[b], (guint)col, (guint)col + 1, (guint)row, (guint)row + 1);
@@ -2226,8 +2381,12 @@ static GtkWidget *build_menu(void)
     }
     GtkWidget *fr_item = gtk_menu_item_new();
     tr_widget(fr_item, "&Opciones de fracciones");
+    menu_help(fr_item, "&Opciones de fracciones");
     GtkWidget *fr = gtk_menu_new();
-    for (int i = 0; i < N_FRAC_DEN; i++) mi_fracden[i] = add_check(fr, NULL, 1, G_CALLBACK(on_fracden), FRAC_DENS[i]);
+    for (int i = 0; i < N_FRAC_DEN; i++) {
+        mi_fracden[i] = add_check(fr, NULL, 1, G_CALLBACK(on_fracden), FRAC_DENS[i]);
+        menu_help(mi_fracden[i], "Denominador hasta %d");
+    }
     add_separator(fr);
     mi_improper = add_check(fr, "Fracciones &impropias (3/2 en vez de 1 1/2)", 0, G_CALLBACK(on_improper), 0);
     gtk_menu_item_set_submenu(GTK_MENU_ITEM(fr_item), fr);
@@ -2235,11 +2394,13 @@ static GtkWidget *build_menu(void)
     add_separator(m);
     GtkWidget *wd_item = gtk_menu_item_new();
     tr_widget(wd_item, "&Tamaño de palabra (modos enteros)");
+    menu_help(wd_item, "&Tamaño de palabra (modos enteros)");
     GtkWidget *wd = gtk_menu_new();
     for (int i = 0; i < 4; i++) {
         char lbl[16];
         snprintf(lbl, sizeof lbl, "%d bits", WORD_CHOICES[i]);
         mi_word[i] = add_check(wd, NULL, 1, G_CALLBACK(on_word), WORD_CHOICES[i]);
+        menu_help(mi_word[i], "%d bits");
         gtk_menu_item_set_label(GTK_MENU_ITEM(mi_word[i]), lbl);
     }
     add_separator(wd);
@@ -2254,6 +2415,7 @@ static GtkWidget *build_menu(void)
     cmd_items[CMD_RPN_TOGGLE] = mi_logic[LOGIC_RPN];
     mi_rpn_menu = gtk_menu_item_new();
     tr_widget(mi_rpn_menu, "Pila RP&N");
+    menu_help(mi_rpn_menu, "Pila RP&N");
     GtkWidget *st = gtk_menu_new();
     static const struct { const char *label; int cmd; } RPN_ITEMS[] = {
         { "&Intercambiar x e y (x↔y)", RPN_SWAP }, { "Rotar hacia &abajo (R↓)", RPN_ROLL_DOWN },
@@ -2263,6 +2425,7 @@ static GtkWidget *build_menu(void)
     for (size_t i = 0; i < G_N_ELEMENTS(RPN_ITEMS); i++) {
         GtkWidget *it = gtk_menu_item_new();
         tr_widget(it, RPN_ITEMS[i].label);
+        menu_help(it, RPN_ITEMS[i].label);
         g_signal_connect(it, "activate", G_CALLBACK(on_rpn_cmd), GINT_TO_POINTER(RPN_ITEMS[i].cmd));
         gtk_menu_shell_append(GTK_MENU_SHELL(st), it);
     }
@@ -2279,7 +2442,10 @@ static GtkWidget *build_menu(void)
     static const char *const fmt_lbl[] = { "&Normal", "&Fijo", "&Científico", "&Ingeniería" };
     for (int i = 0; i < 4; i++) mi_fmt[i] = add_radio(m, &gf, fmt_lbl[i], G_CALLBACK(on_format), i);
     add_separator(m);
-    for (int i = 0; i < 6; i++) mi_dig[i] = add_check(m, NULL, 1, G_CALLBACK(on_digits), DIGIT_CHOICES[i]);
+    for (int i = 0; i < 6; i++) {
+        mi_dig[i] = add_check(m, NULL, 1, G_CALLBACK(on_digits), DIGIT_CHOICES[i]);
+        menu_help(mi_dig[i], "%d dígitos");
+    }
 
     /* Ver: lo que cambia la ventana de la calculadora */
     m = add_menu(bar, "&Ver");
@@ -2332,6 +2498,7 @@ static GtkWidget *build_display(void)
     gtk_list_box_set_selection_mode(GTK_LIST_BOX(w_hist), GTK_SELECTION_NONE);
     gtk_list_box_set_activate_on_single_click(GTK_LIST_BOX(w_hist), FALSE);
     g_signal_connect(w_hist, "row-activated", G_CALLBACK(on_history_activated), NULL);
+    tr_tooltip(w_hist, "Historial: doble clic en una línea la vuelve a escribir en la entrada.");
     w_hist_scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(w_hist_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_container_add(GTK_CONTAINER(w_hist_scroll), w_hist);
@@ -2345,6 +2512,7 @@ static GtkWidget *build_display(void)
     gtk_list_box_set_activate_on_single_click(GTK_LIST_BOX(w_stack), FALSE);
     gtk_widget_set_valign(w_stack, GTK_ALIGN_END);   /* X abajo, junto a la entrada */
     g_signal_connect(w_stack, "row-activated", G_CALLBACK(on_stack_activated), NULL);
+    tr_tooltip(w_stack, "Pila RPN: x es el nivel de abajo. Doble clic copia un valor a la entrada.");
     w_stack_scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(w_stack_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_container_add(GTK_CONTAINER(w_stack_scroll), w_stack);
@@ -2359,6 +2527,7 @@ static GtkWidget *build_display(void)
 
     w_input = gtk_entry_new();
     tr_widget(w_input, "Escriba una expresión y pulse Enter");   /* texto guía */
+    tr_tooltip(w_input, "Escriba aquí la expresión o el programa de una línea y pulse Enter. ↑ y ↓ recorren lo escrito antes.");
     add_class(w_input, "calc-input");
     gtk_widget_set_margin_start(w_input, 6);
     gtk_widget_set_margin_end(w_input, 6);
@@ -2394,6 +2563,7 @@ static void fill_keypad(void)
     GList *old = gtk_container_get_children(GTK_CONTAINER(w_keypad));
     for (GList *l = old; l; l = l->next) gtk_widget_destroy(GTK_WIDGET(l->data));
     g_list_free(old);
+    app_status_help(NULL);   /* la tecla bajo el puntero ya no existe y no avisará al salir */
     int base = mode_base();
     int col = 0, row = 0;
     w_mem_key = NULL;
@@ -2429,7 +2599,23 @@ static void fill_keypad(void)
         if (k->kind == K_SHIFT && shifted) add_class(b, "key-shift-on");
         else if (shifted && k->slabel) add_class(b, "key-shifted");   /* las teclas que cambian con Shift */
         g_signal_connect(b, "clicked", G_CALLBACK(key_pressed), GINT_TO_POINTER(i));
-        gtk_grid_attach(GTK_GRID(grid), b, col, row, k->span, 1);
+        /* GTK no da el puntero a un control desactivado: una tecla desactivada va dentro de una
+         * caja de eventos invisible, por encima de ella, que lleva su globo y su ayuda */
+        GtkWidget *cell = b;
+        if (!key_enabled(k, base)) {
+            cell = gtk_event_box_new();
+            gtk_event_box_set_visible_window(GTK_EVENT_BOX(cell), FALSE);
+            gtk_event_box_set_above_child(GTK_EVENT_BOX(cell), TRUE);
+            gtk_widget_set_hexpand(cell, TRUE);
+            gtk_widget_set_vexpand(cell, TRUE);
+            gtk_container_add(GTK_CONTAINER(cell), b);
+        }
+        gtk_widget_set_has_tooltip(cell, TRUE);
+        gtk_widget_add_events(cell, GDK_ENTER_NOTIFY_MASK | GDK_LEAVE_NOTIFY_MASK);
+        g_signal_connect(cell, "query-tooltip", G_CALLBACK(on_key_tip), GINT_TO_POINTER(i));
+        g_signal_connect(cell, "enter-notify-event", G_CALLBACK(on_key_enter), GINT_TO_POINTER(i));
+        g_signal_connect(cell, "leave-notify-event", G_CALLBACK(on_tip_leave), NULL);
+        gtk_grid_attach(GTK_GRID(grid), cell, col, row, k->span, 1);
         col += k->span;
         if (col >= cur->cols) { col = 0; row++; }
     }
@@ -2448,12 +2634,40 @@ static GtkWidget *build_keypad(void)
 }
 
 /* barra de estado: tres textos separados por líneas verticales */
+void app_status_help(const char *text)
+{
+    if (!w_status_help) return;
+    int on = text && text[0] && help_status_on();
+    if (on) gtk_label_set_text(GTK_LABEL(w_status_help), text);
+    gtk_stack_set_visible_child(GTK_STACK(w_status_stack), on ? w_status_help : w_status_parts);
+}
+
+void app_help_mode_changed(void)
+{
+    app_status_help(NULL);
+}
+
 static GtkWidget *build_status(void)
 {
-    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-    gtk_widget_set_margin_start(box, 10);
-    gtk_widget_set_margin_end(box, 10);
-    gtk_widget_set_margin_bottom(box, 4);
+    GtkWidget *outer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_margin_start(outer, 10);
+    gtk_widget_set_margin_end(outer, 10);
+    gtk_widget_set_margin_bottom(outer, 4);
+    /* la ayuda y las tres partes comparten una pila del mismo alto y la misma letra: mostrar
+     * la ayuda no cambia el tamaño de la barra ni mueve el teclado */
+    w_status_stack = gtk_stack_new();
+    gtk_stack_set_homogeneous(GTK_STACK(w_status_stack), TRUE);
+    gtk_stack_set_transition_type(GTK_STACK(w_status_stack), GTK_STACK_TRANSITION_TYPE_NONE);
+    gtk_widget_set_hexpand(w_status_stack, TRUE);
+    gtk_box_pack_start(GTK_BOX(outer), w_status_stack, TRUE, TRUE, 0);
+    GtkWidget *box = w_status_parts = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_container_add(GTK_CONTAINER(w_status_stack), box);
+    w_status_help = gtk_label_new("");   /* ocupa la barra mientras hay ayuda que mostrar */
+    gtk_label_set_xalign(GTK_LABEL(w_status_help), 0.0f);
+    gtk_label_set_ellipsize(GTK_LABEL(w_status_help), PANGO_ELLIPSIZE_END);
+    gtk_label_set_max_width_chars(GTK_LABEL(w_status_help), 1);   /* un texto largo no pide una ventana más ancha */
+    add_class(w_status_help, "status");
+    gtk_container_add(GTK_CONTAINER(w_status_stack), w_status_help);
     static const int widths[] = { 6, 8, -1 };   /* ancho en caracteres; -1 ocupa el resto */
     for (int i = 0; i < 3; i++) {
         w_status[i] = gtk_label_new("");
@@ -2468,7 +2682,7 @@ static GtkWidget *build_status(void)
             gtk_box_pack_start(GTK_BOX(box), sep, FALSE, FALSE, 0);
         }
     }
-    return box;
+    return outer;
 }
 
 /* icono de las ventanas: el instalado o, sin instalar, el del proyecto */
@@ -2575,6 +2789,9 @@ int main(int argc, char **argv)
     calc_set_print(g.calc, on_print, NULL);
     find_data_dir();
     calc_set_data_dir(g.calc, g.data_dir);
+    /* la primera vez: base a partir de la de fábrica y datos de la 1.1 (se avisa al abrir) */
+    static char mig_report[8192];
+    int migrated = calc_migrate(g.calc, mig_report, sizeof mig_report);
 
     Config cf;
     config_load(&cf);
@@ -2630,6 +2847,9 @@ int main(int argc, char **argv)
     matrix_set_visible(mode == MODE_MAT);
     focus_input();
     if (session_error) history_add(err, H_ERROR);
+    if (migrated)
+        app_message(g.main, migrated > 0 ? GTK_MESSAGE_INFO : GTK_MESSAGE_WARNING,
+                    migrated > 0 ? T("Datos de la versión 1.1") : T("Base de datos"), mig_report);
 
     gtk_main();
     calc_free(g.calc);

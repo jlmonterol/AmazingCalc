@@ -265,6 +265,8 @@ static LRESULT CALLBACK detail_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         g.detail = hwnd;
         b_copy = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0, 0, 0, 0, hwnd, (HMENU)IDD_COPY, g.inst, NULL);
         b_close = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, 0, 0, 0, 0, hwnd, (HMENU)IDD_CLOSE, g.inst, NULL);
+        tr_tooltip(hwnd, "Clic en un valor en color: lo escribe en la calculadora.");
+        tr_tooltip(b_copy, "Copia toda la ficha al portapapeles.");
         set_font_tree(hwnd, g.font_ui);
         return 0;
     case WM_SIZE:

@@ -279,6 +279,9 @@ static LRESULT CALLBACK periodic_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         if (sel >= nels) sel = -1;
         p_mass = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0, 0, 0, 0, hwnd, (HMENU)IDP_MASS, g.inst, NULL);
         p_formula = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0, 0, 0, 0, hwnd, (HMENU)IDP_FORMULA, g.inst, NULL);
+        tr_tooltip(hwnd, "Clic en un elemento: abre su ficha. Doble clic o Enter: inserta su masa. Las flechas recorren la tabla y Espacio abre la ficha.");
+        tr_tooltip(p_mass, "Escribe la masa atómica del elemento elegido en la calculadora.");
+        tr_tooltip(p_formula, "Escribe buscar(\"elementos\", ...) con el símbolo del elemento, para usarlo en un cálculo.");
         periodic_relabel();
         periodic_fonts_changed();
         update_buttons();

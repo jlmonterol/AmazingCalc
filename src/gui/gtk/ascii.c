@@ -140,6 +140,7 @@ void ascii_show(void)
 
     a_store = gtk_list_store_new(N_COLS, G_TYPE_STRING, G_TYPE_INT, G_TYPE_STRING, G_TYPE_STRING);
     a_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a_store));
+    tr_tooltip(a_view, "Códigos 0-127 en la base del modo. Doble clic o Enter escribe el código en la calculadora.");
     g_object_unref(a_store);
     gtk_tree_view_set_grid_lines(GTK_TREE_VIEW(a_view), GTK_TREE_VIEW_GRID_LINES_HORIZONTAL);
     a_col0 = add_column(NULL, COL_CODE, 0.0f, 1);
@@ -167,6 +168,7 @@ void ascii_show(void)
     gtk_box_pack_end(GTK_BOX(bb), close, FALSE, FALSE, 0);
     GtkWidget *ins = gtk_button_new();
     tr_widget(ins, "&Insertar en la calculadora");
+    tr_tooltip(ins, "Escribe el código elegido en la calculadora.");
     gtk_style_context_add_class(gtk_widget_get_style_context(ins), "suggested-action");
     g_signal_connect(ins, "clicked", G_CALLBACK(on_insert), NULL);
     gtk_box_pack_end(GTK_BOX(bb), ins, FALSE, FALSE, 0);

@@ -588,6 +588,8 @@ void graphs_show(void)
         w_show[i] = gtk_check_button_new_with_mnemonic(t);
         gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(w_show[i]), g_show[i]);
         w_expr[i] = entry(g_expr[i], 24);
+        tr_tooltip(w_show[i], "Muestra u oculta esta curva.");
+        tr_tooltip(w_expr[i], "Función de x, con todo lo de la calculadora: 2*sin(x - pi/4) + 1, x^2, f(x)...");
         gtk_widget_set_hexpand(w_expr[i], TRUE);
         g_signal_connect(w_show[i], "toggled", G_CALLBACK(on_show), GINT_TO_POINTER(i));
         g_signal_connect(w_expr[i], "changed", G_CALLBACK(on_expr), GINT_TO_POINTER(i));
@@ -605,17 +607,23 @@ void graphs_show(void)
     gtk_grid_set_column_spacing(GTK_GRID(vg), 6);
     gtk_widget_set_margin_top(vg, 8);
     w_unit = gtk_combo_box_text_new();
+    tr_tooltip(w_unit, "Unidad de x: radianes (marcas en múltiplos de π) o grados.");
     g_signal_connect(w_unit, "changed", G_CALLBACK(on_unit), NULL);
     w_x0 = entry("", 8);
+    tr_tooltip(w_x0, "Primer valor de x que se ve.");
     w_x1 = entry("", 8);
+    tr_tooltip(w_x1, "Último valor de x que se ve.");
     w_y0 = entry("", 8);
+    tr_tooltip(w_y0, "Valor de y más bajo que se ve.");
     w_y1 = entry("", 8);
+    tr_tooltip(w_y1, "Valor de y más alto que se ve.");
     GtkWidget *ve[4] = { w_x0, w_x1, w_y0, w_y1 };
     for (int i = 0; i < 4; i++) {
         g_signal_connect(ve[i], "changed", G_CALLBACK(on_view), NULL);
         g_signal_connect(ve[i], "focus-out-event", G_CALLBACK(on_view_out), NULL);
     }
     w_autoy = gtk_check_button_new();
+    tr_tooltip(w_autoy, "Ajusta y a los valores de las funciones.");
     tr_widget(w_autoy, "y &automática (según las funciones)");
     g_signal_connect(w_autoy, "toggled", G_CALLBACK(on_autoy), NULL);
     gtk_grid_attach(GTK_GRID(vg), label("Unidad de x:", w_unit, NULL), 0, 0, 1, 1);
@@ -628,6 +636,7 @@ void graphs_show(void)
     gtk_grid_attach(GTK_GRID(vg), w_y1, 2, 2, 1, 1);
     gtk_grid_attach(GTK_GRID(vg), w_autoy, 1, 3, 2, 1);
     w_axnames = gtk_check_button_new();
+    tr_tooltip(w_axnames, "Rotula los extremos de los ejes con x, -x, y y -y.");
     tr_widget(w_axnames, "Nom&bres de los ejes (x, -x, y, -y)");
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(w_axnames), g_axnames);
     g_signal_connect(w_axnames, "toggled", G_CALLBACK(on_axnames), NULL);
@@ -639,6 +648,8 @@ void graphs_show(void)
     GtkWidget *reset = gtk_button_new(), *copy = gtk_button_new();
     tr_widget(reset, "&Vista inicial");
     tr_widget(copy, "&Copiar imagen");
+    tr_tooltip(reset, "Vuelve a la vista inicial (también doble clic en la gráfica).");
+    tr_tooltip(copy, "Copia la gráfica al portapapeles como imagen.");
     g_signal_connect(reset, "clicked", G_CALLBACK(on_reset), NULL);
     g_signal_connect(copy, "clicked", G_CALLBACK(on_copy), NULL);
     gtk_box_pack_start(GTK_BOX(row), reset, TRUE, TRUE, 0);
@@ -650,6 +661,7 @@ void graphs_show(void)
     gtk_box_pack_start(GTK_BOX(left), ml, FALSE, FALSE, 0);
     row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
     w_model_fn = gtk_combo_box_text_new();
+    tr_tooltip(w_model_fn, "Función del modelo: seno, coseno o tangente.");
     static const char *const FNS[] = { "sin", "cos", "tan" };
     for (int i = 0; i < 3; i++) gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(w_model_fn), FNS[i]);
     gtk_combo_box_set_active(GTK_COMBO_BOX(w_model_fn), g_model_fn);
@@ -659,18 +671,23 @@ void graphs_show(void)
     for (int i = 0; i < 4; i++) {
         gtk_box_pack_start(GTK_BOX(row), gtk_label_new(ML[i]), FALSE, FALSE, 2);
         w_m[i] = entry(g_model[i], 4);
+        static const char *const MTIP[4] = { "A: amplitud (estira en vertical).", "B: frecuencia angular (el período es 2π/B).",
+                                             "C: desfase (el corrimiento horizontal es −C/B).", "D: línea media (sube o baja la curva)." };
+        tr_tooltip(w_m[i], MTIP[i]);
         g_signal_connect(w_m[i], "changed", G_CALLBACK(on_model), GINT_TO_POINTER(i));
         gtk_box_pack_start(GTK_BOX(row), w_m[i], TRUE, TRUE, 0);
     }
     gtk_box_pack_start(GTK_BOX(left), row, FALSE, FALSE, 0);
     GtkWidget *use = gtk_button_new();
     tr_widget(use, "&Poner el modelo en y1");
+    tr_tooltip(use, "Escribe el modelo en y1 para graficarlo.");
     g_signal_connect(use, "clicked", G_CALLBACK(on_model_use), NULL);
     gtk_box_pack_start(GTK_BOX(left), use, FALSE, FALSE, 0);
 
     row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_widget_set_margin_top(row, 10);
     w_an_fn = gtk_combo_box_text_new();
+    tr_tooltip(w_an_fn, "Curva que se analiza.");
     for (int i = 0; i < GRAPH_NF; i++) {
         char t[8];
         snprintf(t, sizeof t, "y%d", i + 1);
@@ -682,6 +699,7 @@ void graphs_show(void)
     gtk_box_pack_start(GTK_BOX(row), w_an_fn, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(left), row, FALSE, FALSE, 0);
     w_analysis = gtk_text_view_new();
+    tr_tooltip(w_analysis, "Corte con el eje y, período, amplitud, línea media, desfase, máximos, mínimos, ceros y asíntotas.");
     gtk_text_view_set_editable(GTK_TEXT_VIEW(w_analysis), FALSE);
     gtk_text_view_set_cursor_visible(GTK_TEXT_VIEW(w_analysis), FALSE);
     gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(w_analysis), GTK_WRAP_WORD);
@@ -697,6 +715,7 @@ void graphs_show(void)
     GtkWidget *frame = gtk_frame_new(NULL);
     gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
     w_plot = gtk_drawing_area_new();
+    tr_tooltip(w_plot, "Rueda: acercar o alejar (Mayús: sólo x; Ctrl: sólo y). Arrastrar: mover. Doble clic: vista inicial.");
     gtk_widget_set_can_focus(w_plot, TRUE);
     gtk_widget_add_events(w_plot, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK | GDK_POINTER_MOTION_MASK |
                                   GDK_LEAVE_NOTIFY_MASK | GDK_SCROLL_MASK | GDK_KEY_PRESS_MASK);

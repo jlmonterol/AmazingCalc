@@ -62,18 +62,12 @@ const NutMicro *nut_micro(int k)
 
 /* ---------- lectura de las tablas ---------- */
 
-/* número de la columna llamada name en la tabla, o -1 */
+/* número de la columna llamada name en la tabla (su encabezado o su nombre en español de la 1.1,
+ * que la tabla _titles traduce: "nombre" es name_es y "nombre_en" es name), o -1 */
 static int find_col(Calc *c, const char *table, int cols, const char *name)
 {
-    char buf[128];
-    for (int j = 0; j < cols; j++) {
-        if (!calc_table_header(c, table, j, buf, sizeof buf)) continue;
-        int same = 1;
-        for (const char *a = buf, *b = name; same && (*a || *b); a++, b++)
-            same = tolower((unsigned char)*a) == tolower((unsigned char)*b);
-        if (same) return j;
-    }
-    return -1;
+    (void)cols;
+    return calc_table_find_col(c, table, name);
 }
 
 /* número de una celda; none si está vacía o no es un número */
@@ -153,14 +147,14 @@ int nut_load(Calc *c, char *err, size_t errsz)
 {
     nut_free();
     int rows, cols;
-    if (!calc_table_size(c, "alimentos", &rows, &cols, err, errsz)) return 0;
+    if (!calc_table_size(c, "foods", &rows, &cols, err, errsz)) return 0;
     static const char *const vcols[NUT_MICRO0] = { "kcal", "proteina", "grasa", "carbohidratos", "fibra" };
-    int cn = find_col(c, "alimentos", cols, "nombre"), cg = find_col(c, "alimentos", cols, "grupo");
-    int cpl = find_col(c, "alimentos", cols, "plato");
-    int cne = find_col(c, "alimentos", cols, "nombre_en"), cge = find_col(c, "alimentos", cols, "grupo_en");
+    int cn = find_col(c, "foods", cols, "nombre"), cg = find_col(c, "foods", cols, "grupo");
+    int cpl = find_col(c, "foods", cols, "plato");
+    int cne = find_col(c, "foods", cols, "nombre_en"), cge = find_col(c, "foods", cols, "grupo_en");
     int cv[NUT_NV];
-    for (int k = 0; k < NUT_NV; k++) cv[k] = find_col(c, "alimentos", cols, k < NUT_MICRO0 ? vcols[k] : nut_micro(k)->col);
-    int cfdc = find_col(c, "alimentos", cols, "fdc_id");
+    for (int k = 0; k < NUT_NV; k++) cv[k] = find_col(c, "foods", cols, k < NUT_MICRO0 ? vcols[k] : nut_micro(k)->col);
+    int cfdc = find_col(c, "foods", cols, "fdc_id");
     if (cn < 0 || cv[NUT_KCAL] < 0) {
         snprintf(err, errsz, "%s", T("A la tabla 'alimentos' le faltan las columnas nombre y kcal."));
         return 0;
@@ -169,14 +163,14 @@ int nut_load(Calc *c, char *err, size_t errsz)
     if (!foods) return 0;
     for (int i = 0; i < rows; i++) {
         NutFood *f = &foods[nfoods];
-        calc_table_cell(c, "alimentos", i, cn, f->name, sizeof f->name);
-        if (cg >= 0) calc_table_cell(c, "alimentos", i, cg, f->group, sizeof f->group);
-        for (int k = 0; k < NUT_NV; k++) f->v[k] = cell_num(c, "alimentos", i, cv[k], k < NUT_MICRO0 ? 0 : NAN);
-        f->fdc = (long)cell_num(c, "alimentos", i, cfdc, 0);
-        if (cpl >= 0) calc_table_cell(c, "alimentos", i, cpl, f->plate, sizeof f->plate);
+        calc_table_cell(c, "foods", i, cn, f->name, sizeof f->name);
+        if (cg >= 0) calc_table_cell(c, "foods", i, cg, f->group, sizeof f->group);
+        for (int k = 0; k < NUT_NV; k++) f->v[k] = cell_num(c, "foods", i, cv[k], k < NUT_MICRO0 ? 0 : NAN);
+        f->fdc = (long)cell_num(c, "foods", i, cfdc, 0);
+        if (cpl >= 0) calc_table_cell(c, "foods", i, cpl, f->plate, sizeof f->plate);
         if (!f->plate[0]) snprintf(f->plate, sizeof f->plate, "%s", nut_plate_class_guess(f->name, f->group));
-        dict_cell(c, "alimentos", i, cn, cne);
-        dict_cell(c, "alimentos", i, cg, cge);
+        dict_cell(c, "foods", i, cn, cne);
+        dict_cell(c, "foods", i, cg, cge);
         if (f->name[0]) nfoods++;
     }
     if (nfoods == 0) {
@@ -186,19 +180,19 @@ int nut_load(Calc *c, char *err, size_t errsz)
 
     /* porciones: opcionales */
     char perr[256];
-    if (calc_table_size(c, "porciones", &rows, &cols, perr, sizeof perr)) {
-        int ca = find_col(c, "porciones", cols, "alimento"), cm = find_col(c, "porciones", cols, "medida");
-        int cgr = find_col(c, "porciones", cols, "gramos");
-        int cme = find_col(c, "porciones", cols, "medida_en");
+    if (calc_table_size(c, "portions", &rows, &cols, perr, sizeof perr)) {
+        int ca = find_col(c, "portions", cols, "alimento"), cm = find_col(c, "portions", cols, "medida");
+        int cgr = find_col(c, "portions", cols, "gramos");
+        int cme = find_col(c, "portions", cols, "medida_en");
         portions = calloc((size_t)(rows > 0 ? rows : 1), sizeof *portions);
         if (portions && ca >= 0 && cm >= 0 && cgr >= 0) {
             for (int i = 0; i < rows; i++) {
                 char food[96];
                 Portion *p = &portions[nportions];
-                calc_table_cell(c, "porciones", i, ca, food, sizeof food);
-                calc_table_cell(c, "porciones", i, cm, p->m.label, sizeof p->m.label);
-                p->m.grams = cell_num(c, "porciones", i, cgr, 0);
-                dict_cell(c, "porciones", i, cm, cme);
+                calc_table_cell(c, "portions", i, ca, food, sizeof food);
+                calc_table_cell(c, "portions", i, cm, p->m.label, sizeof p->m.label);
+                p->m.grams = cell_num(c, "portions", i, cgr, 0);
+                dict_cell(c, "portions", i, cm, cme);
                 p->food = -1;
                 for (int k = 0; k < nfoods && p->food < 0; k++)
                     if (strcmp(foods[k].name, food) == 0) p->food = k;

@@ -9,13 +9,12 @@
 
 /* ---------- lectura de tablas ---------- */
 
-/* columna j de la tabla cuyo encabezado es name, o -1 */
+/* columna de la tabla llamada name (su encabezado o su nombre en español de la 1.1, que la tabla
+ * _titles traduce: "nombre" es name_es y "nombre_en" es name), o -1 */
 static int column(Calc *c, const char *table, int cols, const char *name)
 {
-    char h[64];
-    for (int j = 0; j < cols; j++)
-        if (calc_table_header(c, table, j, h, sizeof h) && !strcmp(h, name)) return j;
-    return -1;
+    (void)cols;
+    return calc_table_find_col(c, table, name);
 }
 
 /* celda con todas sus cifras ("" si la columna no existe o está vacía) */
@@ -88,7 +87,7 @@ char *det_text(const Detail *d, char *out, size_t sz)
 
 int pt_load(Calc *c, PtElement *el, int max, char *err, size_t errsz)
 {
-    const char *tb = "elementos";
+    const char *tb = "elements";
     int rows, cols;
     if (!calc_table_size(c, tb, &rows, &cols, err, errsz)) return 0;
 #define COL(v, name) int v = column(c, tb, cols, name)
@@ -298,7 +297,7 @@ const char *pp_section(int i, int *col0, int *row0, int *col1, int *row1)
 
 int pp_load(Calc *c, PpParticle *p, int max, char *err, size_t errsz)
 {
-    const char *tb = "particulas";
+    const char *tb = "particles";
     int rows, cols;
     if (!calc_table_size(c, tb, &rows, &cols, err, errsz)) return 0;
 #define COL(v, name) int v = column(c, tb, cols, name)

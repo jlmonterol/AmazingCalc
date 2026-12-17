@@ -615,6 +615,14 @@ void matrix_create(HWND parent)
     x_ans    = child(p, L"BUTTON", L"", WS_VISIBLE | WS_TABSTOP, IDX_ANS, 0);
     x_insert = child(p, L"BUTTON", L"", WS_VISIBLE | WS_TABSTOP, IDX_INSERT, 0);
     x_clear  = child(p, L"BUTTON", L"", WS_VISIBLE | WS_TABSTOP, IDX_CLEAR, 0);
+    tr_tooltip(x_name, "Nombre de la matriz que se edita (A, B, C, D o cualquier variable).");
+    tr_tooltip(x_rows, "Filas de la matriz (hasta 12).");
+    tr_tooltip(x_cols, "Columnas de la matriz (hasta 12).");
+    tr_tooltip(x_save, "Guarda la cuadrícula en la variable (también Enter).");
+    tr_tooltip(x_load, "Pone en la cuadrícula los valores de la variable.");
+    tr_tooltip(x_ans, "Pone en la cuadrícula el último resultado, si es una matriz.");
+    tr_tooltip(x_insert, "Escribe el nombre de la matriz en la entrada.");
+    tr_tooltip(x_clear, "Pone la cuadrícula en ceros (la variable no cambia hasta Guardar).");
 
     g.matrix = p;
     matrix_relabel();

@@ -187,6 +187,7 @@ void detail_show(const Detail *d, int owner_id, GtkWidget *beside)
     gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE, FALSE, 0);
 
     d_grid = gtk_grid_new();
+    tr_tooltip(d_grid, "Clic en un valor en color: lo escribe en la calculadora.");
     gtk_grid_set_column_spacing(GTK_GRID(d_grid), 12);
     gtk_grid_set_row_spacing(GTK_GRID(d_grid), 0);
     gtk_box_pack_start(GTK_BOX(vbox), d_grid, FALSE, FALSE, 0);
@@ -202,6 +203,7 @@ void detail_show(const Detail *d, int owner_id, GtkWidget *beside)
     tr_widget(b_close, "Cerrar");
     g_signal_connect(b_close, "clicked", G_CALLBACK(on_close), NULL);
     GtkWidget *b_copy = gtk_button_new();
+    tr_tooltip(b_copy, "Copia toda la ficha al portapapeles.");
     tr_widget(b_copy, "&Copiar todo");
     g_signal_connect(b_copy, "clicked", G_CALLBACK(on_copy), NULL);
     gtk_box_pack_end(GTK_BOX(bb), b_close, FALSE, FALSE, 0);

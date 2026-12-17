@@ -531,6 +531,14 @@ static LRESULT CALLBACK constants_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
         k_add     = child(hwnd, L"BUTTON", L"", WS_TABSTOP, IDK_ADD, 0);
         k_edit    = child(hwnd, L"BUTTON", L"", WS_TABSTOP, IDK_EDIT, 0);
         k_delete  = child(hwnd, L"BUTTON", L"", WS_TABSTOP, IDK_DELETE, 0);
+        tr_tooltip(k_search, "Busca por símbolo, nombre o grupo mientras escribe.");
+        tr_tooltip(k_group, "Muestra sólo las constantes de un grupo.");
+        tr_tooltip(k_list, "Constantes CODATA 2022. Doble clic o Enter inserta el valor; clic en un título ordena.");
+        tr_tooltip(k_insert, "Escribe el valor de la constante en la calculadora.");
+        tr_tooltip(k_formula, "Escribe la llamada constante(\"símbolo\"), que siempre usa el valor de la tabla.");
+        tr_tooltip(k_add, "Agrega una constante propia.");
+        tr_tooltip(k_edit, "Cambia la constante elegida.");
+        tr_tooltip(k_delete, "Borra la constante elegida.");
         set_font_tree(hwnd, g.font_ui);
         set_columns();
         load_all();

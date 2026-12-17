@@ -612,13 +612,10 @@ static void insert_total(void)
     app_insert(w);
 }
 
-/* abre alimentos.csv con el programa asociado (editor de texto u hoja de cálculo) */
+/* Editar alimentos: abre la tabla foods en la ventana Tablas */
 static void open_table(void)
 {
-    char path[2300];
-    snprintf(path, sizeof path, "%s\\alimentos.csv", g.data_dir);
-    wchar_t *w = u8_to_w(path);
-    if (w) { ShellExecuteW(g.nutrition, L"open", w, NULL, NULL, SW_SHOWNORMAL); free(w); }
+    tables_show_named("foods");
 }
 
 /* lee las tablas y llena todo; en caso de error lo muestra en el resultado */
@@ -783,6 +780,21 @@ static LRESULT CALLBACK nutrition_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
             }
         }
         n_chart   = child(hwnd, L"AmazingCalcPlateChart", L"", 0, IDN_CHART, 0);
+        tr_tooltip(n_search, "Busca el alimento mientras escribe, sin tildes ni mayúsculas, en español o en inglés.");
+        tr_tooltip(n_group, "Muestra sólo los alimentos de un grupo.");
+        tr_tooltip(n_list, "Alimentos con sus valores por 100 g. Clic en un título ordena por esa columna.");
+        tr_tooltip(n_qty, "Cantidad del alimento elegido.");
+        tr_tooltip(n_unit, "Unidad de la cantidad: g, kg, oz, lb o una medida casera del alimento.");
+        tr_tooltip(n_add, "Suma esta porción al plato.");
+        tr_tooltip(n_micro, "Minerales y vitaminas de la porción y del plato, con el % del valor diario.");
+        tr_tooltip(n_plate, "Porciones del plato.");
+        tr_tooltip(n_remove, "Quita del plato la porción elegida.");
+        tr_tooltip(n_clear, "Quita todas las porciones del plato.");
+        tr_tooltip(n_insert, "Escribe las calorías totales del plato en la calculadora.");
+        tr_tooltip(n_edit, "Abre la tabla de alimentos para agregar o corregir alimentos.");
+        tr_tooltip(n_energy, "Calcula las calorías y la proteína diarias que necesita.");
+        tr_tooltip(n_model, "Modelo del plato saludable con que se compara la comida.");
+        tr_tooltip(n_chart, "Plato saludable: compara la comida con el método del plato y dice cuánto agregar o quitar.");
         nutrition_fonts_changed();
         set_columns();
         load_all();

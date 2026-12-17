@@ -333,6 +333,9 @@ static LRESULT CALLBACK particles_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
         if (sel >= npts) sel = -1;
         q_mass = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0, 0, 0, 0, hwnd, (HMENU)IDQ_MASS, g.inst, NULL);
         q_table = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0, 0, 0, 0, hwnd, (HMENU)IDQ_TABLE, g.inst, NULL);
+        tr_tooltip(hwnd, "Clic en una partícula: abre su ficha. La tecla A muestra las antipartículas.");
+        tr_tooltip(q_mass, "Escribe la masa de la partícula elegida (en MeV/c²) en la calculadora.");
+        tr_tooltip(q_table, "Abre la tabla de partículas en la ventana Tablas.");
         EnableWindow(q_mass, sel >= 0);
         particles_relabel();
         particles_fonts_changed();
@@ -403,7 +406,7 @@ static LRESULT CALLBACK particles_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
     case WM_COMMAND:
         switch (LOWORD(wp)) {
         case IDQ_MASS: insert_mass(); break;
-        case IDQ_TABLE: tables_show_named("particulas"); break;
+        case IDQ_TABLE: tables_show_named("particles"); break;
         }
         if (HIWORD(wp) == BN_CLICKED && LOWORD(wp) != IDQ_TABLE) SetFocus(hwnd);
         return 0;

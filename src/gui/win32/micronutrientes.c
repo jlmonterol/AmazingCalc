@@ -145,6 +145,8 @@ static LRESULT CALLBACK micro_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         u_note = child(hwnd, L"STATIC", SS_NOPREFIX, IDU_NOTE, 0);
         u_source = child(hwnd, L"BUTTON", WS_TABSTOP, IDU_SOURCE, 0);
         u_close = child(hwnd, L"BUTTON", WS_TABSTOP, IDU_CLOSE, 0);
+        tr_tooltip(u_list, "Cada mineral y vitamina de la porción y del plato, con el % del valor diario de la FDA.");
+        tr_tooltip(u_source, "Abre en el navegador la ficha oficial del alimento en USDA FoodData Central.");
         micro_fonts_changed();
         micro_relabel();
         return 0;

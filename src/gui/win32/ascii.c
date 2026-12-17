@@ -164,6 +164,8 @@ static LRESULT CALLBACK ascii_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                                   hwnd, (HMENU)(INT_PTR)IDOK, g.inst, NULL);
         a_close = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0, 0, 0, 0, hwnd,
                                   (HMENU)(INT_PTR)IDCANCEL, g.inst, NULL);
+        tr_tooltip(a_list, "Códigos 0-127 en la base del modo. Doble clic o Enter escribe el código en la calculadora.");
+        tr_tooltip(a_ok, "Escribe el código elegido en la calculadora.");
         ascii_fonts_changed();
         ascii_relabel();
         return 0;

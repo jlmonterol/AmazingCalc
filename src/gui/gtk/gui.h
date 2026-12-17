@@ -75,6 +75,7 @@ void app_after_run(void);                /* actualiza estado, memoria y tablas t
 void app_print_line(const char *text);   /* agrega texto de print() al historial */
 void app_note(const char *text, int is_error);   /* aviso (o error) en el historial */
 void app_message(GtkWidget *parent, GtkMessageType type, const char *title, const char *text);
+void app_yes_no_buttons(GtkWidget *dialog);     /* No y Sí traducidos (no GTK_BUTTONS_YES_NO) */
 void app_add_ncp_filter(GtkFileChooser *fc);   /* filtros "*.ncp" y "todos" de los diálogos de archivo */
 void app_set_language(CalcLang lang);    /* cambia el idioma de todas las ventanas */
 void app_set_theme(ThemeId id);          /* cambia el tema de todas las ventanas */
@@ -86,6 +87,8 @@ int  app_input_base(void);               /* base de entrada del modo actual (2-3
 void app_set_landscape(int on);          /* teclado horizontal o vertical */
 void app_shortcuts_changed(void);        /* cambiaron los atajos: rótulos de los menús */
 void app_factory_reset(GtkWidget *parent);   /* valores de fábrica: borra ventana.ini y reinicia */
+void app_status_help(const char *text);  /* ayuda en la barra de estado (NULL: la quita); ver ../common/ayuda.h */
+void app_help_mode_changed(void);        /* Opciones > Ayuda */
 Shortcut sc_from_event(GdkEventKey *ev);  /* tecla pulsada como atajo (atajos.h); key 0 si no sirve */
 
 /* ---- textos traducibles (app.c) ----

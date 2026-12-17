@@ -37,7 +37,7 @@ extern PomoConfig pomo_cfg;            /* la elegida por el usuario (se guarda e
 void   pomo_config_fix(PomoConfig *c);             /* lleva cada valor a sus límites */
 int    pomo_total_minutes(const PomoConfig *c);    /* duración de todo el Pomodoro */
 int    pomo_config_line(const char *line);         /* 1 si era la línea pomodoro=... de ventana.ini */
-void   pomo_config_write(FILE *f);
+void   pomo_config_write(char *buf, size_t sz);   /* agrega la línea pomodoro=... al texto buf */
 
 void   pomo_start(Pomo *p, const PomoConfig *c, double now);   /* empieza el primer estudio */
 void   pomo_pause(Pomo *p, double now);

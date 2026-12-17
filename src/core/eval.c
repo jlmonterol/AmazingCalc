@@ -155,7 +155,7 @@ void calc_free(Calc *c)
     if (!c) return;
     char err[16];
     db_flush(c, err, sizeof err);
-    db_free(c);
+    db_close(c);
     free(c->data_dir);
     free(c->stat);
     vars_free(c->vars, c->nvars);
@@ -1254,7 +1254,9 @@ int calc_fn_eval(Calc *c, CalcFn *f, cnum x, cnum *y)
     if (!vars_set(&fr.vars, &fr.n, &fr.cap, "x", v_num(x))) return 0;
     AngleMode saved_angle = c->angle;
     long long saved_limit = c->step_limit;
+    int saved_bits = c->word_bits;
     c->angle = f->angle;
+    c->word_bits = 0;   /* la gráfica calcula siempre en decimal, aunque la calculadora esté en un modo entero */
     if (!c->step_limit || c->step_limit > 200000) c->step_limit = 200000;   /* una función recursiva no cuelga la gráfica */
     c->failed = 0;
     c->err[0] = '\0';
@@ -1270,6 +1272,7 @@ int calc_fn_eval(Calc *c, CalcFn *f, cnum x, cnum *y)
     Value v = eval(c, f->expr);
     c->frame = NULL;
     c->angle = saved_angle;
+    c->word_bits = saved_bits;
     c->step_limit = saved_limit;
     v_free(c->retval);
     c->retval = v_none();
@@ -1334,7 +1337,7 @@ void calc_set_data_dir(Calc *c, const char *dir)
     if (dir && !d) return;
     char err[16];
     db_flush(c, err, sizeof err);   /* las tablas abiertas pertenecen a la carpeta anterior */
-    db_free(c);
+    db_close(c);
     free(c->data_dir);
     c->data_dir = d;
 }

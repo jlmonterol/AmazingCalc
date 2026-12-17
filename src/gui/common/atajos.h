@@ -57,10 +57,10 @@ void     sc_text(Shortcut s, char *out, size_t sz);
 /* lee "Ctrl+Shift+P" (o con Mayús) */
 int      sc_parse(const char *s, Shortcut *out);
 
-/* ventana.ini: sc_config_line reconoce "atajo.<name>=..." (1 si la línea era un atajo) y
- * sc_config_write escribe los atajos cambiados */
+/* configuración: sc_config_line reconoce "atajo.<name>=..." (1 si la línea era un atajo) y
+ * sc_config_write agrega al texto buf los atajos cambiados */
 int      sc_config_line(const char *line);
-void     sc_config_write(FILE *f);
+void     sc_config_write(char *buf, size_t sz);
 
 /* el texto del menú sin el atajo escrito en la traducción ("&Tablas...\tCtrl+T" -> "&Tablas...")
  * más el atajo actual de cmd: "&Tablas...\tCtrl+T". tr: el texto ya traducido */

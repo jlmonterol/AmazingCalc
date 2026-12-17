@@ -177,14 +177,15 @@ int sc_config_line(const char *line)
     return 1;
 }
 
-void sc_config_write(FILE *f)
+void sc_config_write(char *buf, size_t sz)
 {
     ensure();
     for (int i = 0; i < CMD_COUNT; i++) {
         if (sc_equal(cur[i], CMDS[i].def) && cur[i].mods == CMDS[i].def.mods) continue;
         char t[40];
         text_in(cur[i], 0, t, sizeof t);   /* siempre en inglés: se lee igual en los dos idiomas */
-        fprintf(f, "atajo.%s=%s\n", CMDS[i].name, t);
+        size_t n = strlen(buf);
+        if (n < sz) snprintf(buf + n, sz - n, "atajo.%s=%s\n", CMDS[i].name, t);
     }
 }
 

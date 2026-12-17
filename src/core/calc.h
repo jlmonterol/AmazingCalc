@@ -58,7 +58,7 @@ void       calc_set_step_limit(Calc *c, long long steps);
 void       calc_cancel(Calc *c);
 
 /* Base de datos y sesión. La carpeta de datos (por defecto "datos") contiene las
- * tablas (nombre.csv) y la sesión guardada (sesion.ncp: funciones y variables). */
+ * tablas (amazingcalc.db) y la sesión guardada (sesion.ncp: funciones y variables). */
 void       calc_set_data_dir(Calc *c, const char *dir);
 const char *calc_get_data_dir(const Calc *c);
 CalcStatus calc_load_session(Calc *c, char *err, size_t errsz);  /* CALC_NOVALUE si no existe */
@@ -75,22 +75,47 @@ int        calc_table_size(Calc *c, const char *table, int *rows, int *cols, cha
 int        calc_table_header(Calc *c, const char *table, int col, char *buf, size_t bufsz);
 int        calc_table_cell(Calc *c, const char *table, int row, int col, char *buf, size_t bufsz);
 int        calc_table_cell_is_text(Calc *c, const char *table, int row, int col);
-/* Tablas bilingües: la columna X_en traduce la columna X, y datos/columnas.csv da los títulos
- * de tablas y columnas en los dos idiomas (ver db.c). calc_table_title da el título en el idioma
- * de la interfaz (col < 0: el de la tabla); calc_table_cell_lang, la celda en ese idioma con los
- * números en formato natural (1, 0.98); calc_table_find_col busca una columna por encabezado o
- * por título en cualquier idioma (-1 si no está). */
+/* Las tablas están en datos/amazingcalc.db (SQLite). Tablas bilingües: la columna X_es tiene el
+ * texto en español de la columna X (en las tablas de la 1.1, X_en el texto en inglés de X), y la
+ * tabla _titles da los títulos de tablas y columnas en los dos idiomas y sus nombres en español
+ * de versiones anteriores (ver db.c). calc_table_title da el título en el idioma de la interfaz
+ * (col < 0: el de la tabla); calc_table_cell_lang, la celda en ese idioma con los números en
+ * formato natural (1, 0.98); calc_table_find_col busca una columna por encabezado, nombre en
+ * español o título en cualquier idioma (-1 si no está); calc_table_lang_col da la columna que
+ * tiene el texto de col en el idioma de la interfaz (la que se edita). */
 int        calc_table_title(Calc *c, const char *table, int col, char *buf, size_t bufsz);
-int        calc_table_twin(Calc *c, const char *table, int col);      /* gemela _en de col, o -1 */
-int        calc_table_is_twin(Calc *c, const char *table, int col);   /* 1 si col es una gemela _en */
+int        calc_table_twin(Calc *c, const char *table, int col);      /* gemela de col en el otro idioma, o -1 */
+int        calc_table_is_twin(Calc *c, const char *table, int col);   /* 1 si col es una gemela */
+int        calc_table_lang_col(Calc *c, const char *table, int col);
 int        calc_table_cell_lang(Calc *c, const char *table, int row, int col, char *buf, size_t bufsz);
 int        calc_table_find_col(Calc *c, const char *table, const char *name);
 int        calc_table_cell_plain(Calc *c, const char *table, int row, int col, char *buf, size_t bufsz);   /* sin traducir */
-void       calc_reload_tables(Calc *c);   /* guarda los cambios y relee los archivos al usarlos */
+void       calc_reload_tables(Calc *c);   /* guarda los cambios y relee las tablas al usarlas */
+/* Lista de tablas (sin las internas, que empiezan con '_'); devuelve cuántas hay. Importar un CSV
+ * como tabla (replace: reemplaza la que tenga ese nombre; devuelve las filas o -1) y exportar una
+ * tabla a CSV con separador ',' o ';' (con ';', coma decimal). calc_db_create vuelve a crear la
+ * base de la carpeta de datos con las tablas de los archivos CSV dados (ncalc --crear-base). */
+int        calc_table_list(Calc *c, char (*names)[128], int max);
+int        calc_table_import_csv(Calc *c, const char *path, const char *name, int replace, char *err, size_t errsz);
+int        calc_table_export_csv(Calc *c, const char *table, const char *path, char sep, char *err, size_t errsz);
+int        calc_db_create(Calc *c, const char *const *paths, int n, char *err, size_t errsz);
+/* Datos de la 1.1 y base de fábrica (ver db.c). calc_migrate se llama al abrir el programa: crea
+ * amazingcalc.db a partir de amazingcalc_default.db si falta y pasa a la base las tablas .csv y
+ * ventana.ini de la 1.1 (0: nada que hacer; 1: hecho, con el informe en report; -1: error, sin
+ * tocar nada). calc_db_restore vuelve a poner las tablas de fábrica (table NULL: todas) desde
+ * amazingcalc_default.db, con una copia de la base en datos/respaldos. calc_install_default
+ * instala una base como amazingcalc_default.db, de sólo lectura. */
+int        calc_migrate(Calc *c, char *report, size_t sz);
+int        calc_db_restore(Calc *c, const char *table, char *report, size_t sz);
+int        calc_install_default(const char *src, const char *dir, char *err, size_t errsz);
+/* Configuración de las interfaces (antes ventana.ini) en la base: líneas clave=valor */
+char      *calc_settings_get(Calc *c);                                   /* liberar con free; NULL si no hay */
+int        calc_settings_put(Calc *c, const char *text, char *err, size_t errsz);
+void       calc_settings_clear(Calc *c);
 
 /* Edición de tablas para la interfaz (p. ej. el editor de constantes). calc_table_cell_exact da
  * los números con todas sus cifras y punto decimal; calc_table_set_cell guarda el texto como
- * número si lo es. Los cambios se escriben en el .csv con calc_table_save (o al guardar la sesión). */
+ * número si lo es. Los cambios se escriben en la base con calc_table_save (o al guardar la sesión). */
 int        calc_table_cell_exact(Calc *c, const char *table, int row, int col, char *buf, size_t bufsz);
 int        calc_table_set_cell(Calc *c, const char *table, int row, int col, const char *text);
 int        calc_table_add_row(Calc *c, const char *table);          /* número de la fila nueva, o -1 */
@@ -98,8 +123,8 @@ int        calc_table_delete_row(Calc *c, const char *table, int row);
 int        calc_table_save(Calc *c, char *err, size_t errsz);
 /* Editor de tablas de la interfaz: celda como texto aunque parezca un número; fila insertada en at
  * (o al final); columna nueva (-1 con el motivo en err); tabla nueva con columnas separadas por
- * comas (se guarda ya); título en columnas.csv de la tabla (col NULL) o de una columna; cambios
- * sin guardar; archivo cambiado por otro programa; quedarse con lo cargado pese a ese cambio (no
+ * comas (se guarda ya); título en _titles de la tabla (col NULL) o de una columna; cambios
+ * sin guardar; tabla cambiada por otro AmazingCalc; quedarse con lo cargado pese a ese cambio (no
  * vuelve a avisar hasta el siguiente); descartar lo cargado; guardar una tabla. */
 int        calc_table_set_text(Calc *c, const char *table, int row, int col, const char *text);
 int        calc_table_insert_row(Calc *c, const char *table, int at);
@@ -112,9 +137,20 @@ int        calc_table_changed_on_disk(Calc *c, const char *table);
 void       calc_table_keep_loaded(Calc *c, const char *table);
 void       calc_table_forget(Calc *c, const char *table);
 int        calc_table_save_one(Calc *c, const char *table, char *err, size_t errsz);
+/* Tablas de fábrica (las de amazingcalc_default.db): no se pueden borrar ni renombrar, y sus
+ * columnas de fábrica no se pueden borrar. calc_table_restore_row vuelve a poner una fila como
+ * viene (sin guardar); calc_db_backup copia la base en datos/respaldos (ruta en out). */
+int        calc_table_is_factory(Calc *c, const char *table);
+int        calc_table_col_is_factory(Calc *c, const char *table, int col);
+int        calc_table_delete_column(Calc *c, const char *table, int col, char *err, size_t errsz);
+int        calc_table_rename(Calc *c, const char *from, const char *to, char *err, size_t errsz);
+int        calc_table_copy(Calc *c, const char *from, const char *to, char *err, size_t errsz);
+int        calc_table_drop(Calc *c, const char *table, char *err, size_t errsz);
+int        calc_table_restore_row(Calc *c, const char *table, int row, char *err, size_t errsz);
+int        calc_db_backup(Calc *c, char *out, size_t outsz, char *err, size_t errsz);
 
-/* Constantes físicas de la tabla datos/constantes.csv (columnas simbolo, nombre, valor, unidad,
- * grupo), por símbolo ("h", distinguiendo mayúsculas) o por nombre. En el lenguaje: constante("h"). */
+/* Constantes físicas de la tabla constants (columnas symbol, name, value, unit, group), por
+ * símbolo ("h", distinguiendo mayúsculas) o por nombre. En el lenguaje: constante("h"). */
 int        calc_constant(Calc *c, const char *name, cnum *out, char *err, size_t errsz);
 
 /* Lógica "como se introduce" (calculadoras sencillas): en calc_eval y calc_eval_text
@@ -184,10 +220,10 @@ int        calc_get_input_base(const Calc *c);
 void       calc_set_word(Calc *c, int bits, int is_signed);
 int        calc_get_word(const Calc *c, int *is_signed);   /* devuelve los bits (0 = desactivado) */
 
-/* Conversión de unidades según la tabla datos/unidades.csv (columnas categoria, unidad,
- * nombre, factor, desplazamiento y otros; un factor negativo indica una unidad recíproca de la
- * base, como l/100 km frente a km/l). Las unidades se nombran por su símbolo
- * ("km"), por un nombre alternativo de la columna otros ("m2") o por su nombre ("kilómetro").
+/* Conversión de unidades según la tabla units (columnas category, unit, name, factor, offset y
+ * aliases; un factor negativo indica una unidad recíproca de la base, como l/100 km frente a
+ * km/l). Las unidades se nombran por su símbolo ("km"), por un nombre alternativo de la columna
+ * aliases ("m2") o por su nombre en inglés o en español ("kilometre", "kilómetro").
  * Devuelve 0 con err lleno si no se puede. */
 int        calc_convert(Calc *c, cnum v, const char *from, const char *to, cnum *out, char *err, size_t errsz);
 

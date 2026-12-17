@@ -355,6 +355,7 @@ void periodic_show(void)
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     gtk_container_add(GTK_CONTAINER(win), vbox);
     p_area = gtk_drawing_area_new();
+    tr_tooltip(p_area, "Clic en un elemento: abre su ficha. Doble clic o Enter: inserta su masa. Las flechas recorren la tabla y Espacio abre la ficha.");
     gtk_widget_set_size_request(p_area, 680, 380);
     gtk_widget_set_can_focus(p_area, TRUE);
     gtk_widget_add_events(p_area, GDK_BUTTON_PRESS_MASK | GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK | GDK_KEY_PRESS_MASK);
@@ -375,9 +376,11 @@ void periodic_show(void)
     gtk_box_pack_start(GTK_BOX(bottom), p_info, TRUE, TRUE, 0);
     GtkWidget *bb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     p_mass = gtk_button_new();
+    tr_tooltip(p_mass, "Escribe la masa atómica del elemento elegido en la calculadora.");
     tr_widget(p_mass, "Insertar &masa");
     g_signal_connect(p_mass, "clicked", G_CALLBACK(on_mass), NULL);
     p_formula = gtk_button_new();
+    tr_tooltip(p_formula, "Escribe buscar(\"elementos\", ...) con el símbolo del elemento, para usarlo en un cálculo.");
     tr_widget(p_formula, "Insertar &búsqueda");
     g_signal_connect(p_formula, "clicked", G_CALLBACK(on_formula), NULL);
     gtk_box_pack_start(GTK_BOX(bb), p_mass, FALSE, FALSE, 0);

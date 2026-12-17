@@ -261,15 +261,25 @@ void energy_show(void)
     gtk_grid_set_column_spacing(GTK_GRID(grid), 8);
     gtk_box_pack_start(GTK_BOX(outer), grid, FALSE, FALSE, 0);
     e_sex = combo();
+    tr_tooltip(e_sex, "Las fórmulas del metabolismo son distintas para hombres y mujeres.");
     e_age = entry(s_age);
+    tr_tooltip(e_age, "Edad en años.");
     e_height = entry(s_height);
+    tr_tooltip(e_height, "Estatura en centímetros.");
     e_weight = entry(s_weight);
+    tr_tooltip(e_weight, "Peso en kilogramos.");
     e_fat = entry(s_fat);
+    tr_tooltip(e_fat, "Porcentaje de grasa corporal (opcional; lo usa la fórmula de Katch-McArdle).");
     e_act = combo();
+    tr_tooltip(e_act, "Actividad física habitual: multiplica el metabolismo basal.");
     e_formula = combo();
+    tr_tooltip(e_formula, "Fórmula del metabolismo basal: Mifflin-St Jeor, Harris-Benedict o Katch-McArdle.");
     e_prot = combo();
+    tr_tooltip(e_prot, "Ejercicio que hace: define los gramos de proteína por kilo.");
     e_meals = entry(s_meals);
+    tr_tooltip(e_meals, "Comidas al día, para repartir la proteína.");
     e_veg = gtk_check_button_new();
+    tr_tooltip(e_veg, "Suma un 10 % de proteína, porque la vegetal se aprovecha algo menos.");
     tr_widget(e_veg, "Dieta &vegetariana (10 % más)");
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(e_veg), s_veg);
     g_signal_connect(e_veg, "toggled", G_CALLBACK(on_changed), NULL);
@@ -307,6 +317,7 @@ void energy_show(void)
 
     s_goals = gtk_list_store_new(GC_N, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
     e_list = gtk_tree_view_new_with_model(GTK_TREE_MODEL(s_goals));
+    tr_tooltip(e_list, "Calorías para mantener, bajar o subir de peso. Elija el objetivo.");
     g_object_unref(s_goals);
     add_column("Objetivo", GC_NAME, 0, 1);
     add_column("kcal/día", GC_KCAL, 1, 0);
@@ -334,9 +345,12 @@ void energy_show(void)
 
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     e_inskcal = gtk_button_new();  tr_widget(e_inskcal, "Insertar &kcal");
+    tr_tooltip(e_inskcal, "Escribe en la calculadora las calorías del objetivo elegido en la lista.");
     e_insprot = gtk_button_new();  tr_widget(e_insprot, "Insertar p&roteína (g)");
+    tr_tooltip(e_insprot, "Escribe en la calculadora los gramos de proteína diarios (el valor medio del rango).");
     GtkWidget *nutri = gtk_button_new();
     tr_widget(nutri, "Calculadora &nutricional...");
+    tr_tooltip(nutri, "Abre la calculadora nutricional, que muestra qué parte de la meta cubre el plato.");
     gtk_box_pack_start(GTK_BOX(bar), e_inskcal, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(bar), e_insprot, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(bar), nutri, FALSE, FALSE, 0);

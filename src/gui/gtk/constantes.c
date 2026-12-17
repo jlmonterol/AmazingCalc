@@ -275,7 +275,8 @@ static void do_delete(void)
     const Const *k = const_get(i);
     if (!k) return;
     GtkWidget *q = gtk_message_dialog_new(GTK_WINDOW(g.constants), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
-                                          GTK_BUTTONS_YES_NO, T("¿Borrar la constante «%s» de la tabla?"), const_text(k, CF_NAME));
+                                          GTK_BUTTONS_NONE, T("¿Borrar la constante «%s» de la tabla?"), const_text(k, CF_NAME));
+    app_yes_no_buttons(q);
     gtk_window_set_title(GTK_WINDOW(q), T("Borrar constante"));
     gtk_dialog_set_default_response(GTK_DIALOG(q), GTK_RESPONSE_NO);
     int r = gtk_dialog_run(GTK_DIALOG(q));
@@ -405,12 +406,14 @@ void constants_show(void)
     GtkWidget *ls = gtk_label_new(NULL);
     tr_widget(ls, "&Buscar:");
     k_search = gtk_search_entry_new();
+    tr_tooltip(k_search, "Busca por símbolo, nombre o grupo mientras escribe.");
     gtk_label_set_mnemonic_widget(GTK_LABEL(ls), k_search);
     gtk_box_pack_start(GTK_BOX(top), ls, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(top), k_search, TRUE, TRUE, 0);
     GtkWidget *lg = gtk_label_new(NULL);
     tr_widget(lg, "&Grupo:");
     k_group = gtk_combo_box_text_new();
+    tr_tooltip(k_group, "Muestra sólo las constantes de un grupo.");
     gtk_label_set_mnemonic_widget(GTK_LABEL(lg), k_group);
     gtk_box_pack_start(GTK_BOX(top), lg, FALSE, FALSE, 4);
     gtk_box_pack_start(GTK_BOX(top), k_group, FALSE, FALSE, 0);
@@ -418,6 +421,7 @@ void constants_show(void)
     /* lista (el valor se ordena por número) */
     k_store = gtk_list_store_new(KC_N, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_DOUBLE, G_TYPE_INT);
     k_list = gtk_tree_view_new_with_model(GTK_TREE_MODEL(k_store));
+    tr_tooltip(k_list, "Constantes CODATA 2022. Doble clic o Enter inserta el valor; clic en un título ordena.");
     gtk_tree_view_set_grid_lines(GTK_TREE_VIEW(k_list), GTK_TREE_VIEW_GRID_LINES_BOTH);
     gtk_tree_view_set_search_column(GTK_TREE_VIEW(k_list), KC_NAME);
     add_column("Nombre", KC_NAME, KC_NAME, 0, 1);
@@ -440,8 +444,10 @@ void constants_show(void)
     GtkWidget *row1 = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_set_homogeneous(GTK_BOX(row1), TRUE);
     k_insert = button("&Insertar valor", G_CALLBACK(on_insert));
+    tr_tooltip(k_insert, "Escribe el valor de la constante en la calculadora.");
     gtk_style_context_add_class(gtk_widget_get_style_context(k_insert), "suggested-action");
     k_formula = gtk_button_new_with_label("");
+    tr_tooltip(k_formula, "Escribe la llamada constante(\"símbolo\"), que siempre usa el valor de la tabla.");
     g_signal_connect(k_formula, "clicked", G_CALLBACK(on_formula), NULL);
     gtk_box_pack_start(GTK_BOX(row1), k_insert, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(row1), k_formula, TRUE, TRUE, 0);
@@ -450,8 +456,12 @@ void constants_show(void)
     GtkWidget *row2 = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_set_homogeneous(GTK_BOX(row2), TRUE);
     k_edit = button("&Modificar...", G_CALLBACK(on_edit));
+    tr_tooltip(k_edit, "Cambia la constante elegida.");
     k_delete = button("B&orrar", G_CALLBACK(on_delete));
-    gtk_box_pack_start(GTK_BOX(row2), button("&Agregar...", G_CALLBACK(on_add)), TRUE, TRUE, 0);
+    tr_tooltip(k_delete, "Borra la constante elegida.");
+    GtkWidget *k_add = button("&Agregar...", G_CALLBACK(on_add));
+    tr_tooltip(k_add, "Agrega una constante propia.");
+    gtk_box_pack_start(GTK_BOX(row2), k_add, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(row2), k_edit, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(row2), k_delete, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(box), row2, FALSE, FALSE, 0);

@@ -35,9 +35,10 @@ int pomo_config_line(const char *line)
     return 1;
 }
 
-void pomo_config_write(FILE *f)
+void pomo_config_write(char *buf, size_t sz)
 {
-    fprintf(f, "pomodoro=%d,%d,%d,%d\n", pomo_cfg.study, pomo_cfg.rest, pomo_cfg.cycles, pomo_cfg.final_rest);
+    size_t n = strlen(buf);
+    if (n < sz) snprintf(buf + n, sz - n, "pomodoro=%d,%d,%d,%d\n", pomo_cfg.study, pomo_cfg.rest, pomo_cfg.cycles, pomo_cfg.final_rest);
 }
 
 /* duración de un período, en ms */

@@ -231,6 +231,10 @@ void pomodoro_show(void)
     gtk_grid_set_column_spacing(GTK_GRID(grid), 8);
     for (int f = 0; f < F_N; f++) {
         p_field[f] = gtk_spin_button_new_with_range(f == F_FINAL ? 0 : 1, MAXV[f], 1);
+        static const char *const FTIP[F_N] = {
+            [F_STUDY] = "Minutos de cada período de estudio.", [F_REST] = "Minutos de cada descanso.",
+            [F_CYCLES] = "Cuántos períodos de estudio hay.", [F_FINAL] = "Minutos del descanso largo al terminar (0: sin descanso final)." };
+        tr_tooltip(p_field[f], FTIP[f]);
         gtk_spin_button_set_value(GTK_SPIN_BUTTON(p_field[f]), *field_value(f));
         g_signal_connect(p_field[f], "value-changed", G_CALLBACK(on_field), GINT_TO_POINTER(f));
         gtk_grid_attach(GTK_GRID(grid), label(LABELS[f], p_field[f]), 0, f, 1, 1);
@@ -254,10 +258,13 @@ void pomodoro_show(void)
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_set_homogeneous(GTK_BOX(bar), TRUE);
     p_start = gtk_button_new();
+    tr_tooltip(p_start, "Comienza el Pomodoro, o lo pausa y lo continúa.");
     gtk_style_context_add_class(gtk_widget_get_style_context(p_start), "suggested-action");
     p_skip = gtk_button_new();
+    tr_tooltip(p_skip, "Termina ya el período actual y pasa al siguiente.");
     tr_widget(p_skip, "&Saltar período");
     p_stop = gtk_button_new();
+    tr_tooltip(p_stop, "Detiene el Pomodoro por completo.");
     tr_widget(p_stop, "De&tener");
     gtk_box_pack_start(GTK_BOX(bar), p_start, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(bar), p_skip, TRUE, TRUE, 0);

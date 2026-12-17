@@ -143,12 +143,20 @@ static const Key STAT_KEYS[] = {
     MEM_ROW, LOWER_KEYS
 };
 
-/* Finanzas: como en las hojas de cálculo (tasa por período, pagos negativos) */
+/* Finanzas: como en las hojas de cálculo (tasa por período, pagos negativos). Los flujos de caja
+ * se agregan con Dat (o se escriben: npv(0.1, -1000, 300, 400)); VPN, TIR y recup los usan. Las
+ * depreciaciones usan los nombres de las hojas de cálculo (SLN, DDB, SYD, DB). */
 static const Key FIN_KEYS[] = {
-    { "pago", "pmt(",  K_FUNC, 1 }, { "VA",   "pv(",   K_FUNC, 1 }, { "VF",    "fv(",    K_FUNC, 1 },
-    { "nper", "nper(", K_FUNC, 1 }, { "tasa", "rate(", K_FUNC, 1 }, { "%",     "%",      K_OP, 1 },
-    { "÷12",  "/12",   K_OP, 1 },   { "×12",  "*12",   K_OP, 1 },   { "xʸ",    "^",      K_OP, 1 },
-    { "redond", "round(", K_FUNC, 1 }, { "abs", "abs(", K_FUNC, 1 }, { "unid",  NULL,     K_CONV, 1 },
+    { "pago", "pmt(",  K_FUNC, 1, "int",   "ipmt(", K_FUNC },  { "VA",   "pv(",   K_FUNC, 1, "amort", "ppmt(", K_FUNC },
+    { "VF",   "fv(",   K_FUNC, 1, "VAFC",  "pvcf(", K_FUNC },  { "nper", "nper(", K_FUNC, 1, "durac", "pduration(", K_FUNC },
+    { "tasa", "rate(", K_FUNC, 1, "crec",  "rri(",  K_FUNC },  { "%",    "%",     K_OP, 1,   "TEA",   "effect(", K_FUNC },
+
+    { "Dat",  "dat(%s)", K_RUN, 1, "CD",   "clrdat()", K_RUN }, { "VPN",  "npv(",  K_FUNC, 1, "n",  "count()", K_RUN },
+    { "TIR",  "irr()",   K_RUN, 1, "TIRM", "mirr(",  K_FUNC },  { "recup", "payback()", K_RUN, 1, "recupD", "dpayback(", K_FUNC },
+    { "int.ac", "cumipmt(", K_FUNC, 1, "cap.ac", "cumprinc(", K_FUNC }, { "redond", "round(", K_FUNC, 1, "TNA", "nominal(", K_FUNC },
+
+    { "SLN",  "sln(",  K_FUNC, 1 }, { "DDB",  "ddb(",  K_FUNC, 1 }, { "SYD",  "syd(",  K_FUNC, 1 },
+    { "DB",   "db(",   K_FUNC, 1 }, { "÷12",  "/12",   K_OP, 1, "×12", "*12", K_OP }, { "xʸ", "^", K_OP, 1, "abs", "abs(", K_FUNC },
     MEM_CNV_ROW, LOWER_KEYS
 };
 
@@ -309,6 +317,8 @@ static int func_arity(const char *name, size_t len)
     static const struct { const char *name; int n; } AR[] = {
         { "xor", 2 }, { "cplx", 2 }, { "polar", 2 }, { "solve", 2 }, { "dot", 2 }, { "cross", 2 },
         { "pmt", 3 }, { "pv", 3 }, { "fv", 3 }, { "nper", 3 }, { "rate", 3 }, { "ip", 4 },
+        { "ipmt", 4 }, { "ppmt", 4 }, { "pduration", 3 }, { "rri", 3 }, { "effect", 2 }, { "nominal", 2 },
+        { "mirr", 2 }, { "sln", 3 }, { "ddb", 4 }, { "syd", 4 }, { "db", 4 },
     };
     for (size_t i = 0; i < sizeof AR / sizeof AR[0]; i++)
         if (strlen(AR[i].name) == len && !strncmp(AR[i].name, name, len)) return AR[i].n;

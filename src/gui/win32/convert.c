@@ -33,10 +33,8 @@ static char  last_value[64];   /* último resultado, para insertarlo en la calcu
 /* número de la columna llamada name en la tabla de unidades, o -1 */
 static int find_col(int cols, const char *name)
 {
-    char buf[128];
-    for (int j = 0; j < cols; j++)
-        if (calc_table_header(g.calc, "unidades", j, buf, sizeof buf) && _stricmp(buf, name) == 0) return j;
-    return -1;
+    (void)cols;   /* por encabezado o nombre de la 1.1 ("categoria", "nombre_en"...) */
+    return calc_table_find_col(g.calc, "units", name);
 }
 
 /* muestra un texto UTF-8 en un control */
@@ -61,7 +59,7 @@ static int load_units(void)
     nunits = 0;
     int rows, cols;
     char err[512];
-    if (!calc_table_size(g.calc, "unidades", &rows, &cols, err, sizeof err)) {
+    if (!calc_table_size(g.calc, "units", &rows, &cols, err, sizeof err)) {
         set_result_u8(err);
         return 0;
     }
@@ -75,11 +73,11 @@ static int load_units(void)
     if (!units) return 0;
     for (int i = 0; i < rows; i++) {
         Unit *u = &units[nunits];
-        calc_table_cell(g.calc, "unidades", i, cc, u->cat, sizeof u->cat);
-        calc_table_cell(g.calc, "unidades", i, cs, u->sym, sizeof u->sym);
-        if (cn >= 0) calc_table_cell(g.calc, "unidades", i, cn, u->name, sizeof u->name);
-        if (cce >= 0) calc_table_cell_plain(g.calc, "unidades", i, cce, u->cat_en, sizeof u->cat_en);
-        if (cne >= 0) calc_table_cell_plain(g.calc, "unidades", i, cne, u->name_en, sizeof u->name_en);
+        calc_table_cell(g.calc, "units", i, cc, u->cat, sizeof u->cat);
+        calc_table_cell(g.calc, "units", i, cs, u->sym, sizeof u->sym);
+        if (cn >= 0) calc_table_cell(g.calc, "units", i, cn, u->name, sizeof u->name);
+        if (cce >= 0) calc_table_cell_plain(g.calc, "units", i, cce, u->cat_en, sizeof u->cat_en);
+        if (cne >= 0) calc_table_cell_plain(g.calc, "units", i, cne, u->name_en, sizeof u->name_en);
         if (u->cat[0] && u->sym[0]) nunits++;
     }
     return 1;
@@ -208,13 +206,10 @@ static HWND child(HWND parent, const wchar_t *cls, const wchar_t *text, DWORD st
                            (HMENU)(INT_PTR)id, g.inst, NULL);
 }
 
-/* abre unidades.csv con el programa asociado (editor de texto u hoja de cálculo) */
+/* Editar unidades: abre la tabla units en la ventana Tablas */
 static void open_table(void)
 {
-    char path[2300];
-    snprintf(path, sizeof path, "%s\\unidades.csv", g.data_dir);
-    wchar_t *w = u8_to_w(path);
-    if (w) { ShellExecuteW(g.convert, L"open", w, NULL, NULL, SW_SHOWNORMAL); free(w); }
+    tables_show_named("units");
 }
 
 /* cambio de idioma: textos y listas con los nombres traducidos, conservando lo elegido */
@@ -261,6 +256,13 @@ static LRESULT CALLBACK convert_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         v_insert = child(hwnd, L"BUTTON", L"", WS_TABSTOP | BS_DEFPUSHBUTTON, IDV_INSERT, 0);
         v_edit   = child(hwnd, L"BUTTON", L"", WS_TABSTOP, IDV_EDIT, 0);
         v_note   = child(hwnd, L"STATIC", L"", SS_NOPREFIX, IDV_NOTE, 0);
+        tr_tooltip(v_cat, "Magnitud: longitud, masa, temperatura, monedas del euro...");
+        tr_tooltip(v_value, "Valor que se convierte. Acepta expresiones: 3*12, pi, ans.");
+        tr_tooltip(v_from, "Unidad de origen.");
+        tr_tooltip(v_to, "Unidad de destino.");
+        tr_tooltip(v_swap, "Intercambiar unidades");
+        tr_tooltip(v_insert, "Escribe el resultado en la calculadora; después cnv> y <cnv repiten esta conversión.");
+        tr_tooltip(v_edit, "Abre la tabla de unidades para agregar o cambiar unidades.");
         convert_fonts_changed();
         if (load_units()) {
             fill_categories();

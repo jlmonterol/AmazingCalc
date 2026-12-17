@@ -255,7 +255,7 @@ static void toggle_anti(void)
 }
 
 static void on_mass(GtkButton *b, gpointer ud)  { (void)b; (void)ud; insert_mass(); }
-static void on_table(GtkButton *b, gpointer ud) { (void)b; (void)ud; tables_show_named("particulas"); }
+static void on_table(GtkButton *b, gpointer ud) { (void)b; (void)ud; tables_show_named("particles"); }
 
 static gboolean on_press(GtkWidget *w, GdkEventButton *ev, gpointer ud)
 {
@@ -359,6 +359,7 @@ void particles_show(void)
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     gtk_container_add(GTK_CONTAINER(win), vbox);
     q_area = gtk_drawing_area_new();
+    tr_tooltip(q_area, "Clic en una partícula: abre su ficha. La tecla A muestra las antipartículas.");
     gtk_widget_set_size_request(q_area, 700, 440);
     gtk_widget_set_can_focus(q_area, TRUE);
     gtk_widget_add_events(q_area, GDK_BUTTON_PRESS_MASK | GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK | GDK_KEY_PRESS_MASK);
@@ -379,9 +380,11 @@ void particles_show(void)
     gtk_box_pack_start(GTK_BOX(bottom), hint, TRUE, TRUE, 0);
     GtkWidget *bb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     q_mass = gtk_button_new();
+    tr_tooltip(q_mass, "Escribe la masa de la partícula elegida (en MeV/c²) en la calculadora.");
     tr_widget(q_mass, "Insertar &masa");
     g_signal_connect(q_mass, "clicked", G_CALLBACK(on_mass), NULL);
     GtkWidget *q_table = gtk_button_new();
+    tr_tooltip(q_table, "Abre la tabla de partículas en la ventana Tablas.");
     tr_widget(q_table, "Ver como &tabla");
     g_signal_connect(q_table, "clicked", G_CALLBACK(on_table), NULL);
     gtk_box_pack_start(GTK_BOX(bb), q_mass, FALSE, FALSE, 0);

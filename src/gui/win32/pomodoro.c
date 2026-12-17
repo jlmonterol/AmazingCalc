@@ -350,6 +350,13 @@ static LRESULT CALLBACK pomodoro_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         p_start = child(hwnd, L"BUTTON", WS_TABSTOP | BS_DEFPUSHBUTTON, IDP_START, 0);
         p_skip = child(hwnd, L"BUTTON", WS_TABSTOP, IDP_SKIP, 0);
         p_stop = child(hwnd, L"BUTTON", WS_TABSTOP, IDP_STOP, 0);
+        tr_tooltip(p_field[F_STUDY], "Minutos de cada período de estudio.");
+        tr_tooltip(p_field[F_REST], "Minutos de cada descanso.");
+        tr_tooltip(p_field[F_CYCLES], "Cuántos períodos de estudio hay.");
+        tr_tooltip(p_field[F_FINAL], "Minutos del descanso largo al terminar (0: sin descanso final).");
+        tr_tooltip(p_start, "Comienza el Pomodoro, o lo pausa y lo continúa.");
+        tr_tooltip(p_skip, "Termina ya el período actual y pasa al siguiente.");
+        tr_tooltip(p_stop, "Detiene el Pomodoro por completo.");
         p_note = child(hwnd, L"STATIC", SS_NOPREFIX, IDP_NOTE, 0);
         building = 0;
         pomodoro_fonts_changed();

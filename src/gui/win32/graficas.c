@@ -663,6 +663,28 @@ static LRESULT CALLBACK graphs_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         w_analysis = child(hwnd, L"EDIT", WS_TABSTOP | ES_MULTILINE | ES_READONLY | WS_VSCROLL | ES_AUTOVSCROLL, IDG_ANALYSIS, WS_EX_CLIENTEDGE);
         w_plot = child(hwnd, L"AmazingCalcPlot", WS_TABSTOP, IDG_PLOT, WS_EX_CLIENTEDGE);
         w_hint = child(hwnd, L"STATIC", SS_NOPREFIX, IDG_HINT, 0);
+        for (int i = 0; i < GRAPH_NF; i++) {
+            tr_tooltip(w_show[i], "Muestra u oculta esta curva.");
+            tr_tooltip(w_expr[i], "Función de x, con todo lo de la calculadora: 2*sin(x - pi/4) + 1, x^2, f(x)...");
+        }
+        tr_tooltip(w_unit, "Unidad de x: radianes (marcas en múltiplos de π) o grados.");
+        tr_tooltip(w_x0, "Primer valor de x que se ve.");
+        tr_tooltip(w_x1, "Último valor de x que se ve.");
+        tr_tooltip(w_y0, "Valor de y más bajo que se ve.");
+        tr_tooltip(w_y1, "Valor de y más alto que se ve.");
+        tr_tooltip(w_autoy, "Ajusta y a los valores de las funciones.");
+        tr_tooltip(w_axnames, "Rotula los extremos de los ejes con x, -x, y y -y.");
+        tr_tooltip(w_reset, "Vuelve a la vista inicial (también doble clic en la gráfica).");
+        tr_tooltip(w_copy, "Copia la gráfica al portapapeles como imagen.");
+        tr_tooltip(w_model_fn, "Función del modelo: seno, coseno o tangente.");
+        tr_tooltip(w_m[0], "A: amplitud (estira en vertical).");
+        tr_tooltip(w_m[1], "B: frecuencia angular (el período es 2π/B).");
+        tr_tooltip(w_m[2], "C: desfase (el corrimiento horizontal es −C/B).");
+        tr_tooltip(w_m[3], "D: línea media (sube o baja la curva).");
+        tr_tooltip(w_model_use, "Escribe el modelo en y1 para graficarlo.");
+        tr_tooltip(w_an_fn, "Curva que se analiza.");
+        tr_tooltip(w_analysis, "Corte con el eje y, período, amplitud, línea media, desfase, máximos, mínimos, ceros y asíntotas.");
+        tr_tooltip(w_plot, "Rueda: acercar o alejar (Mayús: sólo x; Ctrl: sólo y). Arrastrar: mover. Doble clic: vista inicial.");
         building = 0;
         compile_all();
         if (g_view.x1 <= g_view.x0 || g_view.deg != g_deg) graph_view_default(&g_view, g_deg);

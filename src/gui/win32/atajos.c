@@ -246,6 +246,10 @@ static LRESULT CALLBACK shortcuts_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
         s_change   = button(hwnd, IDS_CHANGE, BS_DEFPUSHBUTTON);
         s_remove   = button(hwnd, IDS_REMOVE, 0);
         s_defaults = button(hwnd, IDS_DEFAULTS, 0);
+        tr_tooltip(s_list, "Órdenes y sus atajos. Doble clic cambia el atajo de la orden elegida.");
+        tr_tooltip(s_change, "Pulse la combinación de teclas nueva para la orden elegida.");
+        tr_tooltip(s_remove, "Deja la orden elegida sin atajo.");
+        tr_tooltip(s_defaults, "Vuelve a poner todos los atajos como vienen de fábrica.");
         s_close    = button(hwnd, IDCANCEL, 0);
         shortcuts_fonts_changed();
         shortcuts_relabel();

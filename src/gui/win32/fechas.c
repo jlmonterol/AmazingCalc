@@ -279,6 +279,18 @@ static LRESULT CALLBACK dates_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         d_add_unit = child(hwnd, L"COMBOBOX", WS_TABSTOP | CBS_DROPDOWNLIST, IDD_ADD_UNIT, 0);
         d_add_result = child(hwnd, L"STATIC", SS_NOPREFIX, IDD_ADD_RESULT, 0);
         d_add_use = child(hwnd, L"BUTTON", WS_TABSTOP, IDD_ADD_USE, 0);
+        for (int i = 0; i < 2; i++) {
+            tr_tooltip(d_day[i], "Día del mes.");
+            tr_tooltip(d_month[i], "Mes.");
+            tr_tooltip(d_year[i], "Año.");
+            tr_tooltip(d_today[i], "Pone la fecha de hoy.");
+        }
+        tr_tooltip(d_swap, "Intercambia las fechas Desde y Hasta.");
+        tr_tooltip(d_include, "Cuenta el día final como un día más (por ejemplo, para días de vacaciones).");
+        tr_tooltip(d_insert, "Escribe el total de días en la calculadora.");
+        tr_tooltip(d_add_n, "Cantidad que se suma a la fecha Desde; con signo menos, se resta.");
+        tr_tooltip(d_add_unit, "Días, semanas, meses o años.");
+        tr_tooltip(d_add_use, "Pone la fecha calculada en Hasta.");
         fill_combos();
         put_date(0);
         put_date(1);

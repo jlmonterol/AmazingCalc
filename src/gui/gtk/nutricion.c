@@ -498,18 +498,11 @@ static void on_insert(GtkWidget *w, gpointer ud)
     app_insert(buf);
 }
 
-/* Editar alimentos: abre alimentos.csv con el programa asociado */
+/* Editar alimentos: abre la tabla foods en la ventana Tablas */
 static void on_edit_table(GtkWidget *w, gpointer ud)
 {
     (void)w; (void)ud;
-    char *path = g_build_filename(g.data_dir, "alimentos.csv", NULL);
-    GError *err = NULL;
-    char *uri = g_filename_to_uri(path, NULL, &err);
-    if (!uri || !gtk_show_uri_on_window(GTK_WINDOW(g.nutrition), uri, GDK_CURRENT_TIME, &err))
-        app_message(g.nutrition, GTK_MESSAGE_WARNING, T("No se pudo abrir la tabla de alimentos"), err ? err->message : path);
-    if (err) g_error_free(err);
-    g_free(uri);
-    g_free(path);
+    tables_show_named("foods");
 }
 
 /* Esc cierra la ventana; Supr en el plato quita la porción elegida */
@@ -627,8 +620,10 @@ void nutrition_show(void)
     /* búsqueda y grupo */
     GtkWidget *top = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     n_search = gtk_search_entry_new();
+    tr_tooltip(n_search, "Busca el alimento mientras escribe, sin tildes ni mayúsculas, en español o en inglés.");
     gtk_widget_set_hexpand(n_search, TRUE);
     n_group = gtk_combo_box_text_new();
+    tr_tooltip(n_group, "Muestra sólo los alimentos de un grupo.");
     gtk_box_pack_start(GTK_BOX(top), mnemonic_label("&Buscar:", n_search), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(top), n_search, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(top), mnemonic_label("&Grupo:", n_group), FALSE, FALSE, 4);
@@ -640,6 +635,7 @@ void nutrition_show(void)
                                  G_TYPE_STRING, G_TYPE_INT, G_TYPE_DOUBLE, G_TYPE_DOUBLE, G_TYPE_DOUBLE,
                                  G_TYPE_DOUBLE, G_TYPE_DOUBLE);
     n_list = gtk_tree_view_new_with_model(GTK_TREE_MODEL(s_foods));
+    tr_tooltip(n_list, "Alimentos con sus valores por 100 g. Clic en un título ordena por esa columna.");
     g_object_unref(s_foods);
     add_column(n_list, "Alimento", FC_NAME, 0, 1, FC_NAME);
     add_column(n_list, "kcal/100 g", FC_KCAL, 1, 0, FC_KCAL_N);
@@ -652,10 +648,12 @@ void nutrition_show(void)
     /* cantidad, medida y gramos */
     GtkWidget *qrow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     n_qty = gtk_entry_new();
+    tr_tooltip(n_qty, "Cantidad del alimento elegido.");
     gtk_entry_set_text(GTK_ENTRY(n_qty), "100");
     gtk_entry_set_width_chars(GTK_ENTRY(n_qty), 7);
     gtk_entry_set_alignment(GTK_ENTRY(n_qty), 1.0f);
     n_unit = gtk_combo_box_text_new();
+    tr_tooltip(n_unit, "Unidad de la cantidad: g, kg, oz, lb o una medida casera del alimento.");
     n_grams = gtk_label_new("");
     gtk_style_context_add_class(gtk_widget_get_style_context(n_grams), "accent-text");
     gtk_box_pack_start(GTK_BOX(qrow), mnemonic_label("&Cantidad:", n_qty), FALSE, FALSE, 0);
@@ -669,11 +667,13 @@ void nutrition_show(void)
 
     GtkWidget *arow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     n_add = gtk_button_new();
+    tr_tooltip(n_add, "Suma esta porción al plato.");
     tr_widget(n_add, "&Agregar al plato");
     gtk_style_context_add_class(gtk_widget_get_style_context(n_add), "suggested-action");
     gtk_box_pack_start(GTK_BOX(arow), n_add, FALSE, FALSE, 0);
     GtkWidget *micro = gtk_button_new();
     tr_widget(micro, "Vitaminas y &minerales...");
+    tr_tooltip(micro, "Minerales y vitaminas de la porción y del plato, con el % del valor diario.");
     gtk_box_pack_start(GTK_BOX(arow), micro, FALSE, FALSE, 0);
     g_signal_connect(micro, "clicked", G_CALLBACK(on_micro), NULL);
     gtk_box_pack_start(GTK_BOX(box), arow, FALSE, FALSE, 0);
@@ -688,10 +688,12 @@ void nutrition_show(void)
     gtk_box_pack_start(GTK_BOX(pleft), mnemonic_label("Plato (suma de las porciones agregadas):", NULL), FALSE, FALSE, 4);
     GtkWidget *mrow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     n_model = gtk_combo_box_text_new();
+    tr_tooltip(n_model, "Modelo del plato saludable con que se compara la comida.");
     gtk_box_pack_start(GTK_BOX(mrow), mnemonic_label("Plato saludable:", n_model), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(mrow), n_model, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(pright), mrow, FALSE, FALSE, 0);
     n_chart = gtk_drawing_area_new();
+    tr_tooltip(n_chart, "Plato saludable: compara la comida con el método del plato y dice cuánto agregar o quitar.");
     gtk_widget_set_size_request(n_chart, 390, 220);
     gtk_widget_set_vexpand(n_chart, TRUE);
     gtk_box_pack_start(GTK_BOX(pright), n_chart, TRUE, TRUE, 0);
@@ -702,6 +704,7 @@ void nutrition_show(void)
                                  G_TYPE_DOUBLE, G_TYPE_DOUBLE, G_TYPE_DOUBLE, G_TYPE_DOUBLE, G_TYPE_DOUBLE,
                                  G_TYPE_DOUBLE);
     n_plate = gtk_tree_view_new_with_model(GTK_TREE_MODEL(s_plate));
+    tr_tooltip(n_plate, "Porciones del plato.");
     g_object_unref(s_plate);
     add_column(n_plate, "Alimento", PC_NAME, 0, 1, PC_NAME);
     add_column(n_plate, "Cantidad", PC_QTY, 0, 0, PC_QTY);
@@ -718,16 +721,21 @@ void nutrition_show(void)
 
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     n_remove = gtk_button_new();  tr_widget(n_remove, "&Quitar");
+    tr_tooltip(n_remove, "Quita del plato la porción elegida.");
     n_clear = gtk_button_new();   tr_widget(n_clear, "&Vaciar");
+    tr_tooltip(n_clear, "Quita todas las porciones del plato.");
     n_insert = gtk_button_new();  tr_widget(n_insert, "&Insertar total de kcal");
+    tr_tooltip(n_insert, "Escribe las calorías totales del plato en la calculadora.");
     GtkWidget *edit = gtk_button_new();
     tr_widget(edit, "&Editar alimentos...");
+    tr_tooltip(edit, "Abre la tabla de alimentos para agregar o corregir alimentos.");
     gtk_box_pack_start(GTK_BOX(bar), n_remove, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(bar), n_clear, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(bar), n_insert, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(bar), edit, FALSE, FALSE, 0);
     GtkWidget *energy = gtk_button_new();
     tr_widget(energy, "Calorías y p&roteína...");
+    tr_tooltip(energy, "Calcula las calorías y la proteína diarias que necesita.");
     gtk_box_pack_end(GTK_BOX(bar), energy, FALSE, FALSE, 0);
     g_signal_connect(energy, "clicked", G_CALLBACK(on_energy), NULL);
     gtk_box_pack_start(GTK_BOX(box), bar, FALSE, FALSE, 0);

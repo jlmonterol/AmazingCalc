@@ -285,9 +285,12 @@ GtkWidget *matrix_create(void)
     /* nombre y dimensiones: tres grupos "rótulo + control" */
     GtkWidget *top = flow_new();
     x_name = gtk_combo_box_text_new_with_entry();
+    tr_tooltip(x_name, "Nombre de la matriz que se edita (A, B, C, D o cualquier variable).");
     gtk_entry_set_width_chars(GTK_ENTRY(gtk_bin_get_child(GTK_BIN(x_name))), 5);
     x_rows = gtk_spin_button_new_with_range(1, MAXD, 1);
+    tr_tooltip(x_rows, "Filas de la matriz (hasta 12).");
     x_cols = gtk_spin_button_new_with_range(1, MAXD, 1);
+    tr_tooltip(x_cols, "Columnas de la matriz (hasta 12).");
     GtkWidget *grp[3][2] = { { mnemonic_label("&Matriz:", x_name), x_name },
                              { mnemonic_label("&Filas:", x_rows), x_rows },
                              { mnemonic_label("&Columnas:", x_cols), x_cols } };
@@ -340,14 +343,17 @@ GtkWidget *matrix_create(void)
     gtk_box_pack_start(GTK_BOX(box), sw, FALSE, FALSE, 0);
 
     GtkWidget *btns = flow_new();
-    static const struct { const char *lbl; GCallback cb; } B[] = {
-        { "&Guardar", G_CALLBACK(on_save) }, { "C&argar", G_CALLBACK(on_load) },
-        { "&Ver ans", G_CALLBACK(on_ans) }, { "&Insertar", G_CALLBACK(on_insert) },
-        { "&Limpiar", G_CALLBACK(on_clear) },
+    static const struct { const char *lbl, *tip; GCallback cb; } B[] = {
+        { "&Guardar", "Guarda la cuadrícula en la variable (también Enter).", G_CALLBACK(on_save) },
+        { "C&argar", "Pone en la cuadrícula los valores de la variable.", G_CALLBACK(on_load) },
+        { "&Ver ans", "Pone en la cuadrícula el último resultado, si es una matriz.", G_CALLBACK(on_ans) },
+        { "&Insertar", "Escribe el nombre de la matriz en la entrada.", G_CALLBACK(on_insert) },
+        { "&Limpiar", "Pone la cuadrícula en ceros (la variable no cambia hasta Guardar).", G_CALLBACK(on_clear) },
     };
     for (size_t k = 0; k < G_N_ELEMENTS(B); k++) {
         GtkWidget *b = gtk_button_new();
         tr_widget(b, B[k].lbl);
+        tr_tooltip(b, B[k].tip);
         g_signal_connect(b, "clicked", B[k].cb, NULL);
         if (k == 0) gtk_style_context_add_class(gtk_widget_get_style_context(b), "suggested-action");
         flow_add(btns, b);

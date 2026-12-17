@@ -187,14 +187,14 @@ typedef struct {
     char  *text;      /* código fuente de la definición */
 } UserFn;
 
-/* Tabla de la base de datos, cargada desde datos/nombre.csv */
+/* Tabla de la base de datos (datos/amazingcalc.db), cargada en memoria al usarla */
 typedef struct {
-    char  *name;                        /* nombre (el del archivo sin .csv) */
+    char  *name;                        /* nombre de la tabla en la base */
     char **cols;  int ncols;            /* encabezados de las columnas */
     Value *cells; int nrows, caprows;   /* nrows * ncols valores, por filas */
-    char   sep;                         /* separador del archivo: ',' o ';' */
+    char   sep;                         /* separador al exportar a CSV: ',' o ';' */
     int    dirty;                       /* modificada: hay que guardarla */
-    long long mtime;                    /* fecha del archivo al leerlo o guardarlo (-1: no hay) */
+    long long mtime;                    /* número de versión de la tabla al leerla o guardarla (-1: nueva) */
 } Table;
 
 /* el motor completo (la API pública lo ve como tipo opaco: ver calc.h) */
@@ -240,6 +240,7 @@ struct Calc {
 
     char     *data_dir;    /* carpeta de las tablas y la sesión (NULL = "datos") */
     Table    *tables;  int ntables, captables;   /* tablas cargadas (se leen al usarlas por primera vez) */
+    void     *sqldb;       /* conexión con datos/amazingcalc.db (sqlite3 *), abierta al usarla */
 };
 
 cnum   calc_fail(Calc *c, const char *fmt, ...);
@@ -251,6 +252,7 @@ int    db_is_builtin(const char *name);
 Value  db_call(Calc *c, const char *name, const Value *args, int n);
 int    db_flush(Calc *c, char *err, size_t errsz);   /* guarda tablas modificadas */
 void   db_free(Calc *c);
+void   db_close(Calc *c);   /* libera las tablas y cierra la base */
 
 /* ---------- Archivos con rutas UTF-8 (fileio.c) ---------- */
 
@@ -258,6 +260,13 @@ FILE  *calc_fopen(const char *path, const char *mode);
 int    calc_mkdir(const char *path);
 char  *calc_read_file(const char *path, size_t *len);   /* NULL si no se puede leer */
 long long calc_file_mtime(const char *path);             /* fecha de modificación, o -1 */
+int    calc_file_exists(const char *path);
+int    calc_rename(const char *from, const char *to);     /* no reemplaza un archivo que ya existe */
+int    calc_remove(const char *path);                     /* también si es de sólo lectura */
+int    calc_rmdir(const char *path);                      /* carpeta vacía */
+int    calc_set_readonly(const char *path, int on);
+int    calc_copy_file(const char *from, const char *to);  /* reemplaza el destino */
+int    calc_list_dir(const char *dir, char (*names)[256], int max);   /* archivos de una carpeta */
 
 /* ---------- Funciones integradas numéricas ---------- */
 

@@ -33,10 +33,8 @@ static int   filling;          /* evita recalcular mientras se llenan las listas
 /* número de la columna de la tabla de unidades con ese encabezado, o -1 */
 static int find_col(int cols, const char *name)
 {
-    char buf[128];
-    for (int j = 0; j < cols; j++)
-        if (calc_table_header(g.calc, "unidades", j, buf, sizeof buf) && g_ascii_strcasecmp(buf, name) == 0) return j;
-    return -1;
+    (void)cols;   /* por encabezado o nombre de la 1.1 ("categoria", "nombre_en"...) */
+    return calc_table_find_col(g.calc, "units", name);
 }
 
 /* muestra el texto de resultado (o error) */
@@ -55,7 +53,7 @@ static int load_units(void)
     nunits = 0;
     int rows, cols;
     char err[512];
-    if (!calc_table_size(g.calc, "unidades", &rows, &cols, err, sizeof err)) {
+    if (!calc_table_size(g.calc, "units", &rows, &cols, err, sizeof err)) {
         set_result_text(err);
         return 0;
     }
@@ -68,11 +66,11 @@ static int load_units(void)
     units = g_new0(Unit, rows > 0 ? rows : 1);
     for (int i = 0; i < rows; i++) {
         Unit *u = &units[nunits];
-        calc_table_cell(g.calc, "unidades", i, cc, u->cat, sizeof u->cat);
-        calc_table_cell(g.calc, "unidades", i, cs, u->sym, sizeof u->sym);
-        if (cn >= 0) calc_table_cell(g.calc, "unidades", i, cn, u->name, sizeof u->name);
-        if (cce >= 0) calc_table_cell_plain(g.calc, "unidades", i, cce, u->cat_en, sizeof u->cat_en);
-        if (cne >= 0) calc_table_cell_plain(g.calc, "unidades", i, cne, u->name_en, sizeof u->name_en);
+        calc_table_cell(g.calc, "units", i, cc, u->cat, sizeof u->cat);
+        calc_table_cell(g.calc, "units", i, cs, u->sym, sizeof u->sym);
+        if (cn >= 0) calc_table_cell(g.calc, "units", i, cn, u->name, sizeof u->name);
+        if (cce >= 0) calc_table_cell_plain(g.calc, "units", i, cce, u->cat_en, sizeof u->cat_en);
+        if (cne >= 0) calc_table_cell_plain(g.calc, "units", i, cne, u->name_en, sizeof u->name_en);
         if (u->cat[0] && u->sym[0] && g_utf8_validate(u->cat, -1, NULL) && g_utf8_validate(u->sym, -1, NULL)) {
             if (!g_utf8_validate(u->name, -1, NULL)) u->name[0] = 0;
             if (!g_utf8_validate(u->cat_en, -1, NULL)) u->cat_en[0] = 0;
@@ -218,18 +216,11 @@ static void on_insert(GtkWidget *w, gpointer ud)
     app_insert(last_value);
 }
 
-/* Editar unidades: abre unidades.csv con el programa asociado */
+/* Editar unidades: abre la tabla units en la ventana Tablas */
 static void on_edit_table(GtkButton *b, gpointer ud)
 {
     (void)b; (void)ud;
-    char *path = g_build_filename(g.data_dir, "unidades.csv", NULL);
-    GError *err = NULL;
-    char *uri = g_filename_to_uri(path, NULL, &err);
-    if (!uri || !gtk_show_uri_on_window(GTK_WINDOW(g.convert), uri, GDK_CURRENT_TIME, &err))
-        app_message(g.convert, GTK_MESSAGE_WARNING, T("No se pudo abrir la tabla de unidades"), err ? err->message : path);
-    if (err) g_error_free(err);
-    g_free(uri);
-    g_free(path);
+    tables_show_named("units");
 }
 
 /* Esc cierra la ventana */
@@ -314,22 +305,26 @@ void convert_show(void)
     gtk_container_add(GTK_CONTAINER(win), grid);
 
     v_cat = gtk_combo_box_text_new();
+    tr_tooltip(v_cat, "Magnitud: longitud, masa, temperatura, monedas del euro...");
     gtk_widget_set_hexpand(v_cat, TRUE);
     label(grid, "&Magnitud:", 0, v_cat);
     gtk_grid_attach(GTK_GRID(grid), v_cat, 1, 0, 2, 1);
 
     v_value = gtk_entry_new();
+    tr_tooltip(v_value, "Valor que se convierte. Acepta expresiones: 3*12, pi, ans.");
     gtk_entry_set_text(GTK_ENTRY(v_value), "1");
     gtk_entry_set_activates_default(GTK_ENTRY(v_value), FALSE);
     label(grid, "&Valor:", 1, v_value);
     gtk_grid_attach(GTK_GRID(grid), v_value, 1, 1, 2, 1);
 
     v_from = gtk_combo_box_text_new();
+    tr_tooltip(v_from, "Unidad de origen.");
     gtk_widget_set_hexpand(v_from, TRUE);
     label(grid, "&De:", 2, v_from);
     gtk_grid_attach(GTK_GRID(grid), v_from, 1, 2, 1, 1);
 
     v_to = gtk_combo_box_text_new();
+    tr_tooltip(v_to, "Unidad de destino.");
     gtk_widget_set_hexpand(v_to, TRUE);
     label(grid, "&A:", 3, v_to);
     gtk_grid_attach(GTK_GRID(grid), v_to, 1, 3, 1, 1);
@@ -354,11 +349,13 @@ void convert_show(void)
 
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     v_insert = gtk_button_new();
+    tr_tooltip(v_insert, "Escribe el resultado en la calculadora; después cnv> y <cnv repiten esta conversión.");
     tr_widget(v_insert, "&Insertar en la calculadora");
     gtk_style_context_add_class(gtk_widget_get_style_context(v_insert), "suggested-action");
     gtk_box_pack_start(GTK_BOX(bar), v_insert, FALSE, FALSE, 0);
     GtkWidget *edit = gtk_button_new();
     tr_widget(edit, "&Editar unidades...");
+    tr_tooltip(edit, "Abre la tabla de unidades para agregar o cambiar unidades.");
     gtk_box_pack_end(GTK_BOX(bar), edit, FALSE, FALSE, 0);
     gtk_grid_attach(GTK_GRID(grid), bar, 0, 5, 3, 1);
 

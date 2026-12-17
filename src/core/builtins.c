@@ -455,6 +455,303 @@ static cnum f_rate(Calc *c, const cnum *a, int n)
     }
     return calc_fail(c, TR("rate: no se encontró la tasa (pruebe otra estimación como 6.º argumento)"));
 }
+/* ---------- flujos de caja ----------
+ * Los flujos f0, f1, ... son los de cada período (f0 es el del inicio, casi siempre la inversión,
+ * negativa). Si sólo se da la tasa (o nada, en irr y payback), se usan los datos del registro de
+ * estadística: dat(-1000, 300, 400, 500) y luego npv(0.1) o irr(). */
+
+static int flows_of(Calc *c, const cnum **a, int *n, int skip, const char *fn)
+{
+    if (*n == skip) { *a = c->stat; *n = c->nstat; }
+    else { *a += skip; *n -= skip; }
+    if (*n == 0) { calc_fail(c, TR("%s: no hay flujos de caja (escríbalos como argumentos o agréguelos con dat(x))"), fn); return 0; }
+    return 1;
+}
+
+/* valor presente de los flujos con el primero en el período first (0 o 1) */
+static cnum flows_pv(cnum r, const cnum *f, int n, int first)
+{
+    cnum s = 0, d = 1 + r;
+    for (int i = n - 1; i >= 0; i--) s = s / d + f[i];   /* Horner: f0 + f1/d + f2/d² ... */
+    return first ? s / d : s;
+}
+
+/* npv(tasa [, f0, f1, ...]): valor presente neto, con f0 al inicio (sin descontar) */
+static cnum f_npv(Calc *c, const cnum *a, int n)
+{
+    cnum r = a[0];
+    if (r <= -1) return calc_fail(c, TR("%s: la tasa debe ser mayor que -1 (-100 %%)"), "npv");
+    if (!flows_of(c, &a, &n, 1, "npv")) return NAN;
+    return flows_pv(r, a, n, 0);
+}
+
+/* pvcf(tasa [, f1, f2, ...]): valor presente de un flujo de caja con el primer flujo al final del
+ * período 1 (es la función VNA / NPV de las hojas de cálculo) */
+static cnum f_pvcf(Calc *c, const cnum *a, int n)
+{
+    cnum r = a[0];
+    if (r <= -1) return calc_fail(c, TR("%s: la tasa debe ser mayor que -1 (-100 %%)"), "pvcf");
+    if (!flows_of(c, &a, &n, 1, "pvcf")) return NAN;
+    return flows_pv(r, a, n, 1);
+}
+
+/* derivada del valor presente neto respecto de la tasa */
+static cnum flows_dpv(cnum r, const cnum *f, int n)
+{
+    cnum s = 0;
+    for (int i = 1; i < n; i++) s -= i * f[i] / pow(1 + r, i + 1);
+    return s;
+}
+
+/* irr([f0, f1, ...]): tasa interna de retorno (la tasa con la que el valor presente neto es 0) */
+static cnum f_irr(Calc *c, const cnum *a, int n)
+{
+    if (!flows_of(c, &a, &n, 0, "irr")) return NAN;
+    int pos = 0, neg = 0;
+    for (int i = 0; i < n; i++) { pos |= a[i] > 0; neg |= a[i] < 0; }
+    if (!pos || !neg) return calc_fail(c, TR("irr: hace falta al menos un flujo positivo y uno negativo"));
+    cnum scale = 0;
+    for (int i = 0; i < n; i++) scale += fabs(a[i]);
+    /* Newton desde 10 % */
+    cnum r = 0.1;
+    for (int it = 0; it < 100; it++) {
+        cnum f = flows_pv(r, a, n, 0), d = flows_dpv(r, a, n);
+        if (d == 0 || !isfinite(f) || !isfinite(d)) break;
+        cnum r2 = r - f / d;
+        if (r2 <= -1) r2 = (r - 1) / 2;
+        if (fabs(r2 - r) < 1e-12 * (1 + fabs(r))) {
+            if (fabs(flows_pv(r2, a, n, 0)) <= 1e-7 * scale) return r2;
+            break;
+        }
+        r = r2;
+    }
+    /* si Newton no llega: buscar un cambio de signo del 0 hacia arriba y luego hacia abajo, y bisección */
+    static const double UP[] = { 0, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1, 1.5, 2, 3, 5, 10, 20, 50, 100 };
+    static const double DOWN[] = { 0, -0.05, -0.1, -0.2, -0.3, -0.5, -0.7, -0.9, -0.99, -0.999 };
+    for (int side = 0; side < 2; side++) {
+        const double *g = side ? DOWN : UP;
+        size_t ng = side ? sizeof DOWN / sizeof DOWN[0] : sizeof UP / sizeof UP[0];
+        for (size_t k = 0; k + 1 < ng; k++) {
+            cnum lo = g[k], hi = g[k + 1];
+            cnum flo = flows_pv(lo, a, n, 0), fhi = flows_pv(hi, a, n, 0);
+            if (flo == 0) return lo;
+            if ((flo < 0) == (fhi < 0)) continue;
+            for (int it = 0; it < 200; it++) {
+                cnum mid = (lo + hi) / 2, fm = flows_pv(mid, a, n, 0);
+                if ((fm < 0) == (flo < 0)) { lo = mid; flo = fm; } else hi = mid;
+            }
+            return (lo + hi) / 2;
+        }
+    }
+    return calc_fail(c, TR("irr: no se encontró la tasa (los flujos no cambian de signo como se espera)"));
+}
+
+/* mirr(tasa_financiamiento, tasa_reinversión [, f0, f1, ...]): tasa interna de retorno modificada */
+static cnum f_mirr(Calc *c, const cnum *a, int n)
+{
+    cnum fr = a[0], rr = a[1];
+    if (fr <= -1 || rr <= -1) return calc_fail(c, TR("%s: la tasa debe ser mayor que -1 (-100 %%)"), "mirr");
+    if (!flows_of(c, &a, &n, 2, "mirr")) return NAN;
+    if (n < 2) return calc_fail(c, TR("mirr: hacen falta al menos dos flujos"));
+    cnum fvpos = 0, pvneg = 0;
+    int last = n - 1;
+    for (int i = 0; i < n; i++) {
+        if (a[i] > 0) fvpos += a[i] * pow(1 + rr, last - i);
+        else pvneg += a[i] / pow(1 + fr, i);
+    }
+    if (fvpos == 0 || pvneg == 0) return calc_fail(c, TR("irr: hace falta al menos un flujo positivo y uno negativo"));
+    return pow(fvpos / -pvneg, 1.0 / last) - 1;
+}
+
+/* período en que el acumulado de los flujos llega a 0 (con interpolación dentro del período) */
+static cnum payback_of(Calc *c, const cnum *f, int n, cnum r, const char *fn)
+{
+    cnum acc = 0;
+    for (int i = 0; i < n; i++) {
+        cnum v = f[i] / pow(1 + r, i), prev = acc;
+        acc += v;
+        if (i > 0 && prev < 0 && acc >= 0) return (i - 1) + (-prev) / v;
+        if (i == 0 && acc >= 0) return 0;
+    }
+    return calc_fail(c, TR("%s: la inversión no se recupera con esos flujos"), fn);
+}
+
+/* payback([f0, f1, ...]): período de recuperación de la inversión */
+static cnum f_payback(Calc *c, const cnum *a, int n)
+{
+    if (!flows_of(c, &a, &n, 0, "payback")) return NAN;
+    return payback_of(c, a, n, 0, "payback");
+}
+
+/* dpayback(tasa [, f0, f1, ...]): período de recuperación con los flujos descontados */
+static cnum f_dpayback(Calc *c, const cnum *a, int n)
+{
+    cnum r = a[0];
+    if (r <= -1) return calc_fail(c, TR("%s: la tasa debe ser mayor que -1 (-100 %%)"), "dpayback");
+    if (!flows_of(c, &a, &n, 1, "dpayback")) return NAN;
+    return payback_of(c, a, n, r, "dpayback");
+}
+
+/* ---------- depreciación ----------
+ * costo, valor residual (de salvamento), vida útil en períodos y el período que se calcula. */
+
+static int dep_check(Calc *c, cnum cost, cnum salvage, cnum life, const char *fn)
+{
+    if (life <= 0) { calc_fail(c, TR("%s: la vida útil debe ser positiva"), fn); return 0; }
+    if (cost < 0 || salvage < 0) { calc_fail(c, TR("%s: el costo y el valor residual no pueden ser negativos"), fn); return 0; }
+    return 1;
+}
+
+static int dep_period(Calc *c, cnum per, cnum max, const char *fn)
+{
+    if (per < 1 || per > max || per != floor(per)) {
+        calc_fail(c, TR("%s: el período debe ser un entero de 1 a %g"), fn, (double)max);
+        return 0;
+    }
+    return 1;
+}
+
+/* sln(costo, residual, vida): depreciación en línea recta, igual en cada período */
+static cnum f_sln(Calc *c, const cnum *a, int n)
+{
+    (void)n;
+    if (!dep_check(c, a[0], a[1], a[2], "sln")) return NAN;
+    return (a[0] - a[1]) / a[2];
+}
+
+/* syd(costo, residual, vida, período): suma de los dígitos de los años */
+static cnum f_syd(Calc *c, const cnum *a, int n)
+{
+    (void)n;
+    cnum cost = a[0], salvage = a[1], life = a[2], per = a[3];
+    if (!dep_check(c, cost, salvage, life, "syd") || !dep_period(c, per, ceil(life), "syd")) return NAN;
+    return (cost - salvage) * (life - per + 1) * 2 / (life * (life + 1));
+}
+
+/* ddb(costo, residual, vida, período [, factor]): saldo doblemente decreciente (factor 2) o con
+ * otro factor; nunca deja el valor en libros por debajo del residual */
+static cnum f_ddb(Calc *c, const cnum *a, int n)
+{
+    cnum cost = a[0], salvage = a[1], life = a[2], per = a[3], factor = n > 4 ? a[4] : 2;
+    if (!dep_check(c, cost, salvage, life, "ddb") || !dep_period(c, per, ceil(life), "ddb")) return NAN;
+    if (factor <= 0) return calc_fail(c, TR("ddb: el factor debe ser positivo"));
+    cnum book = cost, dep = 0;
+    for (int i = 1; i <= (int)per; i++) {
+        dep = book * factor / life;
+        if (dep > book - salvage) dep = book - salvage;
+        if (dep < 0) dep = 0;
+        book -= dep;
+    }
+    return dep;
+}
+
+/* db(costo, residual, vida, período [, meses]): saldo fijo decreciente (como DB de las hojas de
+ * cálculo; meses = los del primer año, 12 si se omite) */
+static cnum f_db(Calc *c, const cnum *a, int n)
+{
+    cnum cost = a[0], salvage = a[1], life = a[2], per = a[3], months = n > 4 ? a[4] : 12;
+    if (!dep_check(c, cost, salvage, life, "db")) return NAN;
+    if (months < 1 || months > 12) return calc_fail(c, TR("db: los meses del primer año van de 1 a 12"));
+    if (!dep_period(c, per, ceil(life) + (months < 12), "db")) return NAN;
+    if (cost == 0) return 0;
+    cnum rate = round((1 - pow(salvage / cost, 1 / life)) * 1000) / 1000, total = 0, dep = 0;
+    for (int i = 1; i <= (int)per; i++) {
+        if (i == 1) dep = cost * rate * months / 12;
+        else if (i == (int)ceil(life) + 1) dep = (cost - total) * rate * (12 - months) / 12;
+        else dep = (cost - total) * rate;
+        total += dep;
+    }
+    return dep;
+}
+
+/* ---------- préstamos: interés y capital de cada cuota, tasas ---------- */
+
+/* ipmt(tasa, período, n, va [, vf [, tipo]]): parte de la cuota del período que es interés */
+static cnum ipmt_of(Calc *c, cnum r, cnum per, cnum np, cnum pv, cnum fv, cnum t, const char *fn)
+{
+    if (per < 1 || per > np) return calc_fail(c, TR("%s: el período debe estar entre 1 y n"), fn);
+    cnum args[5] = { r, np, pv, fv, t };
+    cnum pm = f_pmt(c, args, 5);
+    if (t == 1 && per == 1) return 0;   /* el primer pago, al principio, no tiene interés */
+    cnum b[5] = { r, t == 1 ? per - 2 : per - 1, pm, pv, t };
+    cnum bal = f_fv(c, b, 5);           /* lo que se debe antes del pago (con el signo de fv) */
+    return t == 1 ? (bal - pm) * r : bal * r;
+}
+
+static cnum f_ipmt(Calc *c, const cnum *a, int n)
+{
+    cnum t;
+    if (!fin_type(c, a, n, 5, &t)) return NAN;
+    return ipmt_of(c, a[0], a[1], a[2], a[3], n > 4 ? a[4] : 0, t, "ipmt");
+}
+
+/* ppmt(tasa, período, n, va [, vf [, tipo]]): parte de la cuota del período que es capital */
+static cnum f_ppmt(Calc *c, const cnum *a, int n)
+{
+    cnum t, fv = n > 4 ? a[4] : 0;
+    if (!fin_type(c, a, n, 5, &t)) return NAN;
+    cnum args[5] = { a[0], a[2], a[3], fv, t };
+    return f_pmt(c, args, 5) - ipmt_of(c, a[0], a[1], a[2], a[3], fv, t, "ppmt");
+}
+
+/* suma de ipmt (o ppmt) entre dos períodos */
+static cnum cum_of(Calc *c, const cnum *a, int n, int principal, const char *fn)
+{
+    cnum r = a[0], np = a[1], pv = a[2], from = a[3], to = a[4], t;
+    if (!fin_type(c, a, n, 5, &t)) return NAN;
+    if (from < 1 || to < from || to > np || from != floor(from) || to != floor(to))
+        return calc_fail(c, TR("%s: los períodos deben ser enteros con 1 ≤ inicio ≤ fin ≤ n"), fn);
+    cnum args[5] = { r, np, pv, 0, t };
+    cnum pm = f_pmt(c, args, 5), s = 0;
+    for (cnum p = from; p <= to; p++) {
+        cnum i = ipmt_of(c, r, p, np, pv, 0, t, fn);
+        s += principal ? pm - i : i;
+    }
+    return s;
+}
+
+/* cumipmt(tasa, n, va, inicio, fin [, tipo]): interés pagado entre dos períodos */
+static cnum f_cumipmt(Calc *c, const cnum *a, int n) { return cum_of(c, a, n, 0, "cumipmt"); }
+
+/* cumprinc(tasa, n, va, inicio, fin [, tipo]): capital pagado entre dos períodos */
+static cnum f_cumprinc(Calc *c, const cnum *a, int n) { return cum_of(c, a, n, 1, "cumprinc"); }
+
+/* effect(tasa_nominal, períodos_por_año): tasa efectiva anual */
+static cnum f_effect(Calc *c, const cnum *a, int n)
+{
+    (void)n;
+    if (a[1] < 1) return calc_fail(c, TR("%s: los períodos por año deben ser 1 o más"), "effect");
+    cnum m = floor(a[1]);
+    return pow(1 + a[0] / m, m) - 1;
+}
+
+/* nominal(tasa_efectiva, períodos_por_año): tasa nominal anual */
+static cnum f_nominal(Calc *c, const cnum *a, int n)
+{
+    (void)n;
+    if (a[1] < 1) return calc_fail(c, TR("%s: los períodos por año deben ser 1 o más"), "nominal");
+    cnum m = floor(a[1]);
+    return m * (pow(1 + a[0], 1 / m) - 1);
+}
+
+/* rri(n, va, vf): tasa de crecimiento por período equivalente */
+static cnum f_rri(Calc *c, const cnum *a, int n)
+{
+    (void)n;
+    if (a[0] <= 0) return calc_fail(c, TR("rate: el número de períodos debe ser positivo"));
+    if (a[1] == 0 || a[2] / a[1] < 0) return calc_fail(c, TR("%s: el valor presente y el futuro deben tener el mismo signo (y no ser 0)"), "rri");
+    return pow(a[2] / a[1], 1 / a[0]) - 1;
+}
+
+/* pduration(tasa, va, vf): períodos para que va llegue a vf con esa tasa */
+static cnum f_pduration(Calc *c, const cnum *a, int n)
+{
+    (void)n;
+    if (a[0] <= 0) return calc_fail(c, TR("pduration: la tasa debe ser positiva"));
+    if (a[1] == 0 || a[2] / a[1] <= 0) return calc_fail(c, TR("%s: el valor presente y el futuro deben tener el mismo signo (y no ser 0)"), "pduration");
+    return log(a[2] / a[1]) / log(1 + a[0]);
+}
+
 /* ---------- combinatoria ---------- */
 
 static int nonneg_int(cnum x) { return x >= 0 && x == floor(x) && x < 1e9; }
@@ -582,6 +879,13 @@ static const Builtin TABLE[] = {
     { "stdevp", 0, -1, f_stdevp },
     { "pmt",   3, 5, f_pmt },   { "pv",    3, 5, f_pv },    { "fv",    3, 5, f_fv },
     { "nper",  3, 5, f_nper },  { "rate",  3, 6, f_rate },
+    { "npv",   1, -1, f_npv },  { "pvcf",  1, -1, f_pvcf }, { "irr",   0, -1, f_irr },
+    { "mirr",  2, -1, f_mirr }, { "payback", 0, -1, f_payback }, { "dpayback", 1, -1, f_dpayback },
+    { "sln",   3, 3, f_sln },   { "sld",   3, 3, f_sln },   { "syd",   4, 4, f_syd },
+    { "ddb",   4, 5, f_ddb },   { "db",    4, 5, f_db },
+    { "ipmt",  4, 6, f_ipmt },  { "ppmt",  4, 6, f_ppmt },  { "cumipmt", 5, 6, f_cumipmt },
+    { "cumprinc", 5, 6, f_cumprinc }, { "effect", 2, 2, f_effect }, { "nominal", 2, 2, f_nominal },
+    { "rri",   3, 3, f_rri },   { "pduration", 3, 3, f_pduration },
     { "fact",  1, 1, f_fact },  { "nPr",   2, 2, f_npr },   { "nCr",   2, 2, f_ncr },
     { "gamma", 1, 1, f_gamma },
     { "gcd",   1, -1, f_gcd },  { "lcm",   1, -1, f_lcm },  { "xor",   2, 2, f_xor },

@@ -4,6 +4,7 @@
  * teclado y valores de fábrica.
  * Los cambios se aplican al momento; la configuración se guarda al salir (ventana.ini). */
 #include "gui.h"
+#include "ayuda.h"
 #include "modos.h"
 #include "pantalla.h"
 
@@ -12,6 +13,7 @@ static GtkWidget *o_dec, *o_group, *o_align;   /* símbolo decimal, separador de
 static GtkWidget *o_font, *o_sample;           /* nombre de la fuente y ejemplo de número */
 static GtkWidget *o_logic, *o_paren;           /* lógica de cálculo y Completar paréntesis */
 static GtkWidget *o_horiz;                     /* Teclado horizontal */
+static GtkWidget *o_help;                      /* Ayuda: globos y/o barra de estado */
 static int o_filling;                          /* 1 mientras el programa llena las listas (no es el usuario) */
 
 #define DEFAULT_SIZE 24   /* tamaño normal del resultado (ver .result en app.c) */
@@ -55,6 +57,22 @@ static void on_horiz(GtkToggleButton *t, gpointer ud)
     (void)ud;
     if (o_filling) return;
     app_set_landscape(gtk_toggle_button_get_active(t));
+}
+
+/* un botón con su ayuda (globo y barra de estado) */
+static GtkWidget *tipped(GtkWidget *w, const char *es)
+{
+    tr_tooltip(w, es);
+    return w;
+}
+
+/* el usuario eligió otra forma de ayuda (globos, barra de estado, ambas o ninguna) */
+static void on_help(GtkComboBox *c, gpointer ud)
+{
+    (void)ud;
+    if (o_filling) return;
+    int i = gtk_combo_box_get_active(c);
+    if (i >= 0 && i < HELP_COUNT) { help_mode = i; app_help_mode_changed(); }
 }
 
 static void on_shortcuts(GtkButton *b, gpointer ud) { (void)b; (void)ud; shortcuts_show(); }
@@ -223,6 +241,10 @@ static void fill_lists(void)
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(o_paren), g.autoparen);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(o_horiz), g.landscape);
 
+    gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(o_help));
+    for (int i = 0; i < HELP_COUNT; i++) gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(o_help), T(help_mode_name(i)));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(o_help), help_mode);
+
     gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(o_dec));
     gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(o_dec), T("Punto (1.5)"));
     gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(o_dec), T("Coma (1,5)"));
@@ -315,13 +337,15 @@ void options_show(void)
     o_horiz = gtk_check_button_new();
     tr_widget(o_horiz, "Teclado &horizontal (funciones a la izquierda)");
     gtk_grid_attach(GTK_GRID(grid), o_horiz, 1, 4, 1, 1);
+    o_help = gtk_combo_box_text_new();
+    add_row(grid, 5, "A&yuda:", o_help);
 
     /* recuadro Pantalla */
     GtkWidget *frame = gtk_frame_new(NULL);
     GtkWidget *flbl = gtk_label_new(NULL);
     tr_widget(flbl, "Pantalla");
     gtk_frame_set_label_widget(GTK_FRAME(frame), flbl);
-    gtk_grid_attach(GTK_GRID(grid), frame, 0, 5, 2, 1);
+    gtk_grid_attach(GTK_GRID(grid), frame, 0, 6, 2, 1);
     GtkWidget *pg = gtk_grid_new();
     gtk_grid_set_row_spacing(GTK_GRID(pg), 8);
     gtk_grid_set_column_spacing(GTK_GRID(pg), 12);
@@ -341,17 +365,17 @@ void options_show(void)
     add_row(pg, 3, "Fuente del resultado:", o_font);
     GtkWidget *fb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_box_set_homogeneous(GTK_BOX(fb), TRUE);
-    gtk_box_pack_start(GTK_BOX(fb), button("&Fuente...", G_CALLBACK(on_font)), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(fb), button("Fuente normal", G_CALLBACK(on_font_default)), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(fb), tipped(button("&Fuente...", G_CALLBACK(on_font)), "Elegir la fuente y el tamaño del resultado."), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(fb), tipped(button("Fuente normal", G_CALLBACK(on_font_default)), "Volver a la fuente normal del resultado."), TRUE, TRUE, 0);
     gtk_grid_attach(GTK_GRID(pg), fb, 1, 4, 1, 1);
 
     add_row(pg, 5, "Colores:", NULL);
     GtkWidget *cb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_box_set_homogeneous(GTK_BOX(cb), TRUE);
-    gtk_box_pack_start(GTK_BOX(cb), button("&Resultado...", G_CALLBACK(on_color_result)), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(cb), button("Fondo de la &pantalla...", G_CALLBACK(on_color_panel)), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(cb), tipped(button("&Resultado...", G_CALLBACK(on_color_result)), "Elegir el color del resultado."), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(cb), tipped(button("Fondo de la &pantalla...", G_CALLBACK(on_color_panel)), "Elegir el color de fondo de la pantalla."), TRUE, TRUE, 0);
     gtk_grid_attach(GTK_GRID(pg), cb, 1, 5, 1, 1);
-    gtk_grid_attach(GTK_GRID(pg), button("Restablecer colores del tema", G_CALLBACK(on_color_theme)), 1, 6, 1, 1);
+    gtk_grid_attach(GTK_GRID(pg), tipped(button("Restablecer colores del tema", G_CALLBACK(on_color_theme)), "Volver a los colores del tema."), 1, 6, 1, 1);
 
     o_sample = gtk_label_new("");
     gtk_label_set_xalign(GTK_LABEL(o_sample), 0.0f);
@@ -373,24 +397,34 @@ void options_show(void)
     gtk_label_set_xalign(GTK_LABEL(note), 0.0f);
     GtkWidget *bb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_box_set_homogeneous(GTK_BOX(bb), TRUE);
-    gtk_box_pack_start(GTK_BOX(bb), button("Atajos de &teclado...", G_CALLBACK(on_shortcuts)), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(bb), button("&Valores de fábrica...", G_CALLBACK(on_factory)), TRUE, TRUE, 0);
-    gtk_grid_attach(GTK_GRID(grid), bb, 0, 6, 2, 1);
-    gtk_grid_attach(GTK_GRID(grid), note, 0, 7, 2, 1);
+    gtk_box_pack_start(GTK_BOX(bb), tipped(button("Atajos de &teclado...", G_CALLBACK(on_shortcuts)), "Cambiar las teclas que abren cada orden."), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(bb), tipped(button("&Valores de fábrica...", G_CALLBACK(on_factory)), "Borra la configuración (idioma, tema, pantalla, modo, teclado y atajos) y vuelve a abrir AmazingCalc. No toca la memoria, las funciones ni las tablas."), TRUE, TRUE, 0);
+    gtk_grid_attach(GTK_GRID(grid), bb, 0, 7, 2, 1);
+    gtk_grid_attach(GTK_GRID(grid), note, 0, 8, 2, 1);
 
     GtkWidget *close = gtk_button_new();
     tr_widget(close, "Cerrar");
     gtk_style_context_add_class(gtk_widget_get_style_context(close), "suggested-action");
     gtk_widget_set_halign(close, GTK_ALIGN_END);
     g_signal_connect(close, "clicked", G_CALLBACK(on_close), win);
-    gtk_grid_attach(GTK_GRID(grid), close, 0, 8, 2, 1);
+    gtk_grid_attach(GTK_GRID(grid), close, 0, 9, 2, 1);
 
+    tr_tooltip(o_lang, "Idioma de los menús, las ventanas, los mensajes y las tablas.");
+    tr_tooltip(o_theme, "Colores de todas las ventanas: Claro, Oscuro o Ámbar.");
+    tr_tooltip(o_logic, "Algebraica respeta la prioridad (1 + 2 × 3 = 7); como se introduce calcula de izquierda a derecha (= 9); RPN usa una pila (3 Enter 2 +).");
+    tr_tooltip(o_paren, "Al calcular, cierra los paréntesis que falten: sin(30 se calcula como sin(30).");
+    tr_tooltip(o_horiz, "Pone las funciones a la izquierda y los números a la derecha, en una ventana más ancha.");
+    tr_tooltip(o_help, "Qué ayuda se muestra al pasar el ratón por las teclas, los botones y los menús.");
+    tr_tooltip(o_dec, "Símbolo con que se muestran los decimales del resultado. Al escribir se usa siempre el punto.");
+    tr_tooltip(o_group, "Separador de los miles en el resultado.");
+    tr_tooltip(o_align, "Posición del resultado en la pantalla.");
     fill_lists();
     g_signal_connect(o_lang, "changed", G_CALLBACK(on_lang), NULL);
     g_signal_connect(o_theme, "changed", G_CALLBACK(on_theme), NULL);
     g_signal_connect(o_logic, "changed", G_CALLBACK(on_logic), NULL);
     g_signal_connect(o_paren, "toggled", G_CALLBACK(on_paren), NULL);
     g_signal_connect(o_horiz, "toggled", G_CALLBACK(on_horiz), NULL);
+    g_signal_connect(o_help, "changed", G_CALLBACK(on_help), NULL);
     g_signal_connect(o_dec, "changed", G_CALLBACK(on_dec), NULL);
     g_signal_connect(o_group, "changed", G_CALLBACK(on_group), NULL);
     g_signal_connect(o_align, "changed", G_CALLBACK(on_align), NULL);

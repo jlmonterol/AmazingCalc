@@ -118,6 +118,7 @@ void micro_show(void)
 
     s_micro = gtk_list_store_new(MC_N, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
     u_list = gtk_tree_view_new_with_model(GTK_TREE_MODEL(s_micro));
+    tr_tooltip(u_list, "Cada mineral y vitamina de la porción y del plato, con el % del valor diario de la FDA.");
     g_object_unref(s_micro);
     add_column("Nutriente", MC_NAME, 0);
     add_column("En la porción", MC_PORTION, 1);
@@ -139,6 +140,7 @@ void micro_show(void)
 
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     u_source = gtk_button_new();
+    tr_tooltip(u_source, "Abre en el navegador la ficha oficial del alimento en USDA FoodData Central.");
     tr_widget(u_source, "&Ver la fuente del alimento (USDA)");
     GtkWidget *close = gtk_button_new();
     tr_widget(close, "Cerrar");

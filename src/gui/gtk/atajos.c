@@ -83,7 +83,8 @@ static void assign(int cmd, Shortcut s)
         sc_text(s, sc, sizeof sc);
         snprintf(msg, sizeof msg, T("%s ya es el atajo de «%s». ¿Pasarlo a «%s»?"), sc, T(CMDS[other].label), T(CMDS[cmd].label));
         GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(g.shortcuts), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
-                                              GTK_BUTTONS_YES_NO, "%s", msg);
+                                              GTK_BUTTONS_NONE, "%s", msg);
+        app_yes_no_buttons(d);
         gtk_window_set_title(GTK_WINDOW(d), T("Atajos de teclado"));
         int yes = gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_YES;
         gtk_widget_destroy(d);
@@ -147,7 +148,8 @@ static void on_defaults(GtkButton *b, gpointer ud)
 {
     (void)b; (void)ud;
     GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(g.shortcuts), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
-                                          GTK_BUTTONS_YES_NO, "%s", T("¿Volver a los atajos de teclado de fábrica?"));
+                                          GTK_BUTTONS_NONE, "%s", T("¿Volver a los atajos de teclado de fábrica?"));
+    app_yes_no_buttons(d);
     gtk_window_set_title(GTK_WINDOW(d), T("Atajos de teclado"));
     int yes = gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_YES;
     gtk_widget_destroy(d);
@@ -177,6 +179,10 @@ static GtkWidget *button(const char *label, GCallback cb)
 {
     GtkWidget *b = gtk_button_new();
     tr_widget(b, label);
+    /* la misma ayuda que en Windows */
+    if (!strcmp(label, "&Cambiar...")) tr_tooltip(b, "Pulse la combinación de teclas nueva para la orden elegida.");
+    else if (!strcmp(label, "&Quitar")) tr_tooltip(b, "Deja la orden elegida sin atajo.");
+    else if (!strcmp(label, "&Valores de fábrica")) tr_tooltip(b, "Vuelve a poner todos los atajos como vienen de fábrica.");
     g_signal_connect(b, "clicked", cb, NULL);
     return b;
 }
@@ -214,6 +220,7 @@ void shortcuts_show(void)
 
     s_store = gtk_list_store_new(N_COLS, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
     s_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(s_store));
+    tr_tooltip(s_view, "Órdenes y sus atajos. Doble clic cambia el atajo de la orden elegida.");
     g_object_unref(s_store);
     gtk_tree_view_set_enable_search(GTK_TREE_VIEW(s_view), FALSE);   /* las letras son para el atajo */
     add_column("Grupo", COL_GROUP, 0);

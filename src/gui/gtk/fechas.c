@@ -213,6 +213,10 @@ void dates_show(void)
         d_year[i] = gtk_spin_button_new_with_range(CALC_DATE_MIN_YEAR, CALC_DATE_MAX_YEAR, 1);
         gtk_entry_set_width_chars(GTK_ENTRY(d_year[i]), 5);
         GtkWidget *today = button(i ? "Ho&y" : "H&oy", G_CALLBACK(on_today), GINT_TO_POINTER(i));
+        tr_tooltip(d_day[i], "Día del mes.");
+        tr_tooltip(d_month[i], "Mes.");
+        tr_tooltip(d_year[i], "Año.");
+        tr_tooltip(today, "Pone la fecha de hoy.");
         gtk_grid_attach(GTK_GRID(grid), label(i ? "&Hasta:" : "&Desde:", d_day[i], NULL), 0, 2 * i, 1, 1);
         gtk_grid_attach(GTK_GRID(grid), d_day[i], 1, 2 * i, 1, 1);
         gtk_grid_attach(GTK_GRID(grid), d_month[i], 2, 2 * i, 1, 1);
@@ -225,8 +229,11 @@ void dates_show(void)
     gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
 
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
-    gtk_box_pack_start(GTK_BOX(row), button("⇅ &Intercambiar", G_CALLBACK(on_swap), NULL), FALSE, FALSE, 0);
+    GtkWidget *d_swap = button("⇅ &Intercambiar", G_CALLBACK(on_swap), NULL);
+    tr_tooltip(d_swap, "Intercambia las fechas Desde y Hasta.");
+    gtk_box_pack_start(GTK_BOX(row), d_swap, FALSE, FALSE, 0);
     d_include = gtk_check_button_new();
+    tr_tooltip(d_include, "Cuenta el día final como un día más (por ejemplo, para días de vacaciones).");
     tr_widget(d_include, "Contar también el ú&ltimo día");
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(d_include), include_end);
     g_signal_connect(d_include, "toggled", G_CALLBACK(on_include), NULL);
@@ -250,6 +257,7 @@ void dates_show(void)
     d_extra = label(NULL, NULL, "dim-label");
     gtk_box_pack_start(GTK_BOX(box), d_extra, FALSE, FALSE, 0);
     d_insert = button("I&nsertar el total en la calculadora", G_CALLBACK(on_insert), NULL);
+    tr_tooltip(d_insert, "Escribe el total de días en la calculadora.");
     gtk_widget_set_halign(d_insert, GTK_ALIGN_START);
     gtk_box_pack_start(GTK_BOX(box), d_insert, FALSE, FALSE, 4);
 
@@ -258,9 +266,12 @@ void dates_show(void)
     gtk_box_pack_start(GTK_BOX(box), al, FALSE, FALSE, 0);
     row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     d_add_n = gtk_spin_button_new_with_range(-3650000, 3650000, 1);
+    tr_tooltip(d_add_n, "Cantidad que se suma a la fecha Desde; con signo menos, se resta.");
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(d_add_n), add_n);
     d_add_unit = gtk_combo_box_text_new();
+    tr_tooltip(d_add_unit, "Días, semanas, meses o años.");
     d_add_use = button("&Poner en Hasta", G_CALLBACK(on_use), NULL);
+    tr_tooltip(d_add_use, "Pone la fecha calculada en Hasta.");
     gtk_box_pack_start(GTK_BOX(row), d_add_n, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(row), d_add_unit, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(row), d_add_use, FALSE, FALSE, 0);
