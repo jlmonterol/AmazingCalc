@@ -1,103 +1,102 @@
 # Base de datos de AmazingCalc
 
-La calculadora guarda dos tipos de información en la carpeta **`datos/`**:
+Desde la versión 1.2 las tablas están en una **base de datos SQLite**, en la carpeta **`datos/`**
+que está junto al ejecutable (se puede cambiar con la variable de entorno `NCALC_DATOS`; el comando
+`:datos` muestra cuál se usa):
 
 | Archivo | Contenido |
 |---|---|
-| `datos/*.csv` | **Tablas**: una por archivo, p. ej. `elementos.csv` (tabla periódica) |
-| `datos/sesion.ncp` | **Sesión**: tus funciones y variables (memoria). Se guarda al salir y se carga al iniciar |
+| `datos/amazingcalc.db` | **Base de datos del usuario**: todas las tablas (las que vienen con AmazingCalc y las propias), los títulos de las columnas en español e inglés y la configuración de la ventana |
+| `datos/amazingcalc_default.db` | **Copia de fábrica**, de sólo lectura. Viene con el programa y sirve para crear la base la primera vez y para restaurarla |
+| `datos/sesion.ncp` | **Sesión**: sus funciones y variables (memoria). Es un archivo de texto aparte; se guarda al salir y se carga al iniciar |
+| `datos/respaldos/` | Copias de la base que hace el programa antes de restaurar o borrar algo, y las que usted pida |
 
-La carpeta está junto al ejecutable. Se puede cambiar con la variable de entorno
-`NCALC_DATOS`. El comando `:datos` muestra cuál se está usando.
+- La primera vez que se abre, AmazingCalc crea `amazingcalc.db` a partir de la copia de fábrica.
+  Así, un paquete nuevo nunca borra los cambios del usuario.
+- **Desde la 1.1:** si en `datos/` están las tablas `.csv` y `ventana.ini` de la 1.1, se pasan a la
+  base automáticamente. Las filas que usted cambió o agregó se conservan; los archivos originales
+  y una copia quedan en `datos/respaldo-1.1` (con un `LEEME.txt`). Se muestra un resumen de lo que
+  se hizo.
+- **Restaurar:** *Archivo > Restaurar base de datos de fábrica...* vuelve a poner las tablas de
+  fábrica como vienen (las tablas propias no se tocan) y guarda antes una copia en
+  `datos/respaldos/`. En la consola: `ncalc --restaurar-base [tabla]`.
+- **Copia de seguridad:** *Archivo > Hacer copia de la base de datos* (o en la ventana Tablas,
+  *Más ▾*) guarda `datos/respaldos/amazingcalc-AAAAMMDD-HHMMSS.db`.
+- La base es un archivo SQLite normal: se puede abrir con [DB Browser for SQLite](https://sqlitebrowser.org/)
+  u otro programa, con AmazingCalc cerrado.
 
-## Formato de las tablas
+## Nombres en inglés y en español
 
-Son archivos CSV normales, así que se pueden abrir y editar con Excel, LibreOffice o el
-Bloc de notas:
+Las tablas y columnas tienen nombre interno en **inglés** (`elements`, `foods`, `name`,
+`atomic_mass`...) y conservan los nombres en **español** de la 1.1 como alias, así que los
+programas de antes siguen funcionando:
 
 ```
-numero,simbolo,nombre,masa,grupo,periodo,bloque,categoria,estado,electronegatividad
-1,H,Hidrógeno,1.008,1,1,s,no metal,gas,2.20
-26,Fe,Hierro,55.845,8,4,d,metal de transición,sólido,1.83
+dato("elementos", 79, "nombre")      → "Oro"      (alias de la 1.1)
+cell_value("elements", 79, "name")   → "Gold"
 ```
 
-- La primera fila tiene los **nombres de las columnas**.
-- El separador puede ser `,` o `;`, y se detecta solo. Con `;` (el que usa Excel en
-  español) también se acepta la coma decimal: `1,25`.
-- Una celda vacía es **nada**. Una celda que es un número es **número**. Lo demás es
-  **texto**. Entre comillas siempre es texto: `"007"` no se convierte en 7.
-- Codificación UTF-8, con o sin BOM.
+| Tabla | Alias de la 1.1 | Contenido |
+|---|---|---|
+| `elements` | `elementos` | tabla periódica (118 elementos) |
+| `particles` | `particulas` | partículas elementales |
+| `units` | `unidades` | unidades de medida |
+| `constants` | `constantes` | constantes físicas CODATA 2022 |
+| `foods` | `alimentos` | 523 alimentos con macronutrientes, minerales y vitaminas |
+| `portions` | `porciones` | 700 medidas caseras |
 
-## Editar las tablas en AmazingCalc
+Cada tabla y columna tiene además un **título** en los dos idiomas (tabla interna `_titles`), que
+es lo que se ve en las ventanas. En el lenguaje, una tabla o columna se puede nombrar por su
+nombre, por su alias o por cualquiera de sus títulos.
 
-El visor de tablas (Herramientas > Tablas, Ctrl+T) también las edita, sin necesidad de otro programa:
-
-- **Elegir una celda:** con el ratón, o con ↑ ↓ y ← → (la celda elegida se ve en el color de
-  acento).
-- **Editar:** doble clic, F2, el botón *Editar* o simplemente empezar a escribir. Enter guarda,
-  Esc cancela, Tab pasa a la columna siguiente (Mayús+Tab, a la anterior) y ↑ ↓ a la fila de
-  arriba o de abajo. Supr vacía la celda.
-- **Insertar en la calculadora:** Enter (fuera del editor) o el botón *Insertar*.
-- **Qué se guarda:** un número se guarda como número (se acepta la coma decimal: `3,5`); entre
-  comillas se guarda como texto (`"007"`). Si una columna es de números y se escribe un texto,
-  se pregunta antes.
-- **Filas y columnas:** *Agregar fila* la pone debajo de la elegida (o al final) y empieza a
-  editarla; *Borrar fila* pide confirmación. *Agregar columna...* pide el nombre y, si se
-  quiere, los títulos en español e inglés (se escriben en `columnas.csv`). *Nueva tabla...* crea
-  `nombre.csv` con las columnas que se escriban separadas por comas, y su título.
-- **Deshacer:** Ctrl+Z o el botón *Deshacer* deshace los cambios de celdas y filas (hasta 100).
-  Agregar una columna no se deshace (se puede quitar en Excel).
-- **Guardado:** cada cambio se escribe en el `.csv` al momento. Si no se puede (por ejemplo,
-  porque el archivo está abierto en Excel, que lo bloquea), se avisa, la línea de información
-  dice *hay cambios sin guardar* y el botón *Guardar* (o Ctrl+S) lo vuelve a intentar.
-- **Junto con Excel:** si el archivo cambió en otro programa, AmazingCalc lo vuelve a leer al
-  volver a la ventana o antes de editar (si aquí había cambios sin guardar, pregunta cuáles
-  quedan). Así se puede trabajar con la tabla en Excel y en AmazingCalc, una cosa a la vez.
-- **Idiomas:** con la interfaz en inglés, lo que se escribe en una columna que tiene gemela va a
-  la gemela `_en` (la que se ve). Con *Mostrar todas las columnas*, cada columna se edita tal
-  cual.
-- Las ventanas que usan la tabla (tabla periódica, partículas, unidades, constantes, nutrición)
-  se actualizan solas.
-
-## Tablas en español e inglés
-
-Todas las tablas incluidas están en los dos idiomas, sin cambiar sus claves:
-
-- **Columnas gemelas.** La columna `X_en` es la traducción al inglés de la columna `X`:
-  `nombre` / `nombre_en`, `grupo` / `grupo_en`, `categoria` / `categoria_en`... Una celda de
-  `X_en` vacía significa "igual que en español" (o un número, que no se traduce).
-- **Títulos.** `datos/columnas.csv` (`tabla,columna,titulo,titulo_en`) da el título de cada
-  columna en los dos idiomas; una fila con `columna` vacía da el título de la tabla misma
-  (`alimentos,,alimentos,foods`).
-- **En la interfaz**, el visor de tablas y las ventanas (nutrición, unidades, constantes, tabla
-  periódica, partículas) muestran los títulos y los datos en el idioma elegido: con la interfaz
-  en inglés, cada pareja `X`/`X_en` se ve como una sola columna con el texto en inglés. La
-  casilla **Mostrar todas las columnas** del visor enseña el archivo tal como es. En el editor de
-  constantes con la interfaz en inglés, el nombre y el grupo se guardan en `nombre_en` y
-  `grupo_en`.
-- **En el lenguaje**, una tabla se puede nombrar por su archivo o por su título en cualquier
-  idioma, y una columna por su clave o por su título. El título en inglés lleva a la gemela, así
-  el resultado sale en inglés; las claves de siempre siguen dando lo mismo:
-
-  ```
-  cell_value("elements", 79, "name")                    → "Gold"
-  dato("elementos", 79, "nombre")                       → "Oro"
-  lookup("elements", "symbol", "Fe", "atomic mass (u)") → 55.845
-  ```
-
-  `buscar` busca el valor en la columna y en su gemela: `buscar("alimentos", "nombre",
+- **Columnas gemelas.** Los textos que se traducen tienen dos columnas: `name` / `name_es`,
+  `group` / `group_es`... Con la interfaz en inglés se ve la inglesa y con la interfaz en español
+  la española; la ventana muestra una sola columna. La casilla **Mostrar todas las columnas** de
+  la ventana Tablas enseña la tabla tal como es.
+- `buscar` busca el valor en la columna y en su gemela: `buscar("alimentos", "nombre",
   "Almonds", "kcal")` encuentra las almendras aunque se escriba el nombre en inglés.
-- **Una tabla propia** puede seguir la misma convención: agregue columnas `_en` y sus filas a
-  `columnas.csv`. Si no lo hace, se ve tal como está escrita.
-- `herramientas\bilingue.ps1` agregó las gemelas a `alimentos`, `porciones`, `unidades` y
-  `constantes` y escribe `columnas.csv` (se puede volver a ejecutar: no toca una columna que ya
-  existe ni las filas de títulos de tablas que no conoce). `.\build.ps1 test` comprueba que no
-  falten traducciones ni títulos (`herramientas\revisar_textos.ps1`).
+- `herramientas\revisar_textos.ps1` (parte de `.\build.ps1 test`) comprueba que no falten
+  traducciones ni títulos.
+
+## Los datos de fábrica en el código fuente
+
+El repositorio guarda los datos de fábrica como CSV en **`datos/fuente/`** (`elements.csv`,
+`foods.csv`, `portions.csv`, `_titles.csv`...), para que GitHub muestre qué cambió en cada versión y
+cualquiera pueda revisarlos. Al compilar, `make` (o `.\build.ps1`) genera con ellos
+`amazingcalc_default.db`; los paquetes de descarga sólo llevan esa base, sin `.csv` sueltos.
+
+## La ventana Tablas
+
+*Herramientas > Tablas* (Ctrl+T) muestra y edita cualquier tabla:
+
+- **Buscar** (Ctrl+F) mientras se escribe, sin distinguir mayúsculas ni tildes y en los dos
+  idiomas: varias palabras deben estar todas; `=gas` busca la celda exacta. La lista **en:** limita
+  la búsqueda a una columna.
+- **Ordenar:** clic en el título de una columna (de menor a mayor, de mayor a menor, sin orden).
+- **Editar:** doble clic, F2, *Editar* o empezar a escribir. Enter guarda, Esc cancela, Tab pasa
+  a la columna siguiente. Supr vacía la celda. Un número se guarda como número (se acepta la coma
+  decimal, `3,5`); entre comillas se guarda como texto (`"007"`).
+- **Insertar en la calculadora:** Enter (fuera del editor) o *Insertar*.
+- **Varias filas a la vez** (Mayús o Ctrl con el ratón, Ctrl+A todas): borrar, copiar o restaurar.
+- **Deshacer y rehacer:** Ctrl+Z y Ctrl+Y (hasta 2000 pasos; una orden sobre muchas filas se
+  deshace de una vez).
+- **Copiar y pegar con Excel:** Ctrl+C copia la celda (o las filas elegidas) y Ctrl+V pega desde
+  la celda elegida; si se pega más de lo que cabe, se agregan filas.
+- **Más ▾** (o clic derecho): insertar fila arriba, duplicar fila, copiar con títulos, restaurar
+  una fila o la tabla de fábrica, títulos de la columna en español e inglés, borrar columna,
+  renombrar, duplicar o borrar la tabla, y hacer una copia de la base.
+- **Importar CSV...** y **Exportar CSV...**: el separador (`,` o `;`) y la coma decimal se
+  detectan solos.
+- **Protecciones:** las tablas que vienen con AmazingCalc no se pueden renombrar ni borrar, ni
+  sus columnas de fábrica (los programas y las ventanas las usan); se pueden duplicar y cambiar la
+  copia. Antes de borrar una tabla o restaurar una de fábrica se guarda una copia de la base.
+- Cada cambio se guarda al momento. Las ventanas que usan la tabla (tabla periódica, partículas,
+  unidades, constantes, nutrición) se actualizan solas.
 
 ## Funciones
 
-Las tablas y las columnas se nombran con texto entre comillas (por su clave o por su título en
-cualquier idioma, ver arriba). Las columnas también se pueden indicar por número (1 = la
+Las tablas y las columnas se nombran con texto entre comillas (por su nombre, su alias o su
+título en cualquier idioma, ver arriba). Las columnas también se pueden indicar por número (1 = la
 primera). Las filas se numeran desde 1. Las búsquedas de texto no distinguen mayúsculas. Cada
 función tiene también un nombre en inglés (`rows` y `cols` ya son de las matrices, por eso las
 de tablas se llaman `table_rows` y `table_columns`).
@@ -114,16 +113,21 @@ de tablas se llaman `table_rows` y `table_columns`).
 | `borrar_fila(t, fila)` | `delete_row` | elimina una fila |
 | `existe_tabla(t)` | `table_exists` | 1 o 0 |
 | `mostrar(t [, desde [, cuántas]])` | `show_table` | imprime la tabla alineada (20 filas por defecto), con los títulos y los textos en el idioma de la interfaz |
-| `convertir(valor, de, a)` | `convert` | conversión de unidades con la tabla `unidades` (ver abajo); acepta el nombre en inglés (`"inch"`) |
-| `constante(nombre)` | `constant` | valor de una constante física de la tabla `constantes` (ver abajo); acepta el nombre en inglés |
+| `sql(consulta)` | `sql` | consulta **de sólo lectura** (`SELECT`) en la base. Con una sola fila y una sola columna devuelve ese valor; si no, muestra las filas (hasta 2000) |
+| `importar_csv(archivo, t [, reemplazar])` | `import_csv` | crea la tabla `t` con un archivo CSV (o le agrega filas); con `reemplazar` distinto de 0, la reemplaza. Devuelve las filas leídas |
+| `exportar_csv(t, archivo [, sep])` | `export_csv` | guarda la tabla en un CSV (separador `","` o `";"`) |
+| `convertir(valor, de, a)` | `convert` | conversión de unidades con la tabla `units` (ver abajo); acepta el nombre en inglés (`"inch"`) |
+| `constante(nombre)` | `constant` | valor de una constante física de la tabla `constants` (ver abajo); acepta el nombre en inglés |
 
-Los cambios se guardan en el archivo al terminar cada cálculo.
+Los cambios se guardan al terminar cada cálculo.
 
 ## Ejemplos
 
 ```
 buscar("elementos", "simbolo", "Fe", "masa")        → 55.845
 dato("elementos", 79, "nombre")                      → "Oro"
+sql("SELECT count(*) FROM foods")                    → 523
+sql("SELECT name_es, kcal FROM foods WHERE group_es = 'Frutas' ORDER BY kcal DESC LIMIT 5")
 
 # masa molar a partir de símbolos
 func masa(s)
@@ -141,6 +145,7 @@ n                                                    → 6
 # una tabla propia
 crear_tabla("gastos", "fecha", "concepto", "monto")
 agregar("gastos", "2026-12-01", "Libros", 35.5)
+exportar_csv("gastos", "gastos.csv", ";")
 ```
 
 ## Comandos de la consola
@@ -152,10 +157,11 @@ agregar("gastos", "2026-12-01", "Libros", 35.5)
 | `:borrar nombre` | olvida una variable o función |
 | `:vars` · `:funcs` | lista la memoria y las funciones |
 | `:datos` | muestra la carpeta de datos |
+| `ncalc --restaurar-base [tabla]` | restaura la base de fábrica (o sólo una tabla), con copia previa |
 
 ## Tabla periódica
 
-`datos/elementos.csv` se genera con
+La tabla `elements` (`datos/fuente/elements.csv`) se genera con
 [herramientas/generar_elementos.ps1](../herramientas/generar_elementos.ps1) a partir de
 datos públicos:
 
@@ -195,7 +201,7 @@ clic abre la ficha del elemento con todas las columnas de arriba.
 
 ## Partículas elementales
 
-`datos/particulas.csv` se genera con
+La tabla `particles` (`datos/fuente/particles.csv`) se genera con
 [herramientas/generar_particulas.ps1](../herramientas/generar_particulas.ps1). Tiene 51
 partículas: los 6 leptones, los 6 quarks, los bosones de gauge (fotón, gluón, W, Z), el bosón
 de Higgs, 14 bariones (protón, neutrón, Λ, Σ, Ξ, Ω, las cuatro Δ(1232) y Λc) y 20 mesones (π,
@@ -237,7 +243,7 @@ cambiados por sus antiquarks (también con la tecla A). Las filas que se agregue
 
 ## Unidades
 
-`datos/unidades.csv` tiene las columnas `categoria`, `unidad` (símbolo), `nombre`,
+La tabla `units` (alias `unidades`) tiene las columnas (por sus alias de la 1.1) `categoria`, `unidad` (símbolo), `nombre`,
 `factor`, `desplazamiento` y `otros`. Para cada unidad:
 
     valor en la unidad base de su magnitud = valor × factor + desplazamiento
@@ -285,7 +291,7 @@ la ventana de conversión (y su inversa) con el número de la entrada o el últi
 
 ## Constantes físicas
 
-`datos/constantes.csv` tiene las columnas `simbolo`, `nombre`, `valor`, `unidad` y `grupo`
+La tabla `constants` (alias `constantes`) tiene las columnas (por sus alias de la 1.1) `simbolo`, `nombre`, `valor`, `unidad` y `grupo`
 (Universales, Electromagnéticas, Atómicas y nucleares, Físico-químicas y Valores adoptados):
 46 constantes con los valores CODATA 2022 publicados por NIST
 (<https://physics.nist.gov/cuu/Constants/>). Las que son exactas por definición del SI
@@ -300,17 +306,17 @@ constante("constante de Planck")             → 6.62607015e-34
 Se busca primero por símbolo (distingue mayúsculas: `h` no es `H`) y después por nombre. La
 ventana **Herramientas > Constantes físicas** (Ctrl+F) permite buscar, filtrar por grupo, ordenar,
 insertar el valor o la llamada `constante(...)`, y agregar, modificar o borrar constantes;
-los cambios se guardan en el mismo archivo.
+los cambios se guardan en la base.
 
 ## Alimentos (calculadora nutricional)
 
-`datos/alimentos.csv` tiene una fila por alimento con las columnas `nombre`, `grupo`,
+La tabla `foods` (alias `alimentos`) tiene una fila por alimento con las columnas `nombre`, `grupo`,
 `kcal`, `proteina`, `grasa`, `carbohidratos` y `fibra`, todas **por 100 g** de la parte
-comestible, y `plato`, la clase del alimento para el método del plato (ver abajo). `datos/porciones.csv` tiene las medidas caseras: `alimento` (el mismo nombre
-que en `alimentos.csv`), `medida` (`1 taza`, `1 huevo grande`...) y `gramos`.
+comestible, y `plato`, la clase del alimento para el método del plato (ver abajo). La tabla `portions` (alias `porciones`) tiene las medidas caseras: `alimento` (el mismo nombre
+que en `alimentos`), `medida` (`1 taza`, `1 huevo grande`...) y `gramos`.
 
-Los valores provienen de **USDA FoodData Central** (base *SR Legacy*, Departamento de
-Agricultura de los EE. UU., de dominio público), igual que los pesos de las medidas caseras
+Los valores provienen de **USDA FoodData Central** (bases *SR Legacy* y *FNDDS 2021-2023*,
+Departamento de Agricultura de los EE. UU., de dominio público; la columna `source` dice de cuál), igual que los pesos de las medidas caseras
 (por ejemplo, 1 taza de arroz blanco cocido = 158 g y 1 onza de almendras = 28.35 g).
 Son valores medios de referencia: cambian con la variedad, la receta y la forma de cocinar,
 así que conviene usar el alimento ya cocido cuando se pesa cocido.
@@ -323,7 +329,7 @@ fibra y el reparto de las calorías (4 kcal/g de proteína y carbohidratos, 9 kc
 
 ### Vitaminas y minerales
 
-Después de `plato`, `alimentos.csv` tiene 22 columnas, siempre por 100 g de parte comestible:
+Después de `plato`, la tabla tiene 22 columnas, siempre por 100 g de parte comestible:
 
 | Unidad | Columnas |
 |---|---|
@@ -351,7 +357,7 @@ con verduras, un cuarto con proteínas y un cuarto con carbohidratos. El anillo 
 la meta y el círculo de adentro es el plato armado; al lado se ve el porcentaje de cada parte
 y cuánto agregar (o cuánto sobra) para equilibrarlo, sin achicar lo ya servido.
 
-La columna `plato` de `alimentos.csv` dice a qué parte va cada alimento:
+La columna `plato` de `alimentos` dice a qué parte va cada alimento:
 
 | `plato` | Ejemplos | Minsa (Perú) | Harvard y Canadá |
 |---|---|---|---|

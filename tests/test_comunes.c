@@ -5,11 +5,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ayuda.h"
 #include "calc.h"
 #include "calendario.h"
+#include "constantes.h"
 #include "graficas.h"
 #include "nutricion.h"
+#include "modos.h"
+#include "periodica.h"
 #include "pomodoro.h"
+#include "tablavista.h"
 #include "textos.h"
 
 static int total, fails;
@@ -22,6 +27,10 @@ static void ok(int cond, const char *what)
 
 static int near_to(double a, double b) { return fabs(a - b) <= 1e-9 * (1 + fabs(b)); }
 
+#ifndef FABRICA
+#define FABRICA "datos"   /* carpeta con la base de fábrica (el Makefile da build/.../fabrica) */
+#endif
+
 static int food(const char *name)
 {
     for (int i = 0; i < nut_count(); i++) if (!strcmp(nut_food(i)->name, name)) return i;
@@ -32,7 +41,7 @@ static void test_nutrition(void)
 {
     Calc *c = calc_new();
     char err[512] = "", b[200];
-    calc_set_data_dir(c, "datos");
+    calc_set_data_dir(c, FABRICA);
     ok(nut_load(c, err, sizeof err), "nut_load");
     int sp = food("Espinaca"), or = food("Naranja"), sh = food("Camarones cocidos");
     ok(sp >= 0 && or >= 0 && sh >= 0, "alimentos conocidos");
@@ -76,7 +85,7 @@ static void test_nutrition(void)
         int good = f->fdc > 0;
         for (int k = 0; k < NUT_NV; k++) good &= isnan(f->v[k]) ? k >= NUT_MICRO0 : f->v[k] >= 0;
         if (!good) printf("  %s\n", f->name);
-        ok(good, "fila de alimentos.csv");
+        ok(good, "fila de la tabla foods");
     }
     for (int k = NUT_MICRO0; k < NUT_NV; k++) {
         int known = 0;
@@ -275,14 +284,216 @@ static void test_dates(void)
     calc_set_language(CALC_LANG_ES);
 }
 
+/* tabla periódica, partículas y constantes leídas de la base de fábrica: las columnas se
+ * encuentran por sus nombres de la 1.1 (numero, nombre, nombre_en...), que _titles traduce */
+static void test_tables(void)
+{
+    Calc *c = calc_new();
+    char err[512] = "";
+    calc_set_data_dir(c, FABRICA);
+    static PtElement el[130];
+    int n = pt_load(c, el, 130, err, sizeof err);
+    ok(n == 118, "pt_load: 118 elementos");
+    if (n >= 80) {
+        PtElement *fe = &el[25], *hg = &el[79];
+        ok(fe->z == 26 && !strcmp(fe->sym, "Fe") && !strcmp(fe->name, "Hierro") && !strcmp(fe->name_en, "Iron"), "hierro en los dos idiomas");
+        ok(!strcmp(fe->cat, "metal de transición") && !strcmp(fe->cat_en, "transition metal"), "categoría en los dos idiomas");
+        ok(!strcmp(fe->disc, "antigüedad") && !strcmp(fe->disc_en, "antiquity") && fe->group == 8 && fe->period == 4, "descubrimiento, grupo y periodo");
+        ok(!strcmp(hg->state, "líquido") && !strcmp(hg->state_en, "liquid") && !strcmp(fe->mass, "55.845"), "estado y masa");
+    }
+    static PpParticle pp[80];
+    n = pp_load(c, pp, 80, err, sizeof err);
+    ok(n == 51 && !strcmp(pp[0].name, "electrón") && !strcmp(pp[0].name_en, "electron") &&
+       !strcmp(pp[0].type, "leptón") && !strcmp(pp[0].life, "estable") && !strcmp(pp[0].life_en, "stable"), "pp_load");
+    ok(const_load(c, err, sizeof err) && const_count() == 46, "const_load");
+    int found = 0;
+    for (int i = 0; i < const_count(); i++) {
+        const Const *k = const_get(i);
+        if (!strcmp(k->f[CF_SYM], "h"))
+            found = !strcmp(k->f[CF_VALUE], "6.62607015e-34") && !strcmp(k->en[CF_NAME], "Planck constant") && k->f[CF_NAME][0];
+    }
+    ok(found, "constante de Planck en los dos idiomas");
+    const_free();
+    calc_free(c);
+}
+
+/* ---------- ventana Tablas: buscar, ordenar, copiar, pegar y editar tablas ---------- */
+
+static void paste_cell(int r, int col, const char *val, void *ud)
+{
+    char *out = ud;
+    size_t n = strlen(out);
+    snprintf(out + n, 512 - n, "[%d,%d:%s]", r, col, val);
+}
+
+static void test_table_view(void)
+{
+#ifdef _WIN32
+    system("attrib -r /s build\\test_tv\\* >nul 2>&1 & rmdir /s /q build\\test_tv >nul 2>&1");
+#else
+    if (system("rm -rf build/test_tv") != 0) { /* puede no existir */ }
+#endif
+    char err[512] = "", out[512];
+    ok(calc_install_default(FABRICA "/amazingcalc.db", "build/test_tv", err, sizeof err), "base de fábrica instalada");
+    Calc *c = calc_new();
+    calc_set_data_dir(c, "build/test_tv");
+    static char rep[4096];
+    calc_migrate(c, rep, sizeof rep);
+
+    tv_fold("Ñandú ÁRBOL Ça", out, sizeof out);
+    ok(!strcmp(out, "nandu arbol ca"), "tv_fold sin acentos ni mayúsculas");
+    ok(tv_number(" 2,5 ", out, sizeof out) && !strcmp(out, "2.5") && !tv_number("2,5,1", out, sizeof out) && !tv_number("abc", NULL, 0), "tv_number");
+
+    /* buscar en los dos idiomas, filtrar y ordenar (elements: number, symbol, name, name_es...) */
+    int rows = 0, cols = 0;
+    calc_table_size(c, "elements", &rows, &cols, NULL, 0);
+    int vc[64], nvc = 0;
+    for (int j = 0; j < cols && nvc < 64; j++) if (!calc_table_is_twin(c, "elements", j)) vc[nvc++] = j;
+    TView v;
+    tv_init(&v);
+    int name = calc_table_find_col(c, "elements", "name"), sym = calc_table_find_col(c, "elements", "symbol");
+    int fk = -1;
+    for (int k = 0; k < nvc; k++) if (vc[k] == sym) fk = k;
+    ok(tv_build(&v, c, "elements", vc, nvc, -1, "hierro") == 1 && v.map[0] == 25, "buscar 'hierro' (español)");
+    ok(tv_build(&v, c, "elements", vc, nvc, -1, "IRON") == 1 && v.map[0] == 25, "buscar 'IRON' (inglés)");
+    ok(tv_build(&v, c, "elements", vc, nvc, fk, "=fe") == 1 && v.map[0] == 25, "filtrar símbolo = Fe");
+    ok(tv_build(&v, c, "elements", vc, nvc, fk, "=f") == 1, "'=f' es la celda entera (flúor)");
+    ok(tv_build(&v, c, "elements", vc, nvc, -1, "") == 118, "sin búsqueda: todas");
+    v.sort_col = name;
+    tv_build(&v, c, "elements", vc, nvc, -1, "");
+    calc_table_cell_lang(c, "elements", v.map[0], name, out, sizeof out);
+    ok(!strcmp(out, "Actinio"), "ordenar por nombre (Actinio primero)");
+    v.sort_col = 0;
+    v.sort_desc = 1;
+    tv_build(&v, c, "elements", vc, nvc, -1, "");
+    ok(v.map[0] == 117 && tv_view_of(&v, 0) == 117, "ordenar por número, de mayor a menor");
+    v.keep = 3;
+    v.sort_col = -1;
+    ok(tv_build(&v, c, "elements", vc, nvc, -1, "hierro") == 2 && v.map[0] == 3, "la fila recién agregada se ve aunque no coincida");
+    tv_free(&v);
+
+    /* copiar y pegar */
+    int rr[2] = { 0, 25 }, cc[2] = { sym, calc_table_find_col(c, "elements", "mass") };
+    char *txt = tv_copy_text(c, "elements", rr, 2, cc, 2, 1, 1, 0);
+    ok(txt && !strncmp(txt, "H\t1,008\r\nFe\t55,845\r\n", 20), "copiar con coma decimal");
+    free(txt);
+    out[0] = 0;
+    ok(tv_paste_each("a\tb\r\n1\t\r\n", paste_cell, out) == 2 && !strcmp(out, "[0,0:a][0,1:b][1,0:1][1,1:]"), "pegar desde Excel");
+
+    /* tablas: copiar, renombrar, borrar columna y tabla; las de fábrica no se dejan */
+    ok(calc_table_is_factory(c, "elements") && calc_table_is_factory(c, "elementos") && !calc_table_is_factory(c, "nada"), "calc_table_is_factory");
+    ok(calc_table_copy(c, "elements", "mis_elementos", err, sizeof err), "duplicar tabla");
+    ok(!calc_table_is_factory(c, "mis_elementos"), "la copia es propia");
+    calc_table_title(c, "mis_elementos", -1, out, sizeof out);
+    ok(!strcmp(out, "elementos (copia)"), "la copia tiene título");
+    ok(!calc_table_rename(c, "elements", "x", err, sizeof err) && strstr(err, "no se puede"), "no se renombra una de fábrica");
+    ok(!calc_table_drop(c, "elements", err, sizeof err), "no se borra una de fábrica");
+    ok(!calc_table_copy(c, "elements", "mis_elementos", err, sizeof err) && strstr(err, "ya existe"), "no se repite un nombre");
+    ok(calc_table_rename(c, "mis_elementos", "quimica", err, sizeof err), "renombrar tabla propia");
+    ok(calc_table_size(c, "quimica", &rows, &cols, NULL, 0) && rows == 118, "la tabla renombrada tiene sus filas");
+    int ecols = cols;
+    ok(!calc_table_delete_column(c, "elements", sym, err, sizeof err) && strstr(err, "no se puede"), "columna de fábrica no se borra");
+    ok(calc_table_add_column(c, "elements", "nota", err, sizeof err) == ecols && calc_table_save_one(c, "elements", err, sizeof err), "columna propia en tabla de fábrica");
+    ok(!calc_table_col_is_factory(c, "elements", ecols) && calc_table_col_is_factory(c, "elements", sym), "calc_table_col_is_factory");
+    ok(calc_table_delete_column(c, "elements", ecols, err, sizeof err), "borrar la columna propia");
+    ok(calc_table_size(c, "elements", NULL, &cols, NULL, 0) && cols == ecols, "la columna ya no está");
+    ok(calc_table_delete_column(c, "quimica", 1, err, sizeof err) && calc_table_size(c, "quimica", NULL, &cols, NULL, 0) && cols == ecols - 1,
+       "borrar columna de una tabla propia");
+    ok(calc_table_drop(c, "quimica", err, sizeof err) && !calc_table_size(c, "quimica", NULL, NULL, NULL, 0), "borrar tabla propia");
+
+    /* restaurar una fila de fábrica */
+    calc_table_set_cell(c, "elements", 25, name, "Fierro");
+    calc_table_save_one(c, "elements", err, sizeof err);
+    ok(calc_table_restore_row(c, "elements", 25, err, sizeof err), "restaurar la fila del hierro");
+    calc_table_cell_plain(c, "elements", 25, name, out, sizeof out);
+    ok(!strcmp(out, "Iron") && calc_table_dirty(c, "elements"), "la fila vuelve a ser la de fábrica");
+    int r = calc_table_add_row(c, "elements");
+    ok(!calc_table_restore_row(c, "elements", r, err, sizeof err) && strstr(err, "no viene"), "una fila nueva no tiene valores de fábrica");
+
+    /* copia de la base */
+    char path[1400];
+    ok(calc_db_backup(c, path, sizeof path, err, sizeof err) && strstr(path, "respaldos"), "copia de la base");
+    FILE *f = fopen(path, "rb");
+    ok(f != NULL, "la copia existe");
+    if (f) fclose(f);
+    calc_free(c);
+}
+
+/* ayuda: todas las teclas de todos los modos (con y sin Shift, algebraica y RPN) tienen su globo
+ * y su línea de la barra de estado en los dos idiomas */
+static void test_help(void)
+{
+    ok(help_check_catalog() == NULL, "el catálogo de ayuda está completo en los dos idiomas");
+    char title[200], body[1200], line[600], what[160];
+    for (int lang = 0; lang < 2; lang++) {
+        calc_set_language(lang ? CALC_LANG_EN : CALC_LANG_ES);
+        int missing = 0;
+        for (int m = 0; m < MODE_COUNT; m++)
+            for (int i = 0; i < MODES[m].nkeys; i++)
+                for (int sh = 0; sh < 2; sh++)
+                    for (int rpn = 0; rpn < 2; rpn++) {
+                        const Key *k = &MODES[m].keys[i];
+                        if (sh && !k->slabel) continue;
+                        if (!help_key(k, m, sh, rpn, title, sizeof title, body, sizeof body) || !title[0] || !body[0] ||
+                            !help_key_status(k, m, sh, rpn, line, sizeof line)) {
+                            if (missing++ < 5) {
+                                snprintf(what, sizeof what, "ayuda de la tecla %s (modo %s, Shift %d, RPN %d)",
+                                         sh ? k->slabel : k->label, MODES[m].name, sh, rpn);
+                                ok(0, what);
+                            }
+                        }
+                    }
+        ok(missing == 0, lang ? "every key has help" : "todas las teclas tienen ayuda");
+    }
+    calc_set_language(CALC_LANG_ES);
+    /* ejemplos concretos */
+    const Key *vpn = NULL, *pct = NULL, *mod = NULL;
+    for (int i = 0; i < MODES[MODE_FIN].nkeys; i++) {
+        const Key *k = &MODES[MODE_FIN].keys[i];
+        if (!strcmp(k->label, "VPN")) vpn = k;
+        if (!strcmp(k->label, "%")) pct = k;
+    }
+    for (int i = 0; i < MODES[MODE_ANGLE].nkeys; i++)
+        if (!strcmp(MODES[MODE_ANGLE].keys[i].label, "mod")) mod = &MODES[MODE_ANGLE].keys[i];
+    ok(vpn && help_key(vpn, MODE_FIN, 0, 0, title, sizeof title, body, sizeof body) &&
+       strstr(title, "VPN") && strstr(body, "npv(tasa") && strstr(body, "Shift: n"), "globo de VPN con sintaxis y Shift");
+    ok(vpn && help_key(vpn, MODE_FIN, 1, 0, title, sizeof title, body, sizeof body) &&
+       strstr(title, "cantidad") && strstr(body, "Sin Shift: Valor presente neto"), "globo de VPN con Shift");
+    ok(pct && help_key(pct, MODE_FIN, 0, 0, title, sizeof title, body, sizeof body) && !strcmp(title, "Porcentaje"), "% es porcentaje");
+    ok(mod && help_key(mod, MODE_ANGLE, 0, 0, title, sizeof title, body, sizeof body) && !strcmp(title, "Módulo"), "mod es módulo");
+    const Key *pmt = &MODES[MODE_FIN].keys[0];
+    ok(help_key(pmt, MODE_FIN, 0, 1, title, sizeof title, body, sizeof body) && strstr(body, "RPN: pmt(z, y, x)"), "en RPN dice qué toma de la pila");
+    const Key *eq = NULL;
+    for (int i = 0; i < MODES[MODE_DEC].nkeys; i++) if (MODES[MODE_DEC].keys[i].kind == K_EVAL) eq = &MODES[MODE_DEC].keys[i];
+    ok(eq && help_key(eq, MODE_DEC, 0, 1, title, sizeof title, body, sizeof body) && !strcmp(title, "Enter"), "= es Enter en RPN");
+    calc_set_language(CALC_LANG_EN);
+    ok(vpn && help_key(vpn, MODE_FIN, 0, 0, title, sizeof title, body, sizeof body) && strstr(title, "Net present value"), "NPV tooltip in English");
+    calc_set_language(CALC_LANG_ES);
+    /* menús */
+    ok(help_menu("&Tablas...\tCtrl+T") && strstr(help_menu("&Tablas...\tCtrl+T"), "tablas"), "ayuda del menú Tablas");
+    ok(help_menu("_Decimal") != NULL, "ayuda de un menú de GTK (con _)");
+    ok(help_menu("Base %d") != NULL && help_menu("%d bits") != NULL, "ayuda de los menús numerados");
+    ok(help_menu("no existe") == NULL, "menú sin ayuda");
+    help_mode = HELP_STATUS;
+    ok(!help_tips_on() && help_status_on(), "sólo barra de estado");
+    help_mode = HELP_TIPS;
+    ok(help_tips_on() && !help_status_on(), "sólo globos");
+    help_mode = HELP_OFF;
+    ok(!help_tips_on() && !help_status_on(), "ayuda desactivada");
+    help_mode = HELP_BOTH;
+}
+
 int main(void)
 {
     textos_registrar();
     calc_set_language(CALC_LANG_ES);
     test_nutrition();
+    test_tables();
+    test_table_view();
     test_pomodoro();
     test_graphs();
     test_dates();
+    test_help();
     printf("%d/%d pruebas comunes correctas\n", total - fails, total);
     return fails != 0;
 }

@@ -1,12 +1,12 @@
-# AmazingCalc 1.1
+# AmazingCalc 1.2
 
 **Calculadora científica programable para Windows y Linux, escrita desde cero en C.**
 
 *A programmable scientific calculator for Windows and Linux, written from scratch in C. Its interface,
 messages and data tables are available in Spanish and English.*
 
-AmazingCalc reúne en un programa pequeño, de menos de 1 MB y sin instalación, una calculadora
-científica completa, un lenguaje de programación, una base de datos de tablas editables y un
+AmazingCalc reúne en un programa pequeño, de unos 2 MB y sin instalación, una calculadora
+científica completa, un lenguaje de programación, una base de datos SQLite de tablas editables y un
 conjunto de herramientas para el estudio y la ciencia: conversión de unidades, constantes físicas,
 tabla periódica, partículas elementales, gráficas de funciones con su análisis, calculadora de
 fechas, calculadora nutricional con vitaminas y minerales, y un Pomodoro.
@@ -37,8 +37,8 @@ Windows, pero reescrita de forma original e independiente y llevada más allá:
   cambian el teclado (hexadecimal, fracciones, estadística, finanzas, complejos, matrices...).
 - **Programable:** variables, funciones propias y un lenguaje con bloques `if`, `while`, `for` y
   `func`, para escribir y ejecutar programas `.ncp` desde un editor integrado o la consola.
-- **Con datos dentro:** tablas CSV (elementos, partículas, unidades, constantes, alimentos) que se
-  consultan desde las fórmulas con `buscar(...)` y se editan desde el propio programa.
+- **Con datos dentro:** tablas en una base SQLite (elementos, partículas, unidades, constantes,
+  alimentos) que se consultan desde las fórmulas con `buscar(...)` y se editan desde el propio programa.
 - **Nativa en cada sistema:** ventanas Win32 en Windows y GTK 3 en Linux sobre un mismo motor de
   cálculo, sin entornos de ejecución ni bibliotecas pesadas.
 - **Bilingüe:** toda la interfaz, los mensajes, las tablas y sus columnas están en español y en
@@ -65,12 +65,13 @@ Windows, pero reescrita de forma original e independiente y llevada más allá:
 | Lógicas de cálculo | Algebraica, como se introduce (1 + 2 × 3 = 9) y RPN con pila |
 | Modos | Decimal, hexadecimal, binario, octal y base N (8 a 64 bits); ángulo, tiempo, pies y pulgadas, números romanos, IP; fracciones, estadística, finanzas, complejos y matrices con cuadrícula |
 | Programación | Variables, funciones de una línea y con bloque, recursión, `if / elif / else`, `while`, `for`, texto; editor de programas con F5 |
-| Base de datos | Tablas CSV editables en una ventana (celdas, filas, columnas, deshacer) y consultables desde fórmulas |
+| Base de datos | Tablas en una base SQLite, editables en una ventana con búsqueda, filtro, orden, varias filas a la vez, deshacer y rehacer, copiar y pegar con Excel; consultables desde fórmulas y con `sql()`; importar y exportar CSV; copia de fábrica para restaurar |
+| Finanzas | Pago, valor presente y futuro, plazo y tasa; VPN, TIR, TIRM, valor presente de flujos de caja, período de recuperación; interés y capital de cada cuota; tasa efectiva y nominal; depreciación SLN, DDB, SYD y DB |
 | Conversión de unidades | 179 unidades en 20 magnitudes, incluido el consumo de combustible y las monedas del euro |
 | Gráficas | Hasta 4 funciones de x en el plano cartesiano, en radianes (marcas en múltiplos de π) o grados; acercar, alejar y mover con el ratón; valores bajo el cursor; asíntotas punteadas; análisis: período, amplitud, línea media, desfase, máximos, mínimos, ceros y asíntotas; modelo A·sen(B·x + C) + D |
 | Fechas | Diferencia entre dos fechas en años, meses, semanas y días, total de días (y "atrás" si la segunda es anterior); sumar o restar días, semanas, meses o años; funciones `dias_entre`, `sumar_dias`, `sumar_meses`, `dia_semana` y `hoy` |
 | Ciencia | 46 constantes CODATA 2022, tabla periódica de 118 elementos con ficha completa, 51 partículas elementales (PDG 2024) |
-| Nutrición | 73 alimentos y 84 medidas caseras; calorías, macronutrientes, 10 minerales y 12 vitaminas con % del valor diario; plato saludable; calorías y proteína diarias |
+| Nutrición | 523 alimentos (con prioridad a los de Colombia y Latinoamérica) y 700 medidas caseras; calorías, macronutrientes, 10 minerales y 12 vitaminas con % del valor diario; plato saludable; calorías y proteína diarias |
 | Estudio | Pomodoro con estudio, descanso, ciclos y descanso final, aviso modal y dos sonidos; cronómetro y cuenta regresiva |
 | Utilidades | Tabla ASCII, atajos de teclado configurables, teclado horizontal, guardar y cargar datos |
 | Personalización | Español o inglés, temas Claro, Oscuro y Ámbar, símbolo decimal, separador de miles, fuente y colores |
@@ -113,12 +114,12 @@ sonidos del Pomodoro se generan en el propio programa, y el icono, con un script
                               └──────────────┬───────────────────┘
                                    ┌─────────┴─────────┐
                                    │ Motor de cálculo  │
-                                   │ src/core          │──── datos/*.csv
+                                   │ src/core          │──── datos/amazingcalc.db
                                    └───────────────────┘
 ```
 
 - **Motor** (`src/core`): analizador léxico y sintáctico, evaluador, funciones, números complejos,
-  matrices, formato de resultados, tablas CSV, archivos de sesión y mensajes en dos idiomas. No
+  matrices, formato de resultados, tablas en SQLite, archivos de sesión y mensajes en dos idiomas. No
   depende de ninguna interfaz; su API está en `calc.h`.
 - **Lógica común** (`src/gui/common`): lo que comparten las dos interfaces sin dibujar nada:
   teclados de cada modo, temas, textos traducidos, nutrición, Pomodoro, cronómetro, tabla periódica,
@@ -147,7 +148,7 @@ AmazingCalc_C/
 │   │   ├── cplx.c             números complejos
 │   │   ├── matrix.c           matrices
 │   │   ├── format.c           formato de resultados en cada modo
-│   │   ├── db.c               tablas CSV: lectura, consulta y edición
+│   │   ├── db.c               tablas en SQLite: consulta, edición, sql(), migración y restauración
 │   │   ├── fechas.c           calendario: diferencia, sumas y funciones de fechas
 │   │   ├── fileio.c           sesiones y programas .ncp
 │   │   ├── lang.c             idioma de los mensajes
@@ -201,28 +202,32 @@ AmazingCalc_C/
 │           ├── amazingcalc.png      icono
 │           ├── crear-acceso-directo.sh
 │           └── LEEME.txt
-├── datos/                     tablas en CSV, en español e inglés
-│   ├── elementos.csv          118 elementos químicos
-│   ├── particulas.csv         51 partículas elementales
-│   ├── unidades.csv           179 unidades
-│   ├── constantes.csv         46 constantes físicas
-│   ├── alimentos.csv          73 alimentos, con minerales y vitaminas
-│   ├── porciones.csv          84 medidas caseras
-│   └── columnas.csv           títulos de tablas y columnas en los dos idiomas
+├── datos/
+│   └── fuente/                datos de fábrica en CSV, en español e inglés (con ellos se genera
+│       │                      amazingcalc_default.db al compilar)
+│       ├── elements.csv       118 elementos químicos
+│       ├── particles.csv      51 partículas elementales
+│       ├── units.csv          179 unidades
+│       ├── constants.csv      46 constantes físicas
+│       ├── foods.csv          523 alimentos, con minerales y vitaminas
+│       ├── portions.csv       700 medidas caseras
+│       └── _titles.csv        títulos de tablas y columnas en los dos idiomas
 ├── ejemplos/
 │   └── matematicas.ncp        programas de ejemplo del lenguaje
 ├── docs/
 │   ├── ESPECIFICACION.md      funciones, estado y comparación con Calc98
 │   ├── LENGUAJE.md            referencia del lenguaje de programación
-│   ├── BASE_DE_DATOS.md       tablas, funciones de consulta y edición
-│   └── FUENTES_ALIMENTOS.md   registro del USDA de cada alimento
+│   ├── BASE_DE_DATOS.md       base de datos, ventana Tablas, sql(), migración desde la 1.1
+│   ├── FUENTES_ALIMENTOS.md   registro del USDA de cada alimento
+│   └── TRASPASO_LINUX.md      registro de compilación y pruebas en Linux
 ├── herramientas/              scripts de PowerShell para el desarrollo
-│   ├── generar_elementos.ps1  crea elementos.csv desde los datos de PubChem
-│   ├── generar_particulas.ps1 crea particulas.csv
+│   ├── generar_elementos.ps1  crea la tabla de elementos desde los datos de PubChem
+│   ├── generar_particulas.ps1 crea la tabla de partículas
+│   ├── indexar_usda.py        indexa los CSV de USDA FoodData Central
+│   ├── generar_alimentos.py   agrega a foods.csv y portions.csv los alimentos de la lista
 │   ├── generar_icono.ps1      dibuja el icono
-│   ├── bilingue.ps1           columnas en inglés de las tablas
 │   ├── revisar_textos.ps1     comprueba que todo texto tenga traducción
-│   └── fuentes/               datos de origen (PubChem)
+│   └── fuentes/               datos de origen (PubChem) y lista de alimentos del USDA
 ├── tests/
 │   ├── test_core.c            pruebas del motor
 │   └── test_comunes.c         pruebas de nutrición, Pomodoro, gráficas y fechas
@@ -231,7 +236,7 @@ AmazingCalc_C/
 ```
 
 Al compilar se crea `build/` (en Linux, `build/Linux/`). Al usar la calculadora, se crean en `datos/`
-la sesión (`sesion.ncp`) y la configuración (`ventana.ini`). Ninguno se sube al repositorio
+la base del usuario (`amazingcalc.db`), la sesión (`sesion.ncp`) y las copias de `respaldos/`. Ninguno se sube al repositorio
 (ver `.gitignore`), igual que las carpetas portátiles `VersionFinalWindows/` y `VersionFinalLinux/`
 que crea `version-final`.
 
@@ -285,8 +290,8 @@ guarda también la sesión y la configuración), los ejemplos, el icono y
 pasa lo mismo que en Windows con los programas, los ejemplos y las tablas.
 
 Instalada, guarda tablas, sesión y
-configuración en `~/.local/share/amazingcalc/` (la primera vez copia las tablas: elementos, partículas, unidades, constantes, alimentos, porciones y los títulos de columnas.csv; si
-una versión nueva trae tablas actualizadas, reemplaza sólo las que el usuario no cambió).
+configuración en `~/.local/share/amazingcalc/` (la primera vez crea `amazingcalc.db` a partir de la copia de fábrica `amazingcalc_default.db`; si
+encuentra las tablas `.csv` de la 1.1, pasa sus datos a la base).
 
 ## Guía de uso
 
@@ -337,7 +342,9 @@ versiones tienen las mismas ventanas, menús y atajos:
     códigos 0-127 en la base del modo, con el carácter y su descripción (los de control, con
     su secuencia `^C` y su nombre). Doble clic o Enter escribe el código en la calculadora.
   - *Fracciones* (`1 1/2 + 2/3` = `2 1/6`), *Estadística* (Dat agrega datos; n, Σx, x̄,
-    σn, σn−1, mediana...) y *Finanzas* (pago, VA, VF, nper y tasa, como en las hojas de cálculo).
+    σn, σn−1, mediana...) y *Finanzas* (pago, VA, VF, nper y tasa, como en las hojas de cálculo; desde la 1.2 también
+    VPN, TIR, TIRM, valor presente de flujos de caja, período de recuperación, interés y capital
+    de cada cuota, tasa efectiva y nominal, y depreciación SLN, DDB, SYD y DB).
   - *Complejos* (`(3+4i)*(1-2i)` = `11-2i`, `sqrt(-4)` = `2i`) y *Matrices* (`[1, 2; 3, 4]`,
     `det`, `inv`, `solve`...). En el modo Matrices la pantalla de la calculadora muestra una
     cuadrícula (hasta 12×12, con barras de desplazamiento) para escribir los valores, sobre el
@@ -345,7 +352,7 @@ versiones tienen las mismas ventanas, menús y atajos:
 - **Conversión de unidades** (Ctrl+U o la tecla *unid*): longitud, área, volumen, masa,
   tiempo, velocidad, temperatura, presión, energía, potencia, fuerza, ángulo, datos,
   frecuencia, viscosidad, densidad, caudal, consumo de combustible (L/100 km, km/L, mpg) y
-  las monedas del euro. Las unidades están en `datos/unidades.csv` y se pueden editar.
+  las monedas del euro. Las unidades están en la tabla `unidades` y se pueden editar.
   Después de insertar una conversión, las teclas *cnv>* y *<cnv* la repiten (y la inversa).
 - **Constantes físicas** (Ctrl+F): 46 constantes CODATA 2022 con su unidad; búsqueda, grupos,
   orden por columna, insertar el valor o `constante("h")`, y agregar, modificar o borrar.
@@ -363,19 +370,20 @@ versiones tienen las mismas ventanas, menús y atajos:
   coloreadas por tipo. Un clic abre su ficha: masa en MeV/c², kg y u, carga, espín, vida
   media, momento magnético, momento dipolar eléctrico, antipartícula, contenido de quarks y
   notas (PDG 2024). El interruptor *Antipartículas* (o la tecla A) muestra las antipartículas (con la carga, el
-  momento magnético y los quarks cambiados). *Ver como tabla* abre `datos/particulas.csv` en
-  el visor de tablas; también con `buscar("particulas", "simbolo", "mu", "masa_MeV")`.
+  momento magnético y los quarks cambiados). *Ver como tabla* abre la tabla `particulas` en
+  la ventana Tablas; también con `buscar("particulas", "simbolo", "mu", "masa_MeV")`.
 - Las dos tablas tienen los nombres en español y en inglés (`nombre` y `nombre_en`): las
   ventanas muestran el del idioma de la interfaz.
-- **Calculadora nutricional** (Ctrl+N): 73 alimentos comunes (huevos, maní, almendras,
-  arroz, lentejas, carnes, quesos, pollo, frutas, verduras...) con calorías, proteína, grasa,
+- **Calculadora nutricional** (Ctrl+N): 523 alimentos (arepa, patacón, yuca, fríjol cargamanto,
+  lulo, uchuva, guanábana, empanadas, tamales, pupusas, quesos, carnes, frutas, verduras, platos
+  del mundo...) con calorías, proteína, grasa,
   carbohidratos y fibra. La cantidad se escribe en g, kg, oz, lb o en medidas caseras
   (1 taza, 1 huevo grande, 1 cucharada, 1 puñado; cada alimento muestra sólo sus medidas) y *Agregar al plato* suma una comida
   completa. El gráfico *Plato saludable* compara esa comida con el método del plato (la mitad
   de verduras, un cuarto de proteínas y otro de carbohidratos; modelo del Minsa o de Harvard y
   Canadá) y dice cuánto agregar o quitar. *Vitaminas y minerales...* muestra 10 minerales y 12
   vitaminas de la porción y del plato, con el porcentaje del valor diario, y abre la ficha del
-  alimento en el USDA (ver [docs/FUENTES_ALIMENTOS.md](docs/FUENTES_ALIMENTOS.md)). Un clic en el encabezado de una columna ordena (p. ej. por proteína). Datos de USDA FoodData Central en `datos/alimentos.csv` y `datos/porciones.csv`,
+  alimento en el USDA (ver [docs/FUENTES_ALIMENTOS.md](docs/FUENTES_ALIMENTOS.md)). Un clic en el encabezado de una columna ordena (p. ej. por proteína). Datos de USDA FoodData Central en las tablas `alimentos` y `porciones`,
   que se pueden editar.
 - **Calorías y proteína** (Ctrl+G): metabolismo basal con Mifflin-St Jeor, Harris-Benedict
   (revisada u original) o Katch-McArdle, gasto diario según la actividad, calorías para mantener,
@@ -427,27 +435,38 @@ versiones tienen las mismas ventanas, menús y atajos:
   `.ncp` las funciones, memorias, variables y datos de estadística, para llevarlos a otro equipo
   o tener varios juegos de datos. Al cargar, lo actual se guarda antes en
   `datos/sesion_anterior.ncp`.
+- **Ayuda al pasar el ratón:** cada tecla, menú y control de las ventanas tiene una explicación.
+  En las teclas, el globo dice qué hace, la sintaxis y un ejemplo (`sin(30) = 0.5`), la función con
+  Shift y, en RPN, qué toma de la pila; en la barra de estado sale un resumen de una línea. En
+  Opciones > *Ayuda* se elige *Globos y barra de estado*, *Sólo barra de estado*, *Sólo globos* o
+  *Desactivada*.
 - **Opciones** (Herramientas > Opciones): idioma de toda la interfaz y de los mensajes (español o
   inglés; la primera vez está en inglés) y tema **Claro**, **Oscuro** o **Ámbar**
-  para todas las ventanas; lógica de cálculo y *Completar paréntesis*. En *Pantalla*: símbolo decimal (punto o coma), separador de miles
+  para todas las ventanas; lógica de cálculo, *Completar paréntesis* y **Ayuda** (ver abajo). En *Pantalla*: símbolo decimal (punto o coma), separador de miles
   (ninguno, coma, punto, espacio o apóstrofo), alineación, fuente y colores del resultado.
   La entrada se sigue escribiendo con punto decimal. Los cambios se ven al momento y se
-  guardan al salir. *Valores de fábrica* borra la configuración (`ventana.ini`: idioma, tema,
+  guardan al salir. *Valores de fábrica* borra la configuración (guardada en la base de datos: idioma, tema,
   pantalla, modo, teclado y atajos) y vuelve a abrir AmazingCalc; no toca las funciones, las
   memorias ni las tablas.
 - **Editor de programas** (Ctrl+E): abrir y guardar `.ncp`, ejecutar con F5, salida de
   `print` y la línea con error resaltada. Lo que define queda disponible en la calculadora.
-- **Tablas** (Ctrl+T): muestra y edita las tablas de `datos/`. Doble clic, F2 o escribir
-  edita la celda (Enter guarda, Esc cancela, Tab pasa a la siguiente); Enter o *Insertar* la
-  lleva a la calculadora. *Agregar fila*, *Borrar fila*, *Agregar columna...*, *Nueva tabla...*
-  y *Deshacer* (Ctrl+Z). Cada cambio se guarda en el `.csv` al momento; si Excel tiene el archivo
-  abierto, avisa y *Guardar* lo reintenta, y si el archivo cambió en Excel lo vuelve a leer.
-  Detalles en [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md#editar-las-tablas-en-amazingcalc).
-  Los títulos y los datos salen en el idioma de la interfaz (cada tabla trae su traducción en
-  columnas gemelas `_en`); **Mostrar todas las columnas** enseña el archivo tal como es.
+- **Tablas** (Ctrl+T): muestra y edita las tablas de la base de datos. **Buscar** mientras se
+  escribe (sin tildes ni mayúsculas, en los dos idiomas; `=gas` busca la celda exacta) y limitarlo
+  a una columna; ordenar con un clic en el título. Doble clic, F2 o escribir edita la celda
+  (Enter guarda, Esc cancela, Tab pasa a la siguiente); Enter o *Insertar* la lleva a la
+  calculadora. Varias filas a la vez, *Deshacer* (Ctrl+Z) y *Rehacer* (Ctrl+Y), copiar y pegar con
+  Excel (Ctrl+C, Ctrl+V). El botón **Más ▾** inserta o duplica filas, restaura filas o tablas de
+  fábrica, cambia los títulos de una columna, borra columnas, renombra, duplica o borra tablas
+  propias y hace una copia de la base. *Importar CSV...* y *Exportar CSV...* pasan datos a otros
+  programas. Detalles en [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md#la-ventana-tablas).
+  Los títulos y los datos salen en el idioma de la interfaz; **Mostrar todas las columnas**
+  enseña la tabla tal como es.
+- **Archivo > Restaurar base de datos de fábrica...** vuelve a poner las tablas que vienen con
+  AmazingCalc (con una copia previa en `datos/respaldos/`); **Archivo > Hacer copia de la base de
+  datos** guarda una copia cuando quiera.
 - **Memoria y funciones** (Ctrl+M): variables y funciones guardadas; insertar u olvidar.
 - La sesión y la configuración (posición, modo, idioma, tema, atajos) se guardan al salir
-  (`datos/sesion.ncp`, `datos/ventana.ini`).
+  (`datos/sesion.ncp` y la base de datos).
 
 ## Usar la consola
 
@@ -488,10 +507,10 @@ Ejemplo de sesión:
 make test            # Linux
 ```
 
-- `tests/test_core.c`: 481 pruebas del motor (operadores, modos, lenguaje, tablas, formato, fechas
-  y funciones para las gráficas...).
-- `tests/test_comunes.c`: 167 pruebas de la lógica común (minerales y vitaminas comparados con el
-  USDA, totales del plato, ciclo completo del Pomodoro, pausa, límites y sonidos; marcas de los
+- `tests/test_core.c`: 590 pruebas del motor (operadores, modos, lenguaje, base de datos, migración
+  desde la 1.1, finanzas, formato, fechas y funciones para las gráficas...).
+- `tests/test_comunes.c`: 659 pruebas de la lógica común (búsqueda, orden, copiar y pegar de la
+  ventana Tablas; minerales y vitaminas comparados con el USDA, totales del plato, ciclo completo del Pomodoro, pausa, límites y sonidos; marcas de los
   ejes, curvas, asíntotas y análisis de las gráficas; textos de las fechas).
 - En Windows, `build.ps1 test` revisa además que cada texto de la interfaz y cada columna de las
   tablas tenga su traducción (`herramientas/revisar_textos.ps1`).
@@ -500,22 +519,24 @@ make test            # Linux
 
 | Tabla | Fuente |
 |---|---|
-| `elementos.csv` | Pesos atómicos estándar de IUPAC (CIAAW) y datos de PubChem (NIH) |
-| `particulas.csv` | Particle Data Group, *Review of Particle Physics* 2024 |
-| `constantes.csv` | CODATA 2022 (NIST) |
-| `unidades.csv` | Definiciones del SI y factores de conversión estándar; tasas fijas de conversión al euro |
-| `alimentos.csv`, `porciones.csv` | USDA FoodData Central, SR Legacy (dominio público): un registro por alimento, en [docs/FUENTES_ALIMENTOS.md](docs/FUENTES_ALIMENTOS.md) |
+| `elements` (`elementos`) | Pesos atómicos estándar de IUPAC (CIAAW) y datos de PubChem (NIH) |
+| `particles` (`particulas`) | Particle Data Group, *Review of Particle Physics* 2024 |
+| `constants` (`constantes`) | CODATA 2022 (NIST) |
+| `units` (`unidades`) | Definiciones del SI y factores de conversión estándar; tasas fijas de conversión al euro |
+| `foods`, `portions` (`alimentos`, `porciones`) | USDA FoodData Central, SR Legacy y FNDDS 2021-2023 (dominio público): un registro por alimento, en [docs/FUENTES_ALIMENTOS.md](docs/FUENTES_ALIMENTOS.md) |
 | Valores diarios | FDA, 21 CFR 101.9 |
 
 Una celda vacía en una tabla significa que la fuente no tiene el dato; no se estima. Todas las
-tablas se pueden editar o ampliar desde **Herramientas > Tablas** o con cualquier editor de CSV.
+tablas se pueden editar o ampliar desde **Herramientas > Tablas**; los datos de fábrica están también
+en CSV en `datos/fuente/`.
 
 ## Documentación
 
 - [docs/ESPECIFICACION.md](docs/ESPECIFICACION.md): todas las funciones y su estado.
 - [docs/LENGUAJE.md](docs/LENGUAJE.md): referencia del lenguaje de programación.
-- [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md): tablas, consultas, edición y tablas bilingües.
+- [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md): base de datos, ventana Tablas, consultas, `sql()`, migración y restauración.
 - [docs/FUENTES_ALIMENTOS.md](docs/FUENTES_ALIMENTOS.md): fuentes de cada alimento.
+- [docs/TRASPASO_LINUX.md](docs/TRASPASO_LINUX.md): compilación y pruebas en Linux.
 
 ## Licencia
 

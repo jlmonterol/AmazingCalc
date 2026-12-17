@@ -1,0 +1,111 @@
+table,column,title,title_es,alias_es
+elements,,elements,elementos,elementos
+elements,number,atomic number,número atómico,numero
+elements,symbol,symbol,símbolo,simbolo
+elements,name,name,nombre,nombre_en
+elements,mass,atomic mass (u),masa atómica (u),masa
+elements,group,group,grupo,grupo
+elements,period,period,periodo,periodo
+elements,block,block,bloque,bloque
+elements,category,category,categoría,categoria_en
+elements,state,state at 25 °C,estado a 25 °C,estado_en
+elements,electronegativity,electronegativity (Pauling),electronegatividad (Pauling),electronegatividad
+elements,name_es,name (Spanish),nombre (español),nombre
+elements,category_es,category (Spanish),categoría (español),categoria
+elements,state_es,state at 25 °C (Spanish),estado a 25 °C (español),estado
+elements,configuration,electron configuration,configuración electrónica,configuracion
+elements,radius_pm,atomic radius (pm),radio atómico (pm),radio_pm
+elements,ionization_eV,ionization energy (eV),energía de ionización (eV),ionizacion_eV
+elements,affinity_eV,electron affinity (eV),afinidad electrónica (eV),afinidad_eV
+elements,oxidation,oxidation states,estados de oxidación,oxidacion
+elements,melting_K,melting point (K),punto de fusión (K),fusion_K
+elements,boiling_K,boiling point (K),punto de ebullición (K),ebullicion_K
+elements,density_g_cm3,density (g/cm³),densidad (g/cm³),densidad_g_cm3
+elements,discovery,discovery,descubrimiento,descubrimiento_en
+elements,radioactive,radioactive,radiactivo,radiactivo
+elements,discovery_es,discovery (Spanish),descubrimiento (español),descubrimiento
+particles,,particles,partículas,particulas
+particles,symbol,symbol,símbolo,simbolo
+particles,notation,notation,notación,signo
+particles,name,name,nombre,nombre_en
+particles,name_es,name (Spanish),nombre (español),nombre
+particles,type,type,tipo,tipo_en
+particles,type_es,type (Spanish),tipo (español),tipo
+particles,generation,generation,generación,generacion
+particles,mass_MeV,mass (MeV/c²),masa (MeV/c²),masa_MeV
+particles,charge,charge (e),carga (e),carga
+particles,spin,spin,espín,espin
+particles,lifetime_s,mean lifetime (s),vida media (s),vida_s_en
+particles,magnetic_moment,magnetic moment,momento magnético,momento_mag
+particles,moment_unit,moment unit,unidad del momento,unidad_mag
+particles,edm_e_cm,electric dipole moment (e·cm),momento dipolar eléctrico (e·cm),dipolo_ecm
+particles,antiparticle,antiparticle,antipartícula,antiparticula
+particles,quarks,quarks,quarks,quarks
+particles,note,note,nota,nota_en
+particles,note_es,note (Spanish),nota (español),nota
+particles,lifetime_s_es,mean lifetime (s) (Spanish),vida media (s) (español),vida_s
+units,,units,unidades,unidades
+units,category,quantity,magnitud,categoria_en
+units,unit,symbol,símbolo,unidad
+units,name,name,nombre,nombre_en
+units,factor,factor,factor,factor
+units,offset,offset,desplazamiento,desplazamiento
+units,aliases,other names,otros nombres,otros
+units,category_es,quantity (Spanish),magnitud (español),categoria
+units,name_es,name (Spanish),nombre (español),nombre
+constants,,constants,constantes,constantes
+constants,symbol,symbol,símbolo,simbolo
+constants,name,name,nombre,nombre_en
+constants,value,value,valor,valor
+constants,unit,unit,unidad,unidad
+constants,group,group,grupo,grupo_en
+constants,name_es,name (Spanish),nombre (español),nombre
+constants,group_es,group (Spanish),grupo (español),grupo
+foods,,foods,alimentos,alimentos
+foods,name,food,alimento,nombre_en
+foods,group,group,grupo,grupo_en
+foods,kcal,kcal per 100 g,kcal por 100 g,kcal
+foods,protein,protein (g),proteína (g),proteina
+foods,fat,fat (g),grasa (g),grasa
+foods,carbs,carbohydrates (g),carbohidratos (g),carbohidratos
+foods,fiber,fiber (g),fibra (g),fibra
+foods,plate,plate part,parte del plato,plato_en
+foods,calcium,calcium (mg),calcio (mg),calcio
+foods,iron,iron (mg),hierro (mg),hierro
+foods,magnesium,magnesium (mg),magnesio (mg),magnesio
+foods,phosphorus,phosphorus (mg),fósforo (mg),fosforo
+foods,potassium,potassium (mg),potasio (mg),potasio
+foods,sodium,sodium (mg),sodio (mg),sodio
+foods,zinc,zinc (mg),zinc (mg),zinc
+foods,copper,copper (mg),cobre (mg),cobre
+foods,manganese,manganese (mg),manganeso (mg),manganeso
+foods,selenium,selenium (µg),selenio (µg),selenio
+foods,vitamin_a,vitamin A (µg RAE),vitamina A (µg EAR),vitamina_a
+foods,vitamin_c,vitamin C (mg),vitamina C (mg),vitamina_c
+foods,vitamin_d,vitamin D (µg),vitamina D (µg),vitamina_d
+foods,vitamin_e,vitamin E (mg),vitamina E (mg),vitamina_e
+foods,vitamin_k,vitamin K (µg),vitamina K (µg),vitamina_k
+foods,vitamin_b1,vitamin B1 - thiamin (mg),vitamina B1 - tiamina (mg),vitamina_b1
+foods,vitamin_b2,vitamin B2 - riboflavin (mg),vitamina B2 - riboflavina (mg),vitamina_b2
+foods,vitamin_b3,vitamin B3 - niacin (mg),vitamina B3 - niacina (mg),vitamina_b3
+foods,vitamin_b5,vitamin B5 - pantothenic acid (mg),vitamina B5 - ácido pantoténico (mg),vitamina_b5
+foods,vitamin_b6,vitamin B6 (mg),vitamina B6 (mg),vitamina_b6
+foods,folate,folate - vitamin B9 (µg DFE),folato - vitamina B9 (µg EFD),folato
+foods,vitamin_b12,vitamin B12 (µg),vitamina B12 (µg),vitamina_b12
+foods,source,source,fuente,fuente
+foods,source_id,source record (ID),registro de la fuente (ID),fdc_id
+foods,name_es,food (Spanish),alimento (español),nombre
+foods,group_es,group (Spanish),grupo (español),grupo
+foods,plate_es,plate part (Spanish),parte del plato (español),plato
+portions,,portions,porciones,porciones
+portions,food,food,alimento,alimento_en
+portions,measure,measure,medida,medida_en
+portions,grams,grams,gramos,gramos
+portions,food_es,food (Spanish),alimento (español),alimento
+portions,measure_es,measure (Spanish),medida (español),medida
+_titles,,titles of tables and columns,títulos de tablas y columnas,columnas
+_titles,table,table,tabla,
+_titles,column,column,columna,
+_titles,title,title,título,
+_titles,title_es,title (Spanish),título (español),
+_titles,alias_es,Spanish name,nombre en español,

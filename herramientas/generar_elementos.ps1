@@ -1,4 +1,5 @@
-# generar_elementos.ps1 — genera datos/elementos.csv (tabla periódica, 118 elementos).
+# generar_elementos.ps1 — genera datos/fuente/elements.csv (tabla periódica, 118 elementos), una
+# de las tablas de fábrica con que el Makefile arma datos/amazingcalc.db.
 #
 # Fuentes (datos públicos):
 #   - Masa atómica: pesos atómicos estándar abreviados de IUPAC (CIAAW). Para los
@@ -6,8 +7,8 @@
 #     se usa el número másico del isótopo más estable, como es habitual en las tablas.
 #   - Electronegatividad: escala de Pauling; vacía cuando no hay un valor aceptado.
 #   - Grupo, periodo, bloque, categoría y estado (a 25 °C) se calculan abajo.
-#   - Las columnas que terminan en _en son la traducción al inglés de la columna del mismo
-#     nombre (nombre_en, categoria_en, estado_en, descubrimiento_en); vacía = igual que en español.
+#   - Los nombres de las columnas están en inglés. Las que terminan en _es tienen el texto en
+#     español de la columna del mismo nombre (name_es, category_es, state_es, discovery_es).
 #   - Radiactivo (1/0): el elemento no tiene ningún isótopo estable: Tc (43), Pm (61) y del
 #     Bi (83) en adelante. El Bi-209 se desintegra con una vida media de unos 2e19 años
 #     (medida en 2003), por eso se cuenta entre los elementos sin isótopos estables.
@@ -155,9 +156,9 @@ $ingles = @{ 'metal alcalino' = 'alkali metal'; 'metal alcalinotérreo' = 'alkal
 # campo CSV: entre comillas si tiene comas o comillas
 function Campo([string]$s) { if ($s -match '[,"]') { '"' + $s.Replace('"', '""') + '"' } else { $s } }
 
-$filas = @('numero,simbolo,nombre,masa,grupo,periodo,bloque,categoria,estado,electronegatividad,' +
-           'nombre_en,categoria_en,estado_en,configuracion,radio_pm,ionizacion_eV,afinidad_eV,oxidacion,' +
-           'fusion_K,ebullicion_K,densidad_g_cm3,descubrimiento,radiactivo,descubrimiento_en')
+$filas = @('number,symbol,name,mass,group,period,block,category,state,electronegativity,' +
+           'name_es,category_es,state_es,configuration,radius_pm,ionization_eV,affinity_eV,oxidation,' +
+           'melting_K,boiling_K,density_g_cm3,discovery,radioactive,discovery_es')
 $z = 0
 foreach ($linea in $datos) {
     $z++
@@ -207,17 +208,18 @@ foreach ($linea in $datos) {
     if (-not $pc -or $pc.Symbol -ne $sim) { throw "PubChem no tiene el elemento $z ($sim)" }
     $conf = ($pc.ElectronConfiguration -replace '\s*\(predicted\)', '').Trim()   # desde Rf son configuraciones previstas
     $desc = if ($pc.YearDiscovered -eq 'Ancient') { 'antigüedad' } else { $pc.YearDiscovered }
-    $extra = @($pc.Name, $ingles[$categoria], $ingles[$estado], $conf, $pc.AtomicRadius, $pc.IonizationEnergy, $pc.ElectronAffinity,
-               $pc.OxidationStates, $pc.MeltingPoint, $pc.BoilingPoint, $pc.Density, $desc) | ForEach-Object { Campo $_ }
+    $desc_en = if ($pc.YearDiscovered -eq 'Ancient') { 'antiquity' } else { $desc }
     # sin ningún isótopo estable: Tc, Pm y del Bi en adelante
     $radiactivo = if ($z -eq 43 -or $z -eq 61 -or $z -ge 83) { 1 } else { 0 }
-    # columna gemela en inglés: sólo donde el texto cambia (vacía = la misma que en español)
-    $desc_en = if ($pc.YearDiscovered -eq 'Ancient') { 'antiquity' } else { '' }
-    $filas += "$z,$sim,$nombre,$masa,$grupo,$periodo,$bloque,$categoria,$estado,$en," + ($extra -join ',') + ",$radiactivo,$desc_en"
+    # inglés en la columna base y español en la gemela _es
+    $campos = @($z, $sim, $pc.Name, $masa, $grupo, $periodo, $bloque, $ingles[$categoria], $ingles[$estado], $en,
+                $nombre, $categoria, $estado, $conf, $pc.AtomicRadius, $pc.IonizationEnergy, $pc.ElectronAffinity,
+                $pc.OxidationStates, $pc.MeltingPoint, $pc.BoilingPoint, $pc.Density, $desc_en, $radiactivo, $desc) | ForEach-Object { Campo $_ }
+    $filas += $campos -join ','
 }
 
 if ($z -ne 118) { throw "Se esperaban 118 elementos y hay $z" }
-$destino = Join-Path $PSScriptRoot '..\datos\elementos.csv'
+$destino = Join-Path $PSScriptRoot '..\datos\fuente\elements.csv'
 New-Item -ItemType Directory -Force (Split-Path $destino) | Out-Null
-[IO.File]::WriteAllText((Resolve-Path (Split-Path $destino)).Path + '\elementos.csv', ($filas -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
+[IO.File]::WriteAllText((Resolve-Path (Split-Path $destino)).Path + '\elements.csv', ($filas -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
 "Generado: $destino ($z elementos)"

@@ -1,0 +1,451 @@
+fdc_id	base_usda	descripcion_usda	name	name_es	grupo	plato	region
+168070	SR	Restaurant, Latino, arepa (unleavened cornmeal bread)	Arepa (white corn)	Arepa de maíz	G	c	co
+169694	SR	Corn flour, masa, enriched, white	Precooked white corn flour (for arepas)	Harina de maíz blanco precocida	G	c	co
+169998	SR	Corn, sweet, yellow, raw	Corn on the cob (mazorca), raw	Mazorca (maíz tierno) cruda	G	c	co
+169701	SR	Hominy, canned, white	Hominy (mote), canned	Maíz pelado (mote) en lata	G	c	co
+168199	SR	Plantains, green, fried	Patacón (fried green plantain)	Patacón (plátano verde frito)	G	c	co
+168215	SR	Plantains, green, raw	Green plantain, raw	Plátano verde crudo	G	c	co
+169130	SR	Plantains, yellow, raw	Ripe plantain, raw	Plátano maduro crudo	G	c	co
+169131	SR	Plantains, yellow, baked	Ripe plantain, baked	Plátano maduro asado	G	c	co
+2709559	FNDDS	Plantain, cooked with oil	Fried ripe plantain (tajadas)	Tajadas de plátano maduro fritas	G	c	co
+173142	SR	Snacks, plantain chips, salted	Plantain chips (mariquitas)	Mariquitas (chips de plátano)	W	g	co
+2709564	FNDDS	Cassava, cooked	Cassava (yuca), boiled	Yuca cocida	G	c	co
+2709565	FNDDS	Yuca fries	Fried cassava (yuca)	Yuca frita	G	c	co
+2709566	FNDDS	Casabe, cassava bread	Cassava bread (casabe)	Casabe (pan de yuca)	G	c	co
+173152	SR	Snacks, yucca (cassava) chips, salted	Cassava chips	Chips de yuca	W	g	co
+170026	SR	Potatoes, flesh and skin, raw	Potato with skin, raw	Papa con cáscara cruda	G	c	co
+170093	SR	Potatoes, baked, flesh and skin, without salt	Baked potato with skin	Papa asada con cáscara	G	c	co
+168482	SR	Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)	Sweet potato, raw	Batata cruda	G	c	co
+170072	SR	Yam, cooked, boiled, drained, or baked, without salt	Yam (ñame), boiled	Ñame cocido	G	c	co
+170071	SR	Yam, raw	Yam (ñame), raw	Ñame crudo	G	c	co
+169401	SR	Yautia (tannier), raw	Tannier (malanga), raw	Malanga (yautía) cruda	G	c	co
+168486	SR	Taro, cooked, without salt	Taro, boiled	Taro (papa china) cocido	G	c	co
+168448	SR	Pumpkin, raw	Pumpkin, raw	Ahuyama cruda	V	v	co
+169295	SR	Squash, winter, butternut, raw	Butternut squash, raw	Ahuyama (calabaza butternut) cruda	V	v	co
+170402	SR	Chayote, fruit, raw	Chayote (guatila), raw	Guatila (cidra, chayote) cruda	V	v	co
+169756	SR	Rice, white, long-grain, regular, raw, unenriched	White rice, raw	Arroz blanco crudo	G	c	co
+2709032	FNDDS	Rice, cooked with coconut milk	Coconut rice	Arroz con coco	D	c	co
+167659	SR	Restaurant, Latino, chicken and rice, entree, prepared	Chicken and rice	Arroz con pollo	D	c	co
+168064	SR	Restaurant, Latino, Arroz con frijoles negros (rice and black beans)	Rice with black beans	Arroz con fríjol negro	D	c	co
+167660	SR	Restaurant, Latino, empanadas, beef, prepared	Beef empanada	Empanada de carne	D	c	co
+2708713	FNDDS	Empanada, chicken	Chicken empanada	Empanada de pollo	D	c	co
+167664	SR	Restaurant, Latino, tamale, corn	Corn tamale	Tamal de maíz	D	c	co
+168067	SR	Restaurant, Latino, tamale, pork	Pork tamale	Tamal de cerdo	D	c	co
+168071	SR	Restaurant, Latino, bunuelos (fried yeast bread)	Buñuelo (fried dough)	Buñuelo	W	c	co
+168069	SR	Restaurant, Latino, tripe soup	Tripe soup (mondongo)	Sopa de mondongo	D	p	co
+168068	SR	Restaurant, Latino, black bean soup	Black bean soup	Sopa de fríjol negro	D	l	co
+173736	SR	Beans, cranberry (roman), mature seeds, cooked, boiled, without salt	Cranberry beans (cargamanto), cooked	Fríjol cargamanto cocido	L	l	co
+175189	SR	Beans, cranberry (roman), mature seeds, raw	Cranberry beans (cargamanto), raw	Fríjol cargamanto crudo	L	l	co
+173734	SR	Beans, black, mature seeds, raw	Black beans, raw	Fríjol negro crudo	L	l	co
+173744	SR	Beans, kidney, red, mature seeds, raw	Red kidney beans, raw	Fríjol rojo crudo	L	l	co
+175200	SR	Beans, pinto, mature seeds, cooked, boiled, without salt	Pinto beans, cooked	Fríjol pinto cocido	L	l	co
+175203	SR	Beans, white, mature seeds, cooked, boiled, without salt	White beans, cooked	Fríjol blanco cocido	L	l	co
+172437	SR	Pigeon peas (red gram), mature seeds, cooked, boiled, without salt	Pigeon peas (guandú), cooked	Guandú cocido	L	l	co
+172436	SR	Pigeon peas (red gram), mature seeds, raw	Pigeon peas (guandú), raw	Guandú crudo	L	l	co
+172420	SR	Lentils, raw	Lentils, raw	Lentejas crudas	L	l	co
+173753	SR	Broadbeans (fava beans), mature seeds, cooked, boiled, without salt	Fava beans (habas), cooked	Habas cocidas	L	l	co
+170419	SR	Peas, green, raw	Green peas, raw	Arveja verde cruda	V	l	co
+169961	SR	Beans, snap, green, raw	Green beans (habichuela), raw	Habichuela cruda	V	v	co
+169141	SR	Beans, snap, green, cooked, boiled, drained, without salt	Green beans (habichuela), cooked	Habichuela cocida	V	v	co
+167790	SR	Naranjilla (lulo) pulp, frozen, unsweetened	Lulo (naranjilla) pulp	Lulo (pulpa)	F	f	co
+173043	SR	Groundcherries, (cape-gooseberries or poha), raw	Cape gooseberry (uchuva)	Uchuva	F	f	co
+167761	SR	Soursop, raw	Soursop (guanábana)	Guanábana	F	f	co
+173044	SR	Guavas, common, raw	Guava	Guayaba	F	f	co
+173045	SR	Guavas, strawberry, raw	Strawberry guava	Guayaba fresa (arazá)	F	f	la
+169108	SR	Passion-fruit, (granadilla), purple, raw	Purple passion fruit (gulupa)	Gulupa (maracuyá morado)	F	f	co
+169110	SR	Passion-fruit juice, yellow, raw	Yellow passion fruit juice (maracuyá)	Jugo de maracuyá natural	B	f	co
+2709248	FNDDS	Passion fruit, raw	Passion fruit	Maracuyá	F	f	co
+168176	SR	Feijoa, raw	Feijoa	Feijoa	F	f	co
+173953	SR	Cherimoya, raw	Cherimoya	Chirimoya	F	f	co
+167760	SR	Sapote, mamey, raw	Mamey sapote	Zapote (mamey)	F	f	co
+169909	SR	Mammy-apple, (mamey), raw	Mammee apple	Mamey	F	f	la
+171686	SR	Acerola, (west indian cherry), raw	Acerola (West Indian cherry)	Acerola (cereza)	F	f	co
+171715	SR	Carambola, (starfruit), raw	Starfruit	Carambola	F	f	co
+167763	SR	Tamarinds, raw	Tamarind	Tamarindo	F	f	co
+2709234	FNDDS	Dragon fruit	Dragon fruit	Pitahaya	F	f	co
+173946	SR	Blackberries, raw	Blackberries (mora)	Mora	F	f	co
+170169	SR	Nuts, coconut meat, raw	Fresh coconut meat	Coco (pulpa fresca)	F	g	co
+170170	SR	Nuts, coconut meat, dried (desiccated), not sweetened	Desiccated coconut, unsweetened	Coco rallado seco	N	n	co
+169105	SR	Tangerines, (mandarin oranges), raw	Mandarin orange	Mandarina	F	f	co
+168155	SR	Limes, raw	Lime	Limón (limón Tahití)	F	f	co
+167746	SR	Lemons, raw, without peel	Lemon	Limón amarillo	F	f	co
+169092	SR	Melons, cantaloupe, raw	Cantaloupe melon	Melón	F	f	co
+169118	SR	Pears, raw	Pear	Pera	F	f	co
+169928	SR	Peaches, yellow, raw	Peach	Durazno	F	f	co
+169949	SR	Plums, raw	Plum	Ciruela	F	f	co
+174673	SR	Grapefruit, raw, pink and red, all areas	Pink grapefruit	Toronja	F	f	co
+167759	SR	Sapodilla, raw	Sapodilla (níspero)	Níspero (zapotillo)	F	f	co
+171711	SR	Blueberries, raw	Blueberries	Arándanos	F	f	co
+167755	SR	Raspberries, raw	Raspberries	Frambuesas	F	f	co
+169098	SR	Orange juice, raw (Includes foods for USDA's Food Distribution Program)	Orange juice, fresh squeezed	Jugo de naranja exprimido	B	f	co
+2709328	FNDDS	Passion fruit juice, 100%	Passion fruit juice, 100%	Jugo de maracuyá 100%	B	f	co
+2709350	FNDDS	Soursop, nectar	Soursop nectar	Jugo de guanábana (néctar)	B	s	co
+2709344	FNDDS	Guava nectar	Guava nectar	Jugo de guayaba (néctar)	B	s	co
+2710605	FNDDS	Atole de avena	Oat drink (avena)	Avena (bebida)	B	d	co
+171890	SR	Beverages, coffee, brewed, prepared with tap water	Brewed coffee	Café (tinto)	B	s	co
+2705473	FNDDS	Hot chocolate / cocoa, made with whole or reduced fat (2%) milk	Hot chocolate made with milk	Chocolate caliente con leche	B	d	co
+170174	SR	Nuts, coconut water (liquid from coconuts)	Coconut water	Agua de coco	B	f	co
+2710307	FNDDS	Guava paste	Guava paste (bocadillo)	Bocadillo (dulce de guayaba)	W	s	co
+173461	SR	Dulce de Leche	Dulce de leche (arequipe)	Arequipe (dulce de leche)	W	s	co
+168063	SR	Restaurant, Latino, arroz con leche (rice pudding)	Rice pudding	Arroz con leche	W	s	co
+168833	SR	Sugars, brown	Brown sugar	Azúcar morena	S	s	co
+168820	SR	Molasses	Molasses	Melaza	S	s	co
+171174	SR	Sauce, sofrito, prepared from recipe	Sofrito (hogao)	Hogao (sofrito)	C	v	co
+2705902	FNDDS	Pork skin rinds	Pork rinds (chicharrón)	Chicharrón (cuero de cerdo frito)	M	g	co
+167812	SR	Pork, fresh, belly, raw	Pork belly, raw	Tocino (barriga de cerdo) crudo	M	g	co
+171618	SR	Blood sausage	Blood sausage	Morcilla (rellena)	M	p	co
+173859	SR	Sausage, pork, chorizo, link or ground, raw	Chorizo, raw	Chorizo crudo	M	p	co
+2706179	FNDDS	Chorizo	Chorizo, cooked	Chorizo cocido	M	p	co
+2705827	FNDDS	Beef, steak, flank	Flank steak (sobrebarriga)	Sobrebarriga de res	M	p	co
+2705845	FNDDS	Beef, shortribs	Beef short ribs	Costilla de res	M	p	co
+2705843	FNDDS	Beef, oxtails	Oxtail	Cola (rabo) de res	M	p	co
+2706160	FNDDS	Tongue	Beef tongue	Lengua de res	M	p	co
+2706153	FNDDS	Liver, beef	Beef liver	Hígado de res	M	p	co
+2706154	FNDDS	Liver, chicken	Chicken liver	Hígado de pollo	M	p	co
+2706162	FNDDS	Tripe	Tripe	Mondongo (callo)	M	p	co
+2705864	FNDDS	Pork, carnitas	Pork carnitas	Carne de cerdo frita (carnitas)	M	p	la
+175165	SR	Fish, catfish, channel, farmed, raw	Catfish, raw	Bagre crudo	M	p	co
+2706235	FNDDS	Fish, catfish, baked or broiled	Catfish, baked	Bagre asado	M	p	co
+2706303	FNDDS	Fish, trout, baked or broiled	Trout, baked	Trucha asada	M	p	co
+175154	SR	Fish, trout, rainbow, wild, raw	Rainbow trout, raw	Trucha arcoíris cruda	M	p	co
+2706283	FNDDS	Fish, snapper	Red snapper	Pargo rojo	M	p	co
+2706293	FNDDS	Fish, sardines, canned	Canned sardines	Sardinas en lata	M	p	co
+2706463	FNDDS	Ceviche	Ceviche	Ceviche	D	p	la
+169997	SR	Coriander (cilantro) leaves, raw	Cilantro	Cilantro	V	v	co
+170005	SR	Onions, spring or scallions (includes tops and bulb), raw	Scallions (green onion)	Cebolla larga (de rama)	V	v	co
+169230	SR	Garlic, raw	Garlic	Ajo	V	v	co
+170416	SR	Parsley, fresh	Parsley	Perejil	V	v	co
+170108	SR	Peppers, sweet, red, raw	Red bell pepper	Pimentón rojo	V	v	co
+170427	SR	Peppers, sweet, green, raw	Green bell pepper	Pimentón verde	V	v	co
+168577	SR	Peppers, chili, green, canned	Red chili pepper (ají)	Ají picante rojo	V	v	co
+169975	SR	Cabbage, raw	Cabbage	Repollo	V	v	co
+169977	SR	Cabbage, red, raw	Red cabbage	Repollo morado	V	v	co
+169986	SR	Cauliflower, raw	Cauliflower	Coliflor	V	v	co
+169145	SR	Beets, raw	Beets	Remolacha	V	v	co
+169228	SR	Eggplant, raw	Eggplant	Berenjena	V	v	co
+169291	SR	Squash, summer, zucchini, includes skin, raw	Zucchini	Calabacín	V	v	co
+169988	SR	Celery, raw	Celery	Apio	V	v	co
+169249	SR	Lettuce, green leaf, raw	Green leaf lettuce	Lechuga crespa	V	v	co
+169248	SR	Lettuce, iceberg (includes crisphead types), raw	Iceberg lettuce	Lechuga (iceberg)	V	v	co
+169991	SR	Chard, swiss, raw	Swiss chard	Acelga	V	v	co
+169251	SR	Mushrooms, white, raw	White mushrooms	Champiñones	V	v	co
+169276	SR	Radishes, raw	Radishes	Rábanos	V	v	co
+169246	SR	Leeks, (bulb and lower leaf-portion), raw	Leeks	Puerro	V	v	co
+168538	SR	Corn, sweet, white, raw	White sweet corn, raw	Maíz blanco tierno crudo	G	c	co
+170394	SR	Carrots, cooked, boiled, drained, without salt	Carrot, cooked	Zanahoria cocida	V	v	co
+170050	SR	Tomatoes, red, ripe, cooked	Tomato, cooked	Tomate cocido	V	v	co
+172430	SR	Peanuts, all types, raw	Peanuts, raw	Maní crudo	N	n	co
+170150	SR	Seeds, sesame seeds, whole, dried	Sesame seeds	Ajonjolí	N	n	co
+171401	SR	Lard	Lard	Manteca de cerdo	S	g	co
+171015	SR	Oil, palm	Palm oil	Aceite de palma	S	g	co
+172336	SR	Oil, canola	Canola oil	Aceite de canola	S	g	co
+171025	SR	Oil, sunflower, linoleic, (approx. 65%)	Sunflower oil	Aceite de girasol	S	g	co
+172346	SR	Margarine, regular, 80% fat, composite, stick, with salt	Margarine	Margarina	S	g	co
+171009	SR	Salad dressing, mayonnaise, regular	Mayonnaise	Mayonesa	C	g	co
+168556	SR	Catsup	Ketchup	Salsa de tomate (kétchup)	C	s	co
+172234	SR	Mustard, prepared, yellow	Mustard	Mostaza	C	v	co
+173468	SR	Salt, table	Table salt	Sal de cocina	C		co
+172237	SR	Vinegar, distilled	Vinegar	Vinagre	C		co
+171267	SR	Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D	Reduced-fat milk 2%	Leche semidescremada 2%	E	d	co
+170876	SR	Milk, dry, whole, with added vitamin D	Whole milk powder	Leche entera en polvo	E	d	co
+2705402	FNDDS	Milk, condensed, sweetened	Sweetened condensed milk	Leche condensada	E	s	co
+170874	SR	Milk, buttermilk, fluid, cultured, lowfat	Buttermilk	Suero costeño (leche agria)	E	d	co
+170886	SR	Yogurt, plain, low fat	Plain low-fat yogurt	Yogur natural bajo en grasa	E	d	co
+170889	SR	Yogurt, fruit, low fat,9 g protein/8 oz	Fruit yogurt, low-fat	Yogur con fruta	E	d	co
+170859	SR	Cream, fluid, heavy whipping	Heavy cream	Crema de leche	E	g	co
+171257	SR	Cream, sour, cultured	Sour cream	Crema agria	E	g	co
+173418	SR	Cheese, cream	Cream cheese	Queso crema	E	g	co
+171248	SR	Cheese, ricotta, part skim milk	Ricotta cheese, part skim	Queso ricota	E	p	co
+170847	SR	Cheese, mozzarella, part skim milk	Part-skim mozzarella	Queso mozzarella semidescremado	E	p	co
+171241	SR	Cheese, gouda	Gouda cheese	Queso holandés (gouda)	E	p	co
+173612	SR	Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted	Chicken drumstick, roasted	Pernil de pollo asado	M	p	co
+173630	SR	Chicken, broilers or fryers, wing, meat and skin, cooked, roasted	Chicken wing, roasted	Alas de pollo asadas	M	p	co
+171450	SR	Chicken, broilers or fryers, meat and skin, cooked, roasted	Whole chicken with skin, roasted	Pollo asado con piel	M	p	co
+171077	SR	Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw	Chicken breast, raw	Pechuga de pollo cruda	M	p	co
+174036	SR	Beef, ground, 80% lean meat / 20% fat, raw	Ground beef 80% lean, raw	Carne molida de res cruda	M	p	co
+167827	SR	Pork, fresh, loin, center loin (chops), bone-in, separable lean and fat, cooked, broiled	Pork chop, broiled	Chuleta de cerdo asada	M	p	co
+167854	SR	Pork, fresh, spareribs, separable lean and fat, cooked, braised	Pork spareribs, braised	Costilla de cerdo	M	p	co
+167872	SR	Pork, cured, ham, boneless, regular (approximately 11% fat), roasted	Ham	Jamón	M	p	co
+174579	SR	Sausage, pork and beef, fresh, cooked	Pork sausage, cooked	Salchicha de cerdo cocida	M	p	co
+173862	SR	Frankfurter, beef, unheated	Beef hot dog (salchicha)	Salchicha tipo perro caliente	M	p	co
+172013	SR	Bologna, beef and pork	Bologna	Mortadela	M	p	co
+168322	SR	Pork, cured, bacon, pre-sliced, cooked, pan-fried	Bacon, fried	Tocineta frita	M	g	co
+175176	SR	Fish, tilapia, raw	Tilapia, raw	Mojarra (tilapia) cruda	M	p	co
+175179	SR	Crustaceans, shrimp, raw	Shrimp, raw	Camarón crudo	M	p	co
+174190	SR	Fish, cod, Atlantic, dried and salted	Salt cod (bacalao)	Bacalao seco salado	M	p	co
+173708	SR	Fish, tuna, light, canned in oil, drained solids	Tuna in oil (drained)	Atún en aceite (escurrido)	M	p	co
+172191	SR	Egg, quail, whole, fresh, raw	Quail egg	Huevo de codorniz	E	p	co
+172796	SR	Rolls, hamburger or hotdog, plain	Hamburger bun	Pan de hamburguesa	G	c	co
+172675	SR	Bread, french or vienna (includes sourdough)	French bread	Pan francés	G	c	co
+172746	SR	Crackers, saltines (includes oyster, soda, soup)	Saltine crackers	Galletas de soda	G	c	co
+169736	SR	Pasta, dry, enriched	Pasta, dry	Pasta seca	G	c	co
+171646	SR	Cereals ready-to-eat, granola, homemade	Granola	Granola	G	c	co
+168894	SR	Wheat flour, white, all-purpose, enriched, bleached	Wheat flour	Harina de trigo	G	c	co
+169698	SR	Cornstarch	Cornstarch	Fécula de maíz (maicena)	G	c	co
+169717	SR	Tapioca, pearl, dry	Tapioca (cassava starch)	Almidón de yuca (tapioca)	G	c	co
+167959	SR	Snacks, popcorn, air-popped	Popcorn	Crispetas (palomitas)	W	c	co
+169677	SR	Snacks, potato chips, plain, salted	Potato chips	Papas fritas de paquete	W	g	co
+169593	SR	Cocoa, dry powder, unsweetened	Cocoa powder	Cacao en polvo	S	s	co
+167587	SR	Candies, milk chocolate	Milk chocolate	Chocolate con leche	W	s	co
+167575	SR	Ice creams, vanilla	Vanilla ice cream	Helado de vainilla	W	s	co
+169641	SR	Jams and preserves	Jam	Mermelada	S	s	co
+174852	SR	Beverages, carbonated, cola, regular	Cola soda	Gaseosa de cola	B	s	co
+173205	SR	Beverages, carbonated, lemon-lime soda, no caffeine	Lemon-lime soda	Gaseosa de limón	B	s	co
+168746	SR	Alcoholic beverage, beer, regular, all	Beer	Cerveza	B	s	co
+173217	SR	Lemonade, frozen concentrate, white, prepared with water	Lemonade	Limonada	B	s	co
+173227	SR	Beverages, tea, black, brewed, prepared with tap water	Black tea	Té negro	B		co
+174156	SR	Beverages, tea, herb, brewed, chamomile	Chamomile tea	Aromática de manzanilla	B		co
+175103	SR	Beverages, water, tap, municipal	Tap water	Agua	B		co
+174117	SR	Beverages, chocolate syrup	Chocolate syrup	Sirope de chocolate	S	s	co
+171707	SR	Avocados, raw, Florida	Avocado (tropical variety)	Aguacate criollo (papelillo)	F	g	co
+169947	SR	Pineapple juice, canned or bottled, unsweetened, without added ascorbic acid	Pineapple juice	Jugo de piña	B	f	co
+167785	SR	Mango nectar, canned	Mango nectar	Jugo de mango (néctar)	B	s	co
+167662	SR	Restaurant, Latino, pupusas con queso (pupusas, cheese)	Cheese pupusa	Pupusa de queso	D	c	la
+167661	SR	Restaurant, Latino, pupusas con frijoles (pupusas, bean)	Bean pupusa	Pupusa de fríjol	D	c	la
+167663	SR	Restaurant, Latino, pupusas del cerdo (pupusas, pork)	Pork pupusa	Pupusa de cerdo	D	c	la
+2708038	FNDDS	Tamale, sweet	Sweet tamale	Tamal dulce	D	c	la
+2708573	FNDDS	Tamale, chicken	Chicken tamale	Tamal de pollo	D	c	la
+2708718	FNDDS	Hayacas, Puerto Rican style	Hallaca (Venezuelan tamale)	Hallaca	D	c	la
+2708568	FNDDS	Enchilada, chicken	Chicken enchilada	Enchilada de pollo	D	c	la
+2708566	FNDDS	Enchilada, beef	Beef enchilada	Enchilada de res	D	c	la
+2708569	FNDDS	Enchilada, no meat	Cheese enchilada	Enchilada de queso	D	c	la
+2708547	FNDDS	Burrito, with beans, no cheese	Bean burrito	Burrito de fríjol	D	c	la
+2708535	FNDDS	Burrito, beef, cheese	Beef and cheese burrito	Burrito de res con queso	D	c	la
+2708546	FNDDS	Burrito, chicken, with beans and rice, cheese	Chicken burrito with beans and rice	Burrito de pollo con fríjol y arroz	D	c	la
+2708591	FNDDS	Quesadilla, cheese only	Cheese quesadilla	Quesadilla de queso	D	c	la
+2708593	FNDDS	Quesadilla, chicken	Chicken quesadilla	Quesadilla de pollo	D	c	la
+2708522	FNDDS	Taco, flour tortilla, beef, cheese	Beef taco (flour tortilla)	Taco de res (tortilla de harina)	D	c	la
+2708526	FNDDS	Taco, flour tortilla, chicken, cheese	Chicken taco (flour tortilla)	Taco de pollo (tortilla de harina)	D	c	la
+2708560	FNDDS	Burrito bowl, chicken	Chicken burrito bowl	Tazón de burrito con pollo	D	c	la
+2709307	FNDDS	Guacamole, NFS	Guacamole	Guacamole	C	g	la
+2709737	FNDDS	Salsa, pico de gallo	Pico de gallo	Pico de gallo	C	v	la
+2709743	FNDDS	Salsa verde or salsa, green	Green salsa (salsa verde)	Salsa verde	C	v	la
+2709739	FNDDS	Salsa, red, homemade	Red salsa, homemade	Salsa roja casera	C	v	la
+2707151	FNDDS	Mole sauce	Mole sauce	Salsa de mole	C	g	la
+2706439	FNDDS	Chicken with mole sauce	Chicken with mole	Pollo en mole	D	p	la
+2707129	FNDDS	Soup, pozole	Pozole	Pozole	D	p	la
+2710043	FNDDS	Chiles rellenos, cheese-filled	Chiles rellenos, cheese-filled	Chiles rellenos de queso	D	p	la
+2706393	FNDDS	Stewed seasoned ground beef, Mexican style	Picadillo (seasoned ground beef)	Picadillo de res	D	p	la
+2706424	FNDDS	Stewed chicken with tomato-based sauce, Mexican style	Chicken in tomato sauce, Mexican style	Pollo guisado en salsa de tomate (tinga)	D	p	la
+168066	SR	Restaurant, Latino, Arroz con grandules (rice and pigeonpeas)	Rice with pigeon peas	Arroz con gandules	D	c	la
+168065	SR	Restaurant, Latino, Arroz con habichuelas colorados (Rice And Red Beans)	Rice with red beans	Arroz con fríjol rojo	D	c	la
+2708980	FNDDS	Rice with stewed beans, Puerto Rican style	Rice with stewed beans	Arroz con habichuelas guisadas	D	c	la
+2708974	FNDDS	Soupy rice with chicken, Puerto Rican style	Soupy rice with chicken (asopao)	Asopao de pollo	D	c	la
+2708973	FNDDS	Seafood paella, Puerto Rican style	Seafood paella	Paella de mariscos	D	c	w
+2706710	FNDDS	Chicken fricassee, Puerto Rican style	Chicken fricassee	Fricasé de pollo	D	p	la
+2706412	FNDDS	Stewed pork, Puerto Rican style	Stewed pork	Cerdo guisado	D	p	la
+2706414	FNDDS	Stewed goat, Puerto Rican style	Stewed goat	Chivo guisado	D	p	la
+2706503	FNDDS	Beef stew with potatoes, Puerto Rican style	Beef stew with potatoes	Carne guisada con papas	D	p	la
+2706754	FNDDS	Beef steak with onions, Puerto Rican style	Steak with onions	Bistec encebollado	D	p	la
+2706465	FNDDS	Shrimp in garlic sauce, Puerto Rican style	Shrimp in garlic sauce	Camarones al ajillo	D	p	la
+2706868	FNDDS	Fried fish with sauce, Puerto Rican style	Fried fish with sauce	Pescado frito en salsa	D	p	la
+2706871	FNDDS	Codfish salad, Puerto Rican style, Serenata	Codfish salad	Ensalada de bacalao	D	p	la
+2706633	FNDDS	Stuffed green pepper, Puerto Rican style	Stuffed green pepper	Pimentón relleno	D	p	la
+2710140	FNDDS	Ripe plantain meat pie, Puerto Rican style	Ripe plantain meat pie (pastelón)	Pastelón de plátano maduro	D	c	la
+2710139	FNDDS	Green plantain with cracklings, Puerto Rican style	Green plantain with cracklings (mofongo)	Mofongo	D	c	la
+2710138	FNDDS	Fried stuffed potatoes, Puerto Rican style	Fried stuffed potatoes	Papa rellena frita	D	c	la
+2709416	FNDDS	Stewed potatoes, Puerto Rican style	Stewed potatoes	Papas guisadas	D	c	la
+2706973	FNDDS	Cuban sandwich	Cuban sandwich	Sándwich cubano	D	c	la
+2707604	FNDDS	Bread, Cuban	Cuban bread	Pan cubano	G	c	la
+2707828	FNDDS	Arepa Dominicana	Dominican arepa (corn cake)	Arepa dominicana	W	c	la
+167526	SR	Bread, salvadoran sweet cheese (quesadilla salvadorena)	Salvadoran sweet cheese bread	Quesadilla salvadoreña	W	c	la
+167528	SR	Pastry, Pastelitos de Guava (guava pastries)	Guava pastries	Pastelitos de guayaba	W	s	la
+2708070	FNDDS	Churros	Churros	Churros	W	s	la
+2705683	FNDDS	Flan	Flan	Flan	W	s	la
+2705699	FNDDS	Dulce de leche	Dulce de leche	Dulce de leche	W	s	la
+2710603	FNDDS	Horchata, made with milk	Horchata with milk	Horchata con leche	B	s	la
+2710602	FNDDS	Horchata, made with water	Horchata with water	Horchata	B	s	la
+2710607	FNDDS	Atole	Atole	Atole	B	s	la
+2710608	FNDDS	Atole de chocolate	Chocolate atole (champurrado)	Champurrado	B	s	la
+2710568	FNDDS	Tamarind drink	Tamarind drink	Agua de tamarindo	B	s	la
+169129	SR	Pitanga, (surinam-cherry), raw	Surinam cherry (pitanga)	Pitanga	F	f	la
+168566	SR	Tomatillos, raw	Tomatillo	Tomatillo (tomate verde)	V	v	la
+168571	SR	Nopales, raw	Nopales (cactus pads), raw	Nopales crudos	V	v	la
+169388	SR	Nopales, cooked, without salt	Nopales, cooked	Nopales cocidos	V	v	la
+170073	SR	Yambean (jicama), raw	Jicama	Jícama	V	v	la
+168576	SR	Peppers, jalapeno, raw	Jalapeño pepper	Chile jalapeño	V	v	la
+169395	SR	Peppers, serrano, raw	Serrano pepper	Chile serrano	V	v	la
+170497	SR	Peppers, hot chili, green, raw	Green chili pepper	Chile verde picante	V	v	la
+168579	SR	Peppers, pasilla, dried	Pasilla pepper, dried	Chile pasilla seco	C	v	la
+169396	SR	Peppers, ancho, dried	Ancho pepper, dried	Chile ancho seco	C	v	la
+2707387	FNDDS	Peruvian beans, from dried	Peruvian (canary) beans	Fríjol canario (peruano)	L	l	la
+168874	SR	Quinoa, uncooked	Quinoa, uncooked	Quinua cruda	G	c	la
+170682	SR	Amaranth grain, uncooked	Amaranth grain, uncooked	Amaranto crudo	G	c	la
+170683	SR	Amaranth grain, cooked	Amaranth, cooked	Amaranto cocido	G	c	la
+168921	SR	Corn flour, whole-grain, blue (harina de maiz morado)	Purple corn flour	Harina de maíz morado	G	c	la
+169749	SR	Corn flour, yellow, masa, enriched	Yellow corn masa flour	Harina de maíz amarillo (masa)	G	c	la
+2708376	FNDDS	Masa harina, cooked	Masa harina, cooked	Masa de maíz cocida	G	c	la
+2709933	FNDDS	Hominy, cooked	Hominy, cooked	Maíz pozolero cocido	G	c	la
+175037	SR	Tortillas, ready-to-bake or -fry, flour, refrigerated	Flour tortilla	Tortilla de harina	G	c	la
+167558	SR	Snacks, tortilla chips, plain, white corn, salted	Tortilla chips	Totopos (chips de tortilla)	W	c	la
+2709563	FNDDS	Plantain chips	Plantain chips, sweet	Chips de plátano maduro	W	c	la
+2705394	FNDDS	Kefir	Kefir	Kéfir	E	d	la
+172201	SR	Cheese, mexican, queso anejo	Queso añejo	Queso añejo	E	p	la
+173438	SR	Cheese, mexican, queso chihuahua	Queso chihuahua	Queso chihuahua	E	p	la
+173437	SR	Cheese, mexican, queso asadero	Queso asadero	Queso asadero	E	p	la
+170898	SR	Cheese, mexican, queso cotija	Queso cotija	Queso cotija	E	p	la
+175187	SR	Beans, black turtle, mature seeds, cooked, boiled, without salt	Black turtle beans, cooked	Fríjol negro (caraota) cocido	L	l	la
+172438	SR	Refried beans, canned, traditional style	Refried beans	Fríjoles refritos	L	l	la
+173759	SR	Cowpeas, common (blackeyes, crowder, southern), mature seeds, cooked, boiled, without salt	Black-eyed peas, cooked	Fríjol caupí (cabecita negra) cocido	L	l	la
+174253	SR	Lima beans, large, mature seeds, cooked, boiled, without salt	Lima beans, cooked	Pallar (fríjol lima) cocido	L	l	la
+170569	SR	Nuts, brazilnuts, dried, unblanched	Brazil nuts	Nuez del Brasil (castaña)	N	n	la
+175121	SR	Fish, mackerel, jack, canned, drained solids	Canned jack mackerel	Jurel en lata	M	p	la
+174249	SR	Mollusks, octopus, common, cooked, moist heat	Octopus, cooked	Pulpo cocido	M	p	la
+174223	SR	Mollusks, squid, mixed species, raw	Squid, raw	Calamar crudo	M	p	la
+171982	SR	Mollusks, squid, mixed species, cooked, fried	Fried squid	Calamar frito	M	p	la
+174217	SR	Mollusks, mussel, blue, cooked, moist heat	Mussels, cooked	Mejillones cocidos	M	p	la
+171975	SR	Mollusks, clam, mixed species, cooked, moist heat	Clams, cooked	Almejas cocidas	M	p	la
+174205	SR	Crustaceans, crab, blue, cooked, moist heat	Crab, cooked	Cangrejo cocido	M	p	la
+172009	SR	Crustaceans, spiny lobster, mixed species, cooked, moist heat	Spiny lobster, cooked	Langosta cocida	M	p	la
+175304	SR	Game meat, goat, cooked, roasted	Goat, roasted	Chivo asado	M	p	la
+172522	SR	Game meat, rabbit, domesticated, composite of cuts, cooked, roasted	Rabbit, roasted	Conejo asado	M	p	la
+174347	SR	Game meat, rabbit, wild, raw	Guinea pig / rabbit, raw	Conejo crudo	M	p	la
+168727	SR	Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8" fat, all grades, cooked, broiled	Sirloin steak, broiled	Solomillo de res asado	M	p	la
+168613	SR	Beef, rib, shortribs, separable lean and fat, choice, cooked, braised	Short ribs, braised	Asado de tira	M	p	la
+168667	SR	Beef, chuck, arm pot roast, separable lean and fat, trimmed to 1/8" fat, all grades, cooked, braised	Beef pot roast	Carne de res sudada (pecho)	M	p	la
+169448	SR	Beef, variety meats and by-products, heart, cooked, simmered	Beef heart	Corazón de res (anticucho)	M	p	la
+169450	SR	Beef, variety meats and by-products, kidneys, cooked, simmered	Beef kidney	Riñón de res	M	p	la
+171457	SR	Chicken, gizzard, all classes, cooked, simmered	Chicken gizzards	Mollejas de pollo	M	p	la
+171481	SR	Turkey, whole, meat only, cooked, roasted	Turkey, roasted	Pavo asado	M	p	la
+170173	SR	Nuts, coconut milk, canned (liquid expressed from grated meat and water)	Coconut milk, canned	Leche de coco	S	g	la
+170171	SR	Nuts, coconut cream, canned, sweetened	Cream of coconut	Crema de coco	S	s	la
+168196	SR	Guanabana nectar, canned	Soursop nectar, canned	Néctar de guanábana en lata	B	s	la
+171687	SR	Acerola juice, raw	Acerola juice	Jugo de acerola	B	f	la
+169109	SR	Passion-fruit juice, purple, raw	Purple passion fruit juice	Jugo de gulupa	B	f	la
+167786	SR	Tamarind nectar, canned	Tamarind nectar	Néctar de tamarindo	B	s	la
+169107	SR	Papaya nectar, canned	Papaya nectar	Néctar de papaya	B	s	la
+167750	SR	Prickly pears, raw	Prickly pear (tuna)	Tuna (higo chumbo)	F	f	la
+171714	SR	Breadfruit, raw	Breadfruit	Fruta de pan	F	c	la
+168569	SR	Hearts of palm, canned	Hearts of palm	Palmitos	V	v	la
+170490	SR	Squash, winter, all varieties, cooked, baked, without salt	Winter squash, baked	Calabaza horneada	V	v	la
+169383	SR	Peppers, sweet, yellow, raw	Yellow bell pepper	Pimentón amarillo	V	v	la
+169214	SR	Corn, sweet, yellow, canned, whole kernel, drained solids	Canned sweet corn	Maíz tierno en lata	G	c	la
+170923	SR	Spices, cumin seed	Cumin	Comino	C		la
+171328	SR	Spices, oregano, dried	Oregano, dried	Orégano seco	C		la
+171319	SR	Spices, chili powder	Chili powder	Ají en polvo	C		la
+171329	SR	Spices, paprika	Paprika	Pimentón en polvo (paprika)	C		la
+172242	SR	Seasoning mix, dry, sazon, coriander & annatto	Sazón (coriander & annatto)	Sazón con achiote	C		la
+173471	SR	Vanilla extract	Vanilla extract	Esencia de vainilla	C		la
+171320	SR	Spices, cinnamon, ground	Cinnamon	Canela molida	C		la
+171321	SR	Spices, cloves, ground	Cloves	Clavos de olor	C		la
+170931	SR	Spices, pepper, black	Black pepper	Pimienta negra	C		la
+170917	SR	Spices, bay leaf	Bay leaf	Laurel	C		la
+170938	SR	Spices, thyme, dried	Thyme, dried	Tomillo seco	C		la
+170317	SR	Pizza, cheese topping, regular crust, frozen, cooked	Cheese pizza	Pizza de queso	D	c	w
+173333	SR	Lasagna, cheese, frozen, prepared	Cheese lasagna	Lasaña de queso	D	c	w
+172100	SR	Pasta with tomato sauce, no meat, canned	Pasta with tomato sauce	Pasta en salsa de tomate	D	c	w
+171192	SR	Sauce, pasta, spaghetti/marinara, ready-to-serve	Marinara sauce	Salsa marinera	C	v	w
+171579	SR	Sauce, pesto, ready-to-serve, refrigerated	Pesto	Pesto	C	g	w
+174987	SR	Croissants, butter	Butter croissant	Croissant (cruasán)	G	c	w
+172684	SR	Bread, rye	Rye bread	Pan de centeno	G	c	w
+174899	SR	Bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)	Bagel	Bagel	G	c	w
+169279	SR	Sauerkraut, canned, solids and liquids	Sauerkraut	Chucrut	V	v	w
+171620	SR	Bratwurst, pork, cooked	Bratwurst	Salchicha bratwurst	M	p	w
+2710106	FNDDS	Soup, gazpacho	Gazpacho	Gazpacho	D	v	w
+172177	SR	Cheese, brie	Brie cheese	Queso brie	E	p	w
+172175	SR	Cheese, blue	Blue cheese	Queso azul	E	p	w
+171251	SR	Cheese, swiss	Swiss cheese	Queso suizo	E	p	w
+173420	SR	Cheese, feta	Feta cheese	Queso feta	E	p	w
+170850	SR	Cheese, provolone	Provolone cheese	Queso provolone	E	p	w
+173435	SR	Cheese, goat, soft type	Goat cheese, soft	Queso de cabra fresco	E	p	w
+171278	SR	Milk, goat, fluid, with added vitamin D	Goat milk	Leche de cabra	E	d	w
+169094	SR	Olives, ripe, canned (small-extra large)	Black olives	Aceitunas negras	S	g	w
+169096	SR	Olives, pickled, canned or bottled, green	Green olives	Aceitunas verdes	S	g	w
+174183	SR	Fish, anchovy, european, canned in oil, drained solids	Anchovies in oil	Anchoas en aceite	M	p	w
+175120	SR	Fish, mackerel, Atlantic, cooked, dry heat	Atlantic mackerel, cooked	Caballa cocida	M	p	w
+171956	SR	Fish, cod, Atlantic, cooked, dry heat	Atlantic cod, cooked	Bacalao fresco cocido	M	p	w
+175167	SR	Fish, salmon, Atlantic, farmed, raw	Salmon, raw	Salmón crudo	M	p	w
+173687	SR	Fish, salmon, chinook, smoked	Smoked salmon	Salmón ahumado	M	p	w
+175159	SR	Fish, tuna, fresh, yellowfin, raw	Yellowfin tuna, raw	Atún fresco crudo	M	p	w
+171978	SR	Mollusks, oyster, eastern, wild, raw	Oysters, raw	Ostras crudas	M	p	w
+173822	SR	Veal, leg (top round), separable lean only, cooked, roasted	Veal, roasted	Ternera asada	M	p	w
+172411	SR	Duck, domesticated, meat only, cooked, roasted	Duck, roasted	Pato asado	M	p	w
+171506	SR	Turkey, Ground, cooked	Ground turkey, cooked	Pavo molido cocido	M	p	w
+172184	SR	Egg, yolk, raw, fresh	Egg yolk	Yema de huevo	E	p	w
+172185	SR	Egg, whole, cooked, omelet	Omelet	Tortilla de huevo (omelet)	E	p	w
+170693	SR	Fast foods, hamburger; single, regular patty; plain	Hamburger, plain	Hamburguesa sencilla	D	c	w
+170690	SR	Fast foods, cheeseburger; single, regular patty; plain	Cheeseburger	Hamburguesa con queso	D	c	w
+2706166	FNDDS	Hot dog, NFS	Hot dog	Perro caliente	D	c	w
+170756	SR	Fast Foods, Fried Chicken, Breast, meat and skin and breading	Fried chicken	Pollo frito apanado	D	p	w
+175009	SR	Pancakes, plain, prepared from recipe	Pancakes	Panqueques	G	c	w
+175039	SR	Waffles, plain, prepared from recipe	Waffles	Waffles	G	c	w
+173325	SR	Macaroni and Cheese, canned entree	Macaroni and cheese	Macarrones con queso	D	c	w
+172097	SR	Chili con carne with beans, canned entree	Chili con carne	Chili con carne	D	p	w
+172909	SR	Soup, chicken noodle, canned, prepared with equal volume water	Chicken noodle soup	Sopa de pollo con fideos	D	p	w
+171176	SR	Soup, tomato, canned, prepared with equal volume water, commercial	Tomato soup	Crema de tomate	D	v	w
+173343	SR	Potato salad with egg	Potato salad	Ensalada de papa	D	c	w
+2709591	FNDDS	Caesar salad, with romaine, no dressing	Caesar salad	Ensalada César	D	v	w
+175011	SR	Pie, apple, commercially prepared, enriched flour	Apple pie	Pastel de manzana	W	s	w
+172713	SR	Cookies, brownies, commercially prepared	Brownie	Brownie	W	s	w
+172716	SR	Cookies, chocolate chip, commercially prepared, regular, higher fat, enriched	Chocolate chip cookies	Galletas con chispas de chocolate	W	s	w
+172697	SR	Cake, chocolate, prepared from recipe without frosting	Chocolate cake	Torta de chocolate	W	s	w
+172711	SR	Cake, cheesecake, commercially prepared	Cheesecake	Torta de queso (cheesecake)	W	s	w
+169596	SR	Gelatin desserts, dry mix, prepared with water	Gelatin dessert	Gelatina	W	s	w
+169661	SR	Syrups, maple	Maple syrup	Jarabe de arce	S	s	w
+174648	SR	Cereals ready-to-eat, RALSTON Corn Flakes	Corn flakes	Hojuelas de maíz (corn flakes)	G	c	w
+174832	SR	Beverages, almond milk, unsweetened, shelf stable	Almond milk, unsweetened	Bebida de almendras sin azúcar	B	d	w
+172456	SR	Soymilk, original and vanilla, with added calcium, vitamins A and D	Soy milk	Bebida de soya	B	d	w
+2705412	FNDDS	Oat milk	Oat milk	Bebida de avena	B	d	w
+173933	SR	Apple juice, canned or bottled, unsweetened, without added ascorbic acid	Apple juice	Jugo de manzana	B	f	w
+173190	SR	Alcoholic beverage, wine, table, red	Red wine	Vino tinto	B		w
+174837	SR	Alcoholic beverage, wine, table, white	White wine	Vino blanco	B		w
+174815	SR	Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof	Spirits 40% (rum, vodka, whisky)	Licor destilado 40% (ron, vodka, whisky)	B		w
+171891	SR	Beverages, coffee, brewed, espresso, restaurant-prepared	Espresso	Café expreso	B		w
+171917	SR	Beverages, tea, green, brewed, regular	Green tea	Té verde	B		w
+168914	SR	Rice noodles, cooked	Rice noodles, cooked	Fideos de arroz cocidos	G	c	w
+171177	SR	Soup, ramen noodle, any flavor, dry	Instant ramen, dry	Ramen instantáneo (seco)	G	c	w
+2708953	FNDDS	Rice, fried, with chicken	Fried rice	Arroz frito (chino)	D	c	w
+2707455	FNDDS	Soup, miso or tofu	Miso soup	Sopa de miso	D	l	w
+172476	SR	Tofu, raw, regular, prepared with calcium sulfate	Tofu, regular	Tofu suave	L	p	w
+168411	SR	Edamame, frozen, prepared	Edamame	Edamame	L	l	w
+168458	SR	Seaweed, laver, raw	Nori seaweed	Alga nori	V	v	w
+170390	SR	Cabbage, chinese (pak-choi), raw	Bok choy	Repollo chino (bok choy)	V	v	w
+169242	SR	Mushrooms, shiitake, raw	Shiitake mushrooms	Hongos shiitake	V	v	w
+169231	SR	Ginger root, raw	Ginger	Jengibre	V	v	w
+172231	SR	Spices, turmeric, ground	Turmeric	Cúrcuma	C		w
+170924	SR	Spices, curry powder	Curry powder	Curry en polvo	C		w
+174277	SR	Soy sauce made from soy and wheat (shoyu)	Soy sauce	Salsa de soya	C		w
+171167	SR	Sauce, teriyaki, ready-to-serve	Teriyaki sauce	Salsa teriyaki	C	s	w
+171016	SR	Oil, sesame, salad or cooking	Sesame oil	Aceite de ajonjolí	S	g	w
+171412	SR	Oil, coconut	Coconut oil	Aceite de coco	S	g	w
+171029	SR	Oil, corn, industrial and retail, all purpose salad or cooking	Corn oil	Aceite de maíz	S	g	w
+173412	SR	Butter oil, anhydrous	Ghee (clarified butter)	Ghee (mantequilla clarificada)	S	g	w
+169086	SR	Litchis, raw	Lychee	Lichi	F	f	w
+169134	SR	Pomegranates, raw	Pomegranate	Granada	F	f	w
+168153	SR	Kiwifruit, green, raw	Kiwi	Kiwi	F	f	w
+168191	SR	Dates, medjool	Medjool dates	Dátiles	F	f	w
+173021	SR	Figs, raw	Fresh figs	Higos frescos	F	f	w
+171697	SR	Apricots, raw	Apricot	Albaricoque	F	f	w
+168165	SR	Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)	Raisins	Uvas pasas	F	f	w
+168162	SR	Plums, dried (prunes), uncooked	Prunes	Ciruelas pasas	F	f	w
+171719	SR	Cherries, sweet, raw	Sweet cherries	Cerezas	F	f	w
+174289	SR	Hummus, commercial	Hummus	Hummus	L	l	w
+172455	SR	Falafel, home-prepared	Falafel	Falafel	D	l	w
+2709131	FNDDS	Tabbouleh	Tabbouleh	Tabulé	D	v	w
+174915	SR	Bread, pita, white, enriched	Pita bread, white	Pan árabe (pita)	G	c	w
+169700	SR	Couscous, cooked	Couscous, cooked	Cuscús cocido	G	c	w
+170287	SR	Bulgur, cooked	Bulgur, cooked	Trigo bulgur cocido	G	c	w
+170285	SR	Barley, pearled, cooked	Pearl barley, cooked	Cebada perlada cocida	G	c	w
+168871	SR	Millet, cooked	Millet, cooked	Mijo cocido	G	c	w
+168918	SR	Teff, cooked	Teff, cooked	Tef cocido	G	c	w
+170189	SR	Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)	Tahini	Tahini (pasta de ajonjolí)	N	n	w
+170562	SR	Seeds, sunflower seed kernels, dried	Sunflower seeds	Semillas de girasol	N	n	w
+170556	SR	Seeds, pumpkin and squash seed kernels, dried	Pumpkin seeds	Semillas de ahuyama	N	n	w
+169414	SR	Seeds, flaxseed	Flaxseed	Linaza	N	n	w
+170178	SR	Nuts, macadamia nuts, raw	Macadamia nuts	Nueces de macadamia	N	n	w
+170581	SR	Nuts, hazelnuts or filberts	Hazelnuts	Avellanas	N	n	w
+170182	SR	Nuts, pecans	Pecans	Nueces pecanas	N	n	w
+174284	SR	Lentils, pink or red, raw	Red lentils, raw	Lentejas rojas crudas	L	l	w
+172424	SR	Lupins, mature seeds, cooked, boiled, without salt	Lupini beans (chocho), cooked	Chochos (altramuces) cocidos	L	l	la
+171304	SR	Yogurt, Greek, plain, whole milk	Greek yogurt, whole	Yogur griego entero	E	d	w
+2705740	FNDDS	Cheese, paneer	Paneer	Queso paneer	E	p	w
+169260	SR	Okra, raw	Okra	Quimbombó (okra)	V	v	w
+168389	SR	Asparagus, raw	Asparagus	Espárragos	V	v	w
+168421	SR	Kale, raw	Kale	Col rizada (kale)	V	v	w
+169387	SR	Arugula, raw	Arugula	Rúgula	V	v	w
+168555	SR	Potatoes, mashed, home-prepared, whole milk and butter added	Mashed potatoes	Puré de papa	G	c	w
+172232	SR	Basil, fresh	Fresh basil	Albahaca fresca	C	v	w
+173475	SR	Spearmint, fresh	Fresh mint	Hierbabuena	C	v	w
+168809	SR	Ice creams, chocolate	Chocolate ice cream	Helado de chocolate	W	s	w
+167542	SR	Snacks, granola bars, hard, plain	Granola bar	Barra de granola	W	s	w
+2708710	FNDDS	Empanada, no meat	Meatless empanada	Empanada sin carne	D	c	la

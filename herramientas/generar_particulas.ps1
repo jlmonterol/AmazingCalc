@@ -1,4 +1,5 @@
-# generar_particulas.ps1 — genera datos/particulas.csv (partículas elementales y hadrones comunes).
+# generar_particulas.ps1 — genera datos/fuente/particles.csv (partículas elementales y hadrones
+# comunes), una de las tablas de fábrica con que el Makefile arma datos/amazingcalc.db.
 #
 # Fuente: Review of Particle Physics, Particle Data Group, edición 2024
 #   S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024); https://pdg.lbl.gov
@@ -76,8 +77,9 @@ $tipos = @{ 'leptón' = 'lepton'; 'quark' = 'quark'; 'bosón de gauge' = 'gauge 
 $inv = [Globalization.CultureInfo]::InvariantCulture
 function Campo([string]$s) { if ($s -match '[,"]') { '"' + $s.Replace('"', '""') + '"' } else { $s } }
 
-$filas = @('simbolo,signo,nombre,nombre_en,tipo,tipo_en,generacion,masa_MeV,carga,espin,vida_s,' +
-           'momento_mag,unidad_mag,dipolo_ecm,antiparticula,quarks,nota,nota_en,vida_s_en')
+# nombres de columna en inglés; las que terminan en _es tienen el texto en español
+$filas = @('symbol,notation,name,name_es,type,type_es,generation,mass_MeV,charge,spin,lifetime_s,' +
+           'magnetic_moment,moment_unit,edm_e_cm,antiparticle,quarks,note,note_es,lifetime_s_es')
 foreach ($linea in $datos) {
     $f = $linea.TrimEnd("`r").Split('|')
     if ($f.Count -ne 17) { throw "Línea con $($f.Count) campos (se esperaban 17): $linea" }
@@ -87,10 +89,10 @@ foreach ($linea in $datos) {
         $gamma = [double]::Parse($vida.Substring(2), $inv)
         $vida = ($hbar / $gamma).ToString('0.###e+0', $inv) -replace 'e\+', 'e'
     }
-    $campos = @($sim, $signo, $nom, $nom_en, $tipo, $tipos[$tipo], $gen, $masa, $carga, $espin, $vida,
-                $mu, $umu, $edm, $anti, $quarks, $nota, $nota_en, $(if ($vida -eq 'estable') { 'stable' } else { '' })) | ForEach-Object { Campo $_ }
+    $campos = @($sim, $signo, $nom_en, $nom, $tipos[$tipo], $tipo, $gen, $masa, $carga, $espin, $(if ($vida -eq 'estable') { 'stable' } else { $vida }),
+                $mu, $umu, $edm, $anti, $quarks, $nota_en, $nota, $vida) | ForEach-Object { Campo $_ }
     $filas += $campos -join ','
 }
-$destino = Join-Path $PSScriptRoot '..\datos\particulas.csv'
-[IO.File]::WriteAllText((Resolve-Path (Split-Path $destino)).Path + '\particulas.csv', ($filas -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
+$destino = Join-Path $PSScriptRoot '..\datos\fuente\particles.csv'
+[IO.File]::WriteAllText((Resolve-Path (Split-Path $destino)).Path + '\particles.csv', ($filas -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
 "Generado: $destino ($($filas.Count - 1) partículas)"

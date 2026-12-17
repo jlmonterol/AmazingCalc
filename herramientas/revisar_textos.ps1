@@ -1,4 +1,4 @@
-# revisar_textos.ps1 — comprueba que la interfaz y las tablas estén completas en los dos idiomas.
+﻿# revisar_textos.ps1 — comprueba que la interfaz y las tablas estén completas en los dos idiomas.
 # Lo ejecuta ".\build.ps1 test" después de las pruebas del motor; también se puede usar solo:
 #     .\herramientas\revisar_textos.ps1
 #
@@ -6,8 +6,10 @@
 #   - claves repetidas en las tablas de traducción (src/core/textos_en.c, src/gui/common/textos.c,
 #     y la de la consola en src/cli/main.c);
 #   - pares cuyo inglés no tiene los mismos marcadores de formato (%s, %d, %.0f...) en el mismo orden;
-#   - celdas de texto sin traducción en una columna gemela _en de datos/*.csv;
-#   - columnas o tablas de datos/ sin título en datos/columnas.csv (o con un título vacío).
+#   - celdas de texto sin traducción en una columna gemela _es de datos/fuente/*.csv (las tablas
+#     de fábrica con que se arma datos/amazingcalc.db);
+#   - columnas o tablas de datos/fuente sin título en _titles.csv (o con un título vacío), o
+#     nombres en español de la 1.1 (alias_es) repetidos en una tabla.
 # Avisos (no la hacen fallar):
 #   - textos pasados a T(), TW(), TG(), TR() o tr_widget() que no están en ninguna tabla de
 #     traducción y tienen letras propias del español (á, é, ñ, ¿...): seguramente falta traducirlos.
@@ -47,29 +49,67 @@ foreach ($f in Get-ChildItem (Join-Path $raiz 'src') -Recurse -Include *.c) {
     }
 }
 
-# ---------- tablas de datos: gemelas _en y títulos ----------
-$datos = Join-Path $raiz 'datos'
+# ---------- ayuda: globos traducidos y menús con descripción ----------
+# Todo texto de tr_tooltip() debe estar en la tabla de traducción (tenga o no tildes), y toda
+# opción de menú de las dos interfaces debe tener su descripción en src/gui/common/ayuda.c.
+$ayuda = [IO.File]::ReadAllText((Join-Path $raiz 'src\gui\common\ayuda.c'))
+$iniMenus = $ayuda.IndexOf('static const MenuHelp MENUS[]')
+$menusAyuda = @{}
+if ($iniMenus -lt 0) { $errores.Add('ayuda.c: no se encontró la tabla MENUS') }
+else {
+    $bloque = $ayuda.Substring($iniMenus, $ayuda.IndexOf('};', $iniMenus) - $iniMenus)
+    foreach ($m in [regex]::Matches($bloque, '\{\s*"((?:[^"\\]|\\.)*)"\s*,')) { $menusAyuda[$m.Groups[1].Value] = 1 }
+}
+function Clave-Menu([string]$s) {
+    $s = ($s -split '\\t')[0] -replace '[&_]', ''
+    return $s.TrimEnd('.', ' ', '…')
+}
+foreach ($f in Get-ChildItem (Join-Path $raiz 'src\gui') -Recurse -Include *.c) {
+    $texto = [IO.File]::ReadAllText($f.FullName)
+    foreach ($m in [regex]::Matches($texto, '\btr_tooltip\s*\([^,;]+,\s*"((?:[^"\\]|\\.)*)"\s*\)')) {
+        $s = $m.Groups[1].Value
+        if (-not $claves.ContainsKey($s)) {
+            $linea = ($texto.Substring(0, $m.Index) -split "`n").Count
+            $errores.Add("$($f.Name):${linea}: globo sin traducción: `"$s`"")
+        }
+    }
+    if ($f.Name -eq 'app.c' -and $menusAyuda.Count) {
+        foreach ($m in [regex]::Matches($texto, '\badd_(?:item|cmd|popup|menu|check|radio)\s*\([^"\n;]*?"((?:[^"\\]|\\.)*)"')) {
+            $k = Clave-Menu $m.Groups[1].Value
+            if (-not $menusAyuda.ContainsKey($k)) {
+                $linea = ($texto.Substring(0, $m.Index) -split "`n").Count
+                $errores.Add("$($f.Directory.Name)/$($f.Name):${linea}: menú sin ayuda en ayuda.c: `"$k`"")
+            }
+        }
+    }
+}
+
+# ---------- tablas de fábrica (datos/fuente): gemelas _es y títulos ----------
+$datos = Join-Path $raiz 'datos\fuente'
 $titulos = @{}
-$rutaTit = Join-Path $datos 'columnas.csv'
+$aliasVistos = @{}
+$rutaTit = Join-Path $datos '_titles.csv'
 if (Test-Path $rutaTit) {
     foreach ($r in Import-Csv $rutaTit -Encoding utf8) {
-        $k = "$($r.tabla)|$($r.columna)"
-        if ($titulos.ContainsKey($k)) { $errores.Add("columnas.csv: título repetido para $($r.tabla).$($r.columna)") }
+        $k = "$($r.table)|$($r.column)"
+        if ($titulos.ContainsKey($k)) { $errores.Add("_titles.csv: título repetido para $($r.table).$($r.column)") }
         $titulos[$k] = 1
-        if (-not $r.titulo -or -not $r.titulo_en) { $errores.Add("columnas.csv: falta un título de $($r.tabla).$($r.columna)") }
+        if (-not $r.title -or -not $r.title_es) { $errores.Add("_titles.csv: falta un título de $($r.table).$($r.column)") }
+        if ($r.alias_es) {
+            $ka = "$($r.table)|$($r.alias_es)".ToLower()
+            if ($aliasVistos.ContainsKey($ka)) { $errores.Add("_titles.csv: nombre en español repetido en $($r.table): $($r.alias_es)") }
+            $aliasVistos[$ka] = 1
+        }
     }
-} else { $errores.Add('falta datos/columnas.csv') }
+} else { $errores.Add('falta datos/fuente/_titles.csv') }
 
 foreach ($f in Get-ChildItem $datos -Filter *.csv) {
     $tabla = $f.BaseName
+    if ($tabla -eq '_titles') { continue }
     $cab = @(((Get-Content $f.FullName -TotalCount 1 -Encoding utf8) -replace '^﻿', '').Split(',') | ForEach-Object { $_.Trim('"') })
-    if ($tabla -ne 'columnas') {   # una tabla de prueba o del usuario puede no tener títulos: sólo las del programa
-        $delPrograma = $titulos.ContainsKey("$tabla|")
-        if ($delPrograma) {
-            foreach ($c in $cab) { if (-not $titulos.ContainsKey("$tabla|$c")) { $errores.Add("columnas.csv: falta el título de $tabla.$c") } }
-        }
-    }
-    $gemelas = @($cab | Where-Object { $_ -like '*_en' -and $cab -contains $_.Substring(0, $_.Length - 3) })
+    if (-not $titulos.ContainsKey("$tabla|")) { $errores.Add("_titles.csv: falta el título de la tabla $tabla") }
+    foreach ($c in $cab) { if (-not $titulos.ContainsKey("$tabla|$c")) { $errores.Add("_titles.csv: falta el título de $tabla.$c") } }
+    $gemelas = @($cab | Where-Object { $_ -like '*_es' -and $cab -contains $_.Substring(0, $_.Length - 3) })
     if (-not $gemelas) { continue }
     $n = 1
     foreach ($r in Import-Csv $f.FullName -Encoding utf8) {
@@ -78,8 +118,8 @@ foreach ($f in Get-ChildItem $datos -Filter *.csv) {
             $base = $g.Substring(0, $g.Length - 3)
             $v = $r.$base
             if ($v -and -not $r.$g -and $v -notmatch '^[-+]?[0-9.]+([eE][-+]?\d+)?$') {
-                # en las tablas generadas, una gemela vacía es "igual que en español" sólo si así se escribe igual
-                if ($tabla -in 'elementos', 'particulas') { continue }
+                # en las tablas generadas, una gemela vacía es "igual que en inglés" sólo si así se escribe igual
+                if ($tabla -in 'elements', 'particles') { continue }
                 $errores.Add("${tabla}.csv fila ${n}: falta $g de `"$v`"")
             }
         }

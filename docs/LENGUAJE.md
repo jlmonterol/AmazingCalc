@@ -54,6 +54,45 @@ cambian cómo se muestra el resultado: `13°15'15"`, `16:15:20`, `5' 10 7/8"`, `
 | `fv(tasa, n, pago [, va [, tipo]])` | valor futuro |
 | `nper(tasa, pago, va [, vf [, tipo]])` | número de períodos |
 | `rate(n, pago, va [, vf [, tipo [, estimación]]])` | tasa por período |
+| `ipmt(tasa, período, n, va [, vf [, tipo]])` | parte de la cuota de un período que es interés |
+| `ppmt(tasa, período, n, va [, vf [, tipo]])` | parte de la cuota de un período que es capital (amortización) |
+| `cumipmt(tasa, n, va, inicio, fin [, tipo])` | interés pagado entre dos períodos |
+| `cumprinc(tasa, n, va, inicio, fin [, tipo])` | capital pagado entre dos períodos |
+| `effect(tasa_nominal, períodos_por_año)` | tasa efectiva anual: `effect(0.12, 12)` = 0.1268 |
+| `nominal(tasa_efectiva, períodos_por_año)` | tasa nominal anual |
+| `rri(n, va, vf)` | tasa de crecimiento por período equivalente |
+| `pduration(tasa, va, vf)` | períodos para que `va` llegue a `vf` |
+
+**Flujos de caja.** `f0` es el flujo del inicio (casi siempre la inversión, negativa) y
+`f1, f2...` los del final de cada período. Si se dan sólo las tasas (o nada, en `irr` y
+`payback`), se usan los datos del registro de estadística: `dat(-1000, 300, 400, 500)` y
+después `npv(0.1)` o `irr()`. Así funcionan las teclas **Dat**, **VPN**, **TIR** y **recup**
+del modo Finanzas.
+
+| Función | Calcula |
+|---|---|
+| `npv(tasa, f0, f1, ...)` | valor presente neto (VPN): `f0 + f1/(1+tasa) + f2/(1+tasa)² ...` |
+| `pvcf(tasa, f1, f2, ...)` | valor presente de un flujo de caja, con el primer flujo al final del período 1. Es la función VNA (NPV) de las hojas de cálculo |
+| `irr(f0, f1, ...)` | tasa interna de retorno (TIR): la tasa con la que el VPN es 0 |
+| `mirr(tasa_financiamiento, tasa_reinversión, f0, f1, ...)` | TIR modificada |
+| `payback(f0, f1, ...)` | período de recuperación de la inversión (con fracción del período) |
+| `dpayback(tasa, f0, f1, ...)` | período de recuperación con los flujos descontados |
+
+Ejemplo: `npv(0.1, -10000, 3000, 4200, 6800)` = 1307.29 e
+`irr(-70000, 12000, 15000, 18000, 21000, 26000)` = 0.0866 (8.66 %).
+
+**Depreciación**, con los nombres de las hojas de cálculo: costo, valor residual (de
+salvamento), vida útil en períodos y el período que se calcula.
+
+| Función | Método |
+|---|---|
+| `sln(costo, residual, vida)` (también `sld`) | línea recta: lo mismo cada período |
+| `ddb(costo, residual, vida, período [, factor])` | saldo doblemente decreciente (factor 2 si se omite); no baja del residual |
+| `syd(costo, residual, vida, período)` | suma de los dígitos de los años |
+| `db(costo, residual, vida, período [, meses])` | saldo fijo decreciente (meses del primer año, 12 si se omite) |
+
+Ejemplo: `sln(30000, 7500, 10)` = 2250, `ddb(2400, 300, 10, 1)` = 480,
+`syd(30000, 7500, 10, 1)` = 4090.91.
 
 ### Números complejos
 
@@ -163,14 +202,14 @@ end
 | Redondeo | `abs floor ceil round(x) round(x, decimales) trunc frac sign mod` |
 | Varias | `hypot gcd lcm xor rand() rand(a, b)` |
 | Estadística | `dat clrdat count sum sumsq avg geomean median min max var varp stdev stdevp` |
-| Finanzas | `pmt pv fv nper rate` |
+| Finanzas | `pmt pv fv nper rate ipmt ppmt cumipmt cumprinc effect nominal rri pduration npv pvcf irr mirr payback dpayback sln sld ddb syd db` |
 | Complejos | `cplx real imag arg conj polar` |
 | Matrices | `det inv trans trace rows cols norm ident zeros dot cross solve` |
 | Combinatoria | `fact nPr nCr gamma` |
 | Texto | `print(...) str(x) num(texto) len(texto) type(x)` |
 | Sexagesimal, IP, romanos | `dms(g, m, s) hms(h, m, s) ip(a, b, c, d) romano(x)` |
 | Fechas | `dias_entre sumar_dias sumar_meses dia_semana hoy`, y en inglés `days_between add_days add_months weekday today` (ver abajo) |
-| Tablas (`datos/*.csv`) | `dato buscar buscar_fila filas columnas columna crear_tabla agregar poner borrar_fila existe_tabla mostrar convertir constante`, y en inglés `cell_value lookup lookup_row table_rows table_columns column_name create_table add_row set_cell delete_row table_exists show_table convert constant` (ver [BASE_DE_DATOS.md](BASE_DE_DATOS.md)) |
+| Tablas (base de datos `datos/amazingcalc.db`) | `dato buscar buscar_fila filas columnas columna crear_tabla agregar poner borrar_fila existe_tabla mostrar convertir constante`, y en inglés `cell_value lookup lookup_row table_rows table_columns column_name create_table add_row set_cell delete_row table_exists show_table convert constant` (ver [BASE_DE_DATOS.md](BASE_DE_DATOS.md)) |
 
 ### Fechas
 

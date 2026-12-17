@@ -226,9 +226,14 @@ static void ok_file(const char *path, const char *want)
 }
 
 #define TDIR "build/test_datos"
+#ifndef FABRICA
+#define FABRICA "datos"   /* carpeta con la base de fábrica (el Makefile da build/.../fabrica) */
+#endif
 
 static void test_database(void)
 {
+    remove(TDIR "/amazingcalc.db");   /* empieza con una base vacía */
+    remove(TDIR "/amazingcalc.db-journal");
     remove(TDIR "/prueba.csv");
     remove(TDIR "/excel.csv");
     remove(TDIR "/sesion.ncp");
@@ -258,7 +263,9 @@ static void test_database(void)
     ok_err_msg(c, "filas(\"../secreto\")", "nombre de tabla inválido");
     ok_err_msg(c, "agregar(\"prueba\", 1, 2, 3, 4)", "tiene 3 columnas");
 
-    /* se guarda al terminar cada evaluación; "007" va entre comillas para seguir siendo texto */
+    /* se guarda en la base al terminar cada evaluación; al exportar, "007" va entre comillas para
+     * seguir siendo texto */
+    ok_val(c, "exportar_csv(\"prueba\", \"" TDIR "/prueba.csv\")", 3);
     ok_file(TDIR "/prueba.csv",
         "nombre,valor,codigo\n"
         "Agua,18.015,\"007\"\n"
@@ -277,15 +284,44 @@ static void test_database(void)
     ok_text(c, "dato(\"prueba\", 2, \"nombre\")", "Dice \"hola\"");
     ok_val(c, "existe_tabla(\"prueba\") + existe_tabla(\"nada\")", 1);
 
-    /* CSV al estilo de Excel en español: ';' y coma decimal */
+    /* importar un CSV al estilo de Excel en español (';' y coma decimal) y exportarlo igual */
     FILE *f = fopen(TDIR "/excel.csv", "wb");
     fputs("\xEF\xBB\xBFProducto;Precio;Nota\r\n\"Pan; integral\";1,25;\r\nLeche;0,99;\"oferta\"\r\n\r\n", f);
     fclose(f);
+    ok_val(c, "importar_csv(\"" TDIR "/excel.csv\", \"excel\")", 2);
+    ok_err_msg(c, "importar_csv(\"" TDIR "/excel.csv\", \"excel\")", "ya existe");
+    ok_err_msg(c, "importar_csv(\"" TDIR "/no_hay.csv\", \"otra\")", "no se pudo leer");
+    ok_err_msg(c, "importar_csv(\"" TDIR "/excel.csv\", \"_titles\")", "nombre de tabla inválido");
     ok_val(c, "filas(\"excel\")", 2);
     ok_val(c, "buscar(\"excel\", \"producto\", \"pan; integral\", \"precio\")", 1.25);
     ok_val(c, "dato(\"excel\", 2, 2) * 100", 99);
     ok_val(c, "poner(\"excel\", 1, \"Precio\", 1.5)", 1.5);
-    ok_file(TDIR "/excel.csv", "Producto;Precio;Nota\n\"Pan; integral\";1,5;\nLeche;0,99;oferta\n");
+    ok_val(c, "exportar_csv(\"excel\", \"" TDIR "/excel.csv\", \";\")", 2);
+    ok_file(TDIR "/excel.csv", "\xEF\xBB\xBFProducto;Precio;Nota\n\"Pan; integral\";1,5;\nLeche;0,99;oferta\n");
+    ok_val(c, "import_csv(\"" TDIR "/excel.csv\", \"excel\", 1)", 2);   /* reemplazar */
+    ok_err_msg(c, "exportar_csv(\"excel\", \"" TDIR "/x.csv\", \"|\")", "separador");
+
+    /* sql(): consultas de sólo lectura sobre la base */
+    ok_val(c, "sql(\"SELECT count(*) FROM prueba\")", 2);
+    ok_val(c, "sql(\"SELECT sum(valor) FROM prueba WHERE valor > 1\")", 58.44);
+    ok_text(c, "sql(\"SELECT nombre FROM prueba ORDER BY valor LIMIT 1\")", "Dice \"hola\"");
+    ok_val(c, "sql(\"SELECT nombre, valor FROM prueba\")", 2);   /* varias celdas: muestra la tabla */
+    ok_err_msg(c, "sql(\"DELETE FROM prueba\")", "sólo se permiten consultas que leen");
+    ok_err_msg(c, "sql(\"DROP TABLE prueba\")", "sólo se permiten consultas que leen");
+    ok_err_msg(c, "sql(\"SELECT 1; DELETE FROM prueba\")", "una sola consulta");
+    ok_err_msg(c, "sql(\"SELECT * FROM nada\")", "no such table");
+    ok_val(c, "filas(\"prueba\")", 2);
+    {
+        char names[8][128], err[256];
+        int n = calc_table_list(c, names, 8);
+        total++;
+        if (n != 2 || strcmp(names[0], "excel") || strcmp(names[1], "prueba")) { fails++; printf("FALLA  calc_table_list: %d\n", n); }
+        total++;
+        if (calc_table_import_csv(c, TDIR "/excel.csv", "copia", 0, err, sizeof err) != 2 ||
+            !calc_table_export_csv(c, "copia", TDIR "/copia.csv", ',', err, sizeof err)) { fails++; printf("FALLA  importar/exportar API: %s\n", err); }
+        ok_file(TDIR "/copia.csv", "Producto,Precio,Nota\nPan; integral,1.5,\nLeche,0.99,oferta\n");
+        remove(TDIR "/copia.csv");
+    }
 
     /* sesión: funciones y memoria se guardan y se recuperan en otra instancia */
     calc_free(c);
@@ -307,9 +343,9 @@ static void test_database(void)
     ok_err_msg(c, "memo", "no definida");
     calc_free(c);
 
-    /* tabla periódica incluida con el programa */
+    /* tabla periódica incluida con el programa (base de fábrica) */
     c = calc_new();
-    calc_set_data_dir(c, "datos");
+    calc_set_data_dir(c, FABRICA);
     ok_val(c, "filas(\"elementos\")", 118);
     ok_val(c, "buscar(\"elementos\", \"simbolo\", \"Fe\", \"masa\")", 55.845);
     ok_text(c, "dato(\"elementos\", 79, \"nombre\")", "Oro");
@@ -317,10 +353,14 @@ static void test_database(void)
     ok_val(c, "buscar(\"elementos\", \"simbolo\", \"O\", \"masa\") * 2 + buscar(\"elementos\", \"simbolo\", \"H\", \"masa\") * 4", 15.999 * 2 + 1.008 * 4);
     ok_val(c, "n = 0\nfor z = 1 to filas(\"elementos\")\n if dato(\"elementos\", z, \"categoria\") == \"gas noble\" then n = n + 1 end\nend\nn", 6);
 
-    /* tablas bilingües: títulos, gemelas _en, nombres de tabla y funciones en inglés */
+    /* tablas bilingües: títulos, gemelas _es, nombres en español de la 1.1, funciones en inglés */
     ok_val(c, "lookup(\"elements\", \"symbol\", \"Fe\", \"atomic mass (u)\")", 55.845);
-    ok_text(c, "cell_value(\"elements\", 79, \"name\")", "Gold");          /* título inglés -> nombre_en */
-    ok_text(c, "dato(\"elementos\", 79, \"nombre\")", "Oro");                /* la clave sigue igual */
+    ok_text(c, "cell_value(\"elements\", 79, \"name\")", "Gold");          /* columna name (inglés) */
+    ok_text(c, "dato(\"elementos\", 79, \"nombre\")", "Oro");                /* nombre de la 1.1 -> name_es */
+    ok_text(c, "dato(\"elementos\", 79, \"nombre_en\")", "Gold");            /* nombre_en de la 1.1 -> name */
+    ok_text(c, "dato(\"elementos\", 79, \"nombre (español)\")", "Oro");      /* título */
+    ok_val(c, "sql(\"SELECT number FROM elements WHERE name_es = 'Oro'\")", 79);
+    ok_val(c, "existe_tabla(\"alimentos\") + existe_tabla(\"foods\") + existe_tabla(\"comidas\")", 2);
     ok_val(c, "buscar(\"elementos\", \"nombre\", \"gold\", \"numero\")", 79);   /* busca también en la gemela */
     ok_val(c, "buscar(\"alimentos\", \"nombre\", \"Almonds\", \"kcal\") == buscar(\"foods\", \"food\", \"Almendras\", \"kcal\")", 1);
     ok_text(c, "dato(\"partículas\", 1, \"nombre\")", "electrón");          /* título con tilde */
@@ -344,7 +384,13 @@ static void test_database(void)
         char n[64];
         calc_table_cell_lang(c, "elementos", 78, 2, n, sizeof n);
         if (strcmp(b, "atomic mass (u)") != 0 || strcmp(n, "Gold") != 0) { fails++; printf("FALLA  idioma inglés en tablas (\"%s\", \"%s\")\n", b, n); }
+        int en_col = calc_table_lang_col(c, "elementos", 2);   /* en inglés se edita name */
         calc_set_language(CALC_LANG_ES);
+        total++;
+        int es_col = calc_table_lang_col(c, "elementos", 2);   /* en español, name_es */
+        char h[64] = "";
+        calc_table_header(c, "elementos", es_col, h, sizeof h);
+        if (en_col != 2 || strcmp(h, "name_es") != 0) { fails++; printf("FALLA  calc_table_lang_col (%d, \"%s\")\n", en_col, h); }
         total++;
         calc_table_title(c, "alimentos", -1, b, sizeof b);
         calc_table_cell_lang(c, "elementos", 78, 2, n, sizeof n);
@@ -405,8 +451,6 @@ static void test_table_edit(void)
  * títulos en los dos idiomas, cambios hechos por otro programa y descartar lo cargado */
 static void test_table_editor(void)
 {
-    remove(TDIR "/editor.csv");
-    remove(TDIR "/columnas.csv");
     Calc *c = calc_new();
     calc_set_data_dir(c, TDIR);
     char err[256] = "", buf[64];
@@ -416,6 +460,8 @@ static void test_table_editor(void)
     if (calc_table_create(c, "editor", "x", err, sizeof err) || !err[0]) { fails++; printf("FALLA  crear tabla repetida\n"); }
     total++;
     if (calc_table_create(c, "mala tabla", "x", err, sizeof err)) { fails++; printf("FALLA  crear tabla con nombre inválido\n"); }
+    total++;
+    if (calc_table_create(c, "_interna", "x", err, sizeof err)) { fails++; printf("FALLA  crear tabla con nombre reservado\n"); }
     total++;
     if (calc_table_add_column(c, "editor", "A", err, sizeof err) >= 0) { fails++; printf("FALLA  columna repetida aceptada\n"); }
     int j = calc_table_add_column(c, "editor", "nota", err, sizeof err);
@@ -437,12 +483,17 @@ static void test_table_editor(void)
         !calc_table_set_title(c, "editor", "nota", "nota", "note", err, sizeof err)) { fails++; printf("FALLA  títulos: %s\n", err); }
     calc_reload_tables(c);
     ok_text(c, "dato(\"test editor\", 1, \"note\")", "primera");
-    /* otro programa cambia el archivo: se nota y, al descartar, se lee de nuevo */
+    /* otro AmazingCalc abierto cambia la tabla: se nota y, al descartar, se lee de nuevo */
     calc_table_size(c, "editor", NULL, NULL, err, sizeof err);
-    FILE *f = fopen(TDIR "/editor.csv", "wb");
-    if (f) { fputs("a,b,nota\n1,2,externa,\n", f); fclose(f); }
+    {
+        Calc *c2 = calc_new();
+        calc_set_data_dir(c2, TDIR);
+        ok_val(c2, "borrar_fila(\"editor\", 2) + poner(\"editor\", 1, \"a\", 1) + poner(\"editor\", 1, \"b\", 2)", 4);
+        ok_text(c2, "poner(\"editor\", 1, \"nota\", \"externa\")", "externa");
+        calc_free(c2);
+    }
     total++;
-    if (!calc_table_changed_on_disk(c, "editor")) { fails++; printf("FALLA  no se notó el cambio del archivo\n"); }
+    if (!calc_table_changed_on_disk(c, "editor")) { fails++; printf("FALLA  no se notó el cambio de la tabla\n"); }
     /* quedarse con lo cargado: ese cambio deja de avisar */
     calc_table_keep_loaded(c, "editor");
     total++;
@@ -453,8 +504,137 @@ static void test_table_editor(void)
     total++;
     if (!calc_table_cell_exact(c, "editor", 0, 0, buf, sizeof buf) || strcmp(buf, "1") != 0) { fails++; printf("FALLA  tabla releída\n"); }
     calc_free(c);
-    remove(TDIR "/editor.csv");
-    remove(TDIR "/columnas.csv");
+}
+
+/* ---------- migración desde la 1.1 y base de fábrica ---------- */
+
+#define MDIR "build/test_mig"
+
+static void put_file(const char *path, const char *text)
+{
+    FILE *f = fopen(path, "wb");
+    if (f) { fputs(text, f); fclose(f); }
+}
+
+static int file_exists(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+    if (f) fclose(f);
+    return f != NULL;
+}
+
+static void check(int cond, const char *what);
+
+static void copy_text(const char *from, const char *to)
+{
+    FILE *a = fopen(from, "rb"), *b = a ? fopen(to, "wb") : NULL;
+    char buf[8192];
+    size_t n;
+    while (a && b && (n = fread(buf, 1, sizeof buf, a)) > 0) fwrite(buf, 1, n, b);
+    if (b) fclose(b);
+    if (a) fclose(a);
+}
+
+static void test_migration(void)
+{
+#ifdef _WIN32
+    system("attrib -r /s build\\test_mig\\* >nul 2>&1 & rmdir /s /q build\\test_mig >nul 2>&1 & mkdir build\\test_mig");
+#else
+    if (system("rm -rf build/test_mig; mkdir -p build/test_mig") != 0) { /* se comprueba después */ }
+#endif
+    char err[600];
+    check(calc_install_default(FABRICA "/amazingcalc.db", MDIR, err, sizeof err), "calc_install_default");
+    /* carpeta de la 1.1: unidades sin cambios, constantes con un cambio y una fila nueva, una tabla
+     * propia con ';' y coma decimal, sus títulos y la configuración */
+    copy_text("tests/datos_1_1/unidades.csv", MDIR "/unidades.csv");
+    put_file(MDIR "/constantes.csv",
+             "simbolo,nombre,valor,unidad,grupo,nombre_en,grupo_en\r\n"
+             "h,constante de Planck,7,J·s,Universales,Planck constant,Universal\r\n"
+             "mia,mi constante,42,,Propias,my constant,Own\r\n");
+    put_file(MDIR "/gastos.csv", "\xEF\xBB\xBF" "concepto;monto\r\nPan;2,5\r\nLeche;1,25\r\n");
+    put_file(MDIR "/columnas.csv", "tabla,columna,titulo,titulo_en\ngastos,,mis gastos,my expenses\ngastos,monto,valor pagado,amount paid\n");
+    put_file(MDIR "/ventana.ini", "x=10\nidioma=0\ntema=1\natajo.tablas=Ctrl+T\n");
+    put_file(MDIR "/sesion.ncp", "memo = 5\n");
+
+    Calc *c = calc_new();
+    calc_set_data_dir(c, MDIR);
+    static char rep[8192];
+    int m = calc_migrate(c, rep, sizeof rep);
+    check(m == 1, "calc_migrate devuelve 1");
+    if (m != 1) printf("  informe: %s\n", rep);
+    check(strstr(rep, "unidades.csv: sin cambios") != NULL, "informe: unidades sin cambios");
+    check(strstr(rep, "constantes.csv: se conservan sus cambios en la tabla constants (1 celdas cambiadas, 1 filas nuevas") != NULL, "informe: constantes combinadas");
+    check(strstr(rep, "gastos.csv: tabla propia copiada como gastos (2 filas)") != NULL, "informe: tabla propia");
+    check(strstr(rep, "ventana.ini: configuración (4 valores)") != NULL, "informe: configuración");
+    ok_val(c, "constante(\"h\")", 7);                       /* el cambio del usuario se conserva */
+    ok_val(c, "constante(\"mia\") + constante(\"my constant\")", 84);
+    ok_val(c, "constante(\"c\")", 299792458);                /* lo demás, de fábrica */
+    ok_val(c, "dato(\"mis gastos\", 1, \"amount paid\") + dato(\"gastos\", 2, \"monto\")", 3.75);
+    ok_val(c, "convertir(1, \"km\", \"m\")", 1000);
+    char *set = calc_settings_get(c);
+    check(set && strstr(set, "idioma=0\n") && strstr(set, "atajo.tablas=Ctrl+T\n") && !strstr(set, "_migracion"), "configuración en la base");
+    free(set);
+    check(!file_exists(MDIR "/constantes.csv") && !file_exists(MDIR "/ventana.ini") && file_exists(MDIR "/sesion.ncp"), "archivos de la 1.1 movidos (sesion.ncp se queda)");
+    check(file_exists(MDIR "/respaldo-1.1/constantes.csv") && file_exists(MDIR "/respaldo-1.1/ventana.ini") &&
+          file_exists(MDIR "/respaldo-1.1/LEEME.txt") && file_exists(MDIR "/respaldo-1.1/amazingcalc-antes.db"), "respaldo-1.1 completo");
+    check(calc_migrate(c, rep, sizeof rep) == 0, "segunda vez: nada que migrar");
+    put_file(MDIR "/nueva.csv", "a\n1\n");
+    check(calc_migrate(c, rep, sizeof rep) == 0 && file_exists(MDIR "/nueva.csv"), "un .csv nuevo no se migra después");
+    remove(MDIR "/nueva.csv");
+
+    /* la configuración de las interfaces: se reemplaza entera y las claves internas no se tocan */
+    check(calc_settings_put(c, "idioma=1\ntema=2\n_x=1\n", err, sizeof err), "calc_settings_put");
+    set = calc_settings_get(c);
+    check(set && !strcmp(set, "idioma=1\ntema=2\n"), "calc_settings_get");
+    free(set);
+    calc_settings_clear(c);
+    set = calc_settings_get(c);
+    check(set == NULL && calc_migrate(c, rep, sizeof rep) == 0, "calc_settings_clear conserva la marca de migración");
+    free(set);
+
+    /* restaurar las tablas de fábrica: las propias y la configuración se conservan */
+    calc_settings_put(c, "idioma=0\n", err, sizeof err);
+    ok_val(c, "poner(\"units\", 1, \"factor\", 99)", 99);
+    check(calc_db_restore(c, "constantes", rep, sizeof rep) && strstr(rep, "1 tablas de fábrica: constants"), "restaurar una tabla");
+    ok_val(c, "constante(\"h\")", 6.62607015e-34);
+    ok_val(c, "dato(\"units\", 1, \"factor\")", 99);         /* las demás no se tocaron */
+    check(!calc_db_restore(c, "gastos", rep, sizeof rep) && strstr(rep, "no es una tabla de fábrica"), "gastos no es de fábrica");
+    check(calc_db_restore(c, NULL, rep, sizeof rep) && strstr(rep, "6 tablas de fábrica") && strstr(rep, "respaldos"), "restaurar todas");
+    ok_val(c, "dato(\"units\", 1, \"factor\")", 1);       /* units restaurada */
+    ok_val(c, "filas(\"gastos\")", 2);
+    ok_text(c, "dato(\"mis gastos\", 1, \"concepto\")", "Pan");
+    set = calc_settings_get(c);
+    check(set && !strcmp(set, "idioma=0\n"), "la configuración se conserva al restaurar");
+    free(set);
+
+    /* base dañada: se reemplaza entera por la de fábrica */
+    calc_free(c);
+    put_file(MDIR "/amazingcalc.db", "esto no es una base de datos SQLite, sólo texto que la daña por completo........................................");
+    c = calc_new();
+    calc_set_data_dir(c, MDIR);
+    check(calc_db_restore(c, NULL, rep, sizeof rep) && strstr(rep, "dañada"), "base dañada reemplazada");
+    ok_val(c, "constante(\"h\")", 6.62607015e-34);
+
+    /* sin base: se crea a partir de la de fábrica */
+    calc_free(c);
+    remove(MDIR "/amazingcalc.db");
+    c = calc_new();
+    calc_set_data_dir(c, MDIR);
+    check(calc_migrate(c, rep, sizeof rep) == 0 && file_exists(MDIR "/amazingcalc.db"), "base creada desde la de fábrica");
+    ok_val(c, "filas(\"elements\")", 118);
+
+    /* si un archivo no se puede pasar, no se toca nada */
+    calc_free(c);
+    remove(MDIR "/amazingcalc.db");
+    put_file(MDIR "/malo.csv", "a,b\n1,2,3\n");
+    put_file(MDIR "/bueno.csv", "x\n1\n");
+    c = calc_new();
+    calc_set_data_dir(c, MDIR);
+    check(calc_migrate(c, rep, sizeof rep) == -1 && strstr(rep, "no se tocaron"), "migración fallida");
+    check(file_exists(MDIR "/malo.csv") && file_exists(MDIR "/bueno.csv"), "los archivos siguen en su lugar");
+    check(!file_exists(MDIR "/respaldo-1.1-2/amazingcalc-antes.db"), "sin respaldo a medias");
+    ok_val(c, "existe_tabla(\"bueno\")", 0);
+    calc_free(c);
 }
 
 static void ok_fmt(Calc *c, double v, const char *want)
@@ -632,6 +812,52 @@ static void test_fractions_stats_finance(void)
     ok_val(c, "round(pmt(0.01, 12, 1000, 0, 1), 4)", -87.9691);   /* = pago al final / 1.01 */
     ok_err(c, "pmt(0.01, 12, 1000, 0, 2)");
     ok_err(c, "nper(0.1, -50, 1000)");                /* el pago no cubre el interés */
+
+    /* flujos de caja, depreciación y préstamos (ejemplos de la ayuda de las hojas de cálculo) */
+    ok_val(c, "round(pvcf(0.1, -10000, 3000, 4200, 6800), 2)", 1188.44);   /* = VNA / NPV de Excel */
+    ok_val(c, "round(npv(0.1, -10000, 3000, 4200, 6800), 2)", 1307.29);   /* f0 sin descontar */
+    ok_val(c, "npv(0, -100, 60, 60)", 20);
+    ok_val(c, "round(irr(-70000, 12000, 15000, 18000, 21000), 6)", -0.021245);
+    ok_val(c, "round(irr(-70000, 12000, 15000, 18000, 21000, 26000), 6)", 0.086631);
+    ok_val(c, "round(npv(irr(-100, 30, 40, 50, 20), -100, 30, 40, 50, 20), 9)", 0);
+    ok_val(c, "round(irr(-1000, 3000, -2100), 6)", 0.112702);           /* dos tasas (11 % y 89 %): la más cercana a 10 % */
+    ok_err(c, "irr(100, 200)");                                           /* sin flujos negativos */
+    ok_val(c, "round(mirr(0.1, 0.12, -120000, 39000, 30000, 21000, 37000, 46000), 6)", 0.126094);
+    ok_val(c, "payback(-1000, 300, 400, 500)", 2.6);
+    ok_val(c, "round(dpayback(0.1, -1000, 500, 500, 500), 4)", 2.352);
+    ok_err(c, "payback(-1000, 100, 100)");
+    ok_val(c, "dat(-10000, 3000, 4200, 6800)", 4);                         /* flujos desde el registro */
+    ok_val(c, "round(npv(0.1), 2)", 1307.29);
+    ok_val(c, "round(pvcf(0.1), 2)", 1188.44);
+    ok_val(c, "round(irr(), 6)", 0.163406);
+    ok_val(c, "clrdat()", 0);
+    ok_err(c, "irr()");
+    ok_val(c, "sln(30000, 7500, 10)", 2250);
+    ok_val(c, "sld(30000, 7500, 10)", 2250);
+    ok_val(c, "round(syd(30000, 7500, 10, 1), 2)", 4090.91);
+    ok_val(c, "round(syd(30000, 7500, 10, 10), 2)", 409.09);
+    ok_val(c, "round(ddb(2400, 300, 10*365, 1), 2)", 1.32);
+    ok_val(c, "ddb(2400, 300, 120, 1)", 40);
+    ok_val(c, "ddb(2400, 300, 10, 1)", 480);
+    ok_val(c, "ddb(2400, 300, 10, 2, 1.5)", 306);
+    ok_val(c, "round(ddb(2400, 300, 10, 10), 2)", 22.12);
+    ok_err(c, "ddb(2400, 300, 10, 11)");
+    ok_val(c, "round(db(1000000, 100000, 6, 1, 7), 2)", 186083.33);
+    ok_val(c, "round(db(1000000, 100000, 6, 2, 7), 2)", 259639.42);
+    ok_val(c, "round(db(1000000, 100000, 6, 7, 7), 2)", 15845.10);
+    ok_val(c, "round(ipmt(0.1/12, 1, 36, 8000), 2)", -66.67);
+    ok_val(c, "round(ipmt(0.1, 3, 3, 8000), 2)", -292.45);
+    ok_val(c, "round(ppmt(0.1/12, 1, 24, 2000), 2)", -75.62);
+    ok_val(c, "round(ppmt(0.08, 10, 10, 200000), 2)", -27598.05);
+    ok_val(c, "round(ipmt(0.1, 2, 3, 8000) + ppmt(0.1, 2, 3, 8000) - pmt(0.1, 3, 8000), 9)", 0);
+    ok_val(c, "ipmt(0.1, 1, 3, 8000, 0, 1)", 0);
+    ok_val(c, "round(cumipmt(0.09/12, 360, 125000, 13, 24), 2)", -11135.23);
+    ok_val(c, "round(cumipmt(0.09/12, 360, 125000, 1, 1), 2)", -937.5);
+    ok_val(c, "round(cumprinc(0.09/12, 360, 125000, 13, 24), 4)", -934.1071);
+    ok_val(c, "round(effect(0.0525, 4), 6)", 0.053543);
+    ok_val(c, "round(nominal(0.053543, 4), 6)", 0.0525);
+    ok_val(c, "round(rri(96, 10000, 11000), 7)", 0.0009933);
+    ok_val(c, "round(pduration(0.025, 2000, 2200), 2)", 3.86);
     calc_free(c);
 }
 
@@ -711,7 +937,7 @@ static void test_complex_matrix(void)
 static void test_units(void)
 {
     Calc *c = calc_new();
-    calc_set_data_dir(c, "datos");
+    calc_set_data_dir(c, FABRICA);
     ok_val(c, "convertir(1, \"km\", \"m\")", 1000);
     ok_val(c, "convertir(1, \"mi\", \"km\")", 1.609344);
     ok_val(c, "convertir(12, \"in\", \"ft\")", 1);
@@ -846,6 +1072,12 @@ static void test_dates_graphs(void)
     calc_eval(c, "loop(n) = loop(n)", NULL, err, sizeof err);
     check(f && !calc_fn_eval(c, f, 1, &yv), "gráfica: recursión infinita");
     calc_fn_free(f);
+    calc_set_word(c, 32, 1);   /* modo entero de la calculadora: la gráfica sigue en decimal */
+    f = calc_fn_compile(c, "2*sin(x - pi/4) + 1", ANG_RAD, err, sizeof err);
+    check(f && calc_fn_eval(c, f, 3 * 3.14159265358979323846 / 4, &yv) && fabs(yv - 3) < 1e-12, "gráfica: modo entero");
+    calc_fn_free(f);
+    int sg; check(calc_get_word(c, &sg) == 32 && sg, "gráfica: el modo entero sigue igual");
+    calc_set_word(c, 0, 0);
     calc_free(c);
 }
 
@@ -1017,6 +1249,7 @@ int main(void)
     test_table_edit();
     test_save_data();
     test_table_editor();
+    test_migration();
     test_logic();
 
     /* errores */

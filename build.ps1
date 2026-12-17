@@ -1,4 +1,4 @@
-# build.ps1 — compila en Windows con WinLibs (GCC).
+﻿# build.ps1 — compila en Windows con WinLibs (GCC).
 #   .\build.ps1                consola  -> build\ncalc.exe
 #   .\build.ps1 gui            calculadora con ventanas -> build\AmazingCalc.exe
 #   .\build.ps1 test           pruebas del motor y revisión de traducciones (herramientas\revisar_textos.ps1)
@@ -18,9 +18,9 @@ $env:Path = "$gccRoot\bin;" + $env:Path
 $ld = "EXTRA_LDFLAGS=-B$($gccRoot -replace '\\','/')/x86_64-w64-mingw32/lib/"
 
 # Versión portátil: la calculadora usa la carpeta datos\ que tiene al lado (y guarda ahí la sesión
-# y la configuración). Sólo lleva las tablas .csv, no la sesión ni la configuración de quien la
-# compila. Si la carpeta ya existe, se actualizan los programas y se agregan las tablas que falten,
-# sin pisar las que se hayan cambiado.
+# y la configuración). Sólo lleva la base de datos de fábrica (amazingcalc_default.db, de sólo
+# lectura), no la sesión, la base ni la configuración de quien la compila. Si la carpeta ya existe,
+# se actualizan los programas y la base de fábrica; amazingcalc.db (la del usuario) no se toca.
 if ($Target -eq "version-final") {
     & mingw32-make all gui $ld
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -33,16 +33,13 @@ if ($Target -eq "version-final") {
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
     Copy-Item "$PSScriptRoot\src\gui\win32\LEEME.txt" $dist -Force
-    # los ejemplos son del programa: siempre se actualizan. Las tablas pueden tener cambios del
-    # usuario: sólo se copian las que faltan, y se avisa de las que son distintas
+    # los ejemplos son del programa: siempre se actualizan. La base de datos puede tener cambios
+    # del usuario: sólo se copia la de fábrica si falta (la 1.2 migra las tablas .csv de la 1.1)
     Copy-Item "$PSScriptRoot\ejemplos\*.ncp" "$dist\ejemplos" -Force
-    foreach ($f in Get-ChildItem "$PSScriptRoot\datos\*.csv") {
-        $to = "$dist\datos\$($f.Name)"
-        if (-not (Test-Path $to)) { Copy-Item $f.FullName $to }
-        elseif ((Get-FileHash $f.FullName).Hash -ne (Get-FileHash $to).Hash) {
-            Write-Output "Aviso: datos\$($f.Name) de VersionFinalWindows es distinta de la del proyecto y no se reemplaza (puede tener cambios del usuario; bórrela para poner la del proyecto)"
-        }
-    }
+    # la copia de fábrica (de sólo lectura) siempre se renueva; amazingcalc.db, la del usuario, no se toca:
+    # el programa la crea a partir de la de fábrica la primera vez y pasa a ella los datos de la 1.1
+    & "$PSScriptRoot\build\ncalc.exe" --instalar-fabrica "$PSScriptRoot\build\fabrica\amazingcalc.db" "$dist\datos"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Output "Lista: $dist (se puede mover o copiar entera)"
     exit 0
 }

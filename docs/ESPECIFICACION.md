@@ -81,6 +81,9 @@ Estado: ✅ hecho en el motor · ⏳ pendiente
 |---|---|
 | Tasas de interés e impuestos | ✅ (porcentajes con la tecla %) |
 | Pago de ahorro, pago de préstamo, interés, plazo, plazo de anualidad, valor presente/futuro | ✅ (`pmt`, `rate`, `nper`, `pv`, `fv`) |
+| Interés y capital de cada cuota y acumulados, tasa efectiva y nominal, crecimiento y duración | ✅ (`ipmt`, `ppmt`, `cumipmt`, `cumprinc`, `effect`, `nominal`, `rri`, `pduration`) (1.2) |
+| Flujos de caja: VPN, valor presente del flujo, TIR, TIR modificada, período de recuperación simple y descontado | ✅ (`npv`, `pvcf`, `irr`, `mirr`, `payback`, `dpayback`; flujos como argumentos o con Dat) (1.2) |
+| Depreciación: línea recta, saldo doblemente decreciente, suma de dígitos, saldo fijo decreciente | ✅ (`sln`/`sld`, `ddb`, `syd`, `db`) (1.2) |
 
 ### 2.7 Base de datos científica
 | Función | Estado |
@@ -90,7 +93,7 @@ Estado: ✅ hecho en el motor · ⏳ pendiente
 | Propiedades de materiales | ⏳ |
 | Tabla periódica (118 elementos, tabla `elementos`) | ✅ datos, ventana gráfica (Ctrl+P) y ficha de cada elemento |
 | Partículas elementales (51, PDG 2024, tabla `particulas`) | ✅ diagrama por secciones, antipartículas y ficha de cada partícula |
-| Calculadora nutricional: 73 alimentos y 84 medidas caseras (USDA), tablas `alimentos` y `porciones`, ventana Ctrl+N con plato y totales (función propia, no está en Calc98) | ✅ |
+| Calculadora nutricional: 523 alimentos (Colombia, Latinoamérica y el mundo) y 700 medidas caseras (USDA SR Legacy y FNDDS), tablas `alimentos` y `porciones`, ventana Ctrl+N con plato y totales (función propia, no está en Calc98) | ✅ |
 | Vitaminas y minerales de cada alimento y del plato (22 nutrientes, USDA SR Legacy), con % del valor diario (FDA) y enlace a la fuente | ✅ |
 | Calorías y proteína (Ctrl+G): metabolismo basal (Mifflin-St Jeor, Harris-Benedict revisada y original, Katch-McArdle), gasto diario con 5 factores de actividad, objetivos para bajar o subir de peso, proteína por kilo según la actividad y reparto de las calorías; enlazada con la calculadora nutricional (función propia) | ✅ |
 
@@ -114,6 +117,7 @@ Estado: ✅ hecho en el motor · ⏳ pendiente
 | Teclado horizontal (funciones a la izquierda, teclas principales a la derecha; Ctrl+Mayús+H) | ✅ |
 | Idioma de la interfaz y de los mensajes: español e inglés (Herramientas > Opciones; `:idioma` en la consola) | ✅ |
 | Temas Claro, Oscuro y Ámbar en todas las ventanas | ✅ |
+| Ayuda al pasar el ratón: globo (qué hace, sintaxis, ejemplo, Shift, RPN) y barra de estado en teclas, menús y ventanas secundarias; Opciones > Ayuda con 4 opciones (versión 1.2; textos en `gui/common/ayuda.c`) | ✅ Windows, ⏳ Linux |
 
 ## 3. Funciones nuevas: programabilidad
 
@@ -131,7 +135,8 @@ Estado: ✅ hecho en el motor · ⏳ pendiente
 | Protección contra bucles infinitos y cancelación | ✅ |
 | Programas en archivos (`.ncp`), `:load` en la consola | ✅ |
 | Sesión: funciones y memoria se guardan al salir y se cargan al iniciar | ✅ |
-| Base de datos de tablas CSV con consultas desde el lenguaje (ver [BASE_DE_DATOS.md](BASE_DE_DATOS.md)) | ✅ |
+| Base de datos SQLite (1.2) con consultas desde el lenguaje y `sql()` de sólo lectura, importar y exportar CSV, migración desde la 1.1, copia de fábrica para restaurar y copias de seguridad (ver [BASE_DE_DATOS.md](BASE_DE_DATOS.md)) | ✅ |
+| Ventana Tablas: búsqueda, filtro por columna, orden, varias filas, deshacer y rehacer, copiar y pegar con Excel, restaurar filas o tablas de fábrica, renombrar, duplicar y borrar tablas propias (1.2) | ✅ |
 | Editor de tablas en el visor: celdas, filas, columnas, tabla nueva, deshacer, guardado al momento, convivencia con Excel (función propia, no está en Calc98) | ✅ |
 | Grabación de secuencias de teclas como programa | ⏳ |
 | Editor de programas en la GUI (F5, sangría automática, marca la línea con error) | ✅ |

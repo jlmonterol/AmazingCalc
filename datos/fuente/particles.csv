@@ -1,0 +1,52 @@
+symbol,notation,name,name_es,type,type_es,generation,mass_MeV,charge,spin,lifetime_s,magnetic_moment,moment_unit,edm_e_cm,antiparticle,quarks,note,note_es,lifetime_s_es
+e,e⁻,electron,electrón,lepton,leptón,1,0.51099895,-1,1/2,stable,-1.00115965218,eħ/2m,< 4.1e-30,e⁺,,,,estable
+mu,μ⁻,muon,muon,lepton,leptón,2,105.6583755,-1,1/2,2.1969811e-6,-1.00116592059,eħ/2m,< 1.8e-19,μ⁺,,,,2.1969811e-6
+tau,τ⁻,tau,tau,lepton,leptón,3,1776.93,-1,1/2,2.903e-13,,,,τ⁺,,,,2.903e-13
+nue,νe,electron neutrino,neutrino electrónico,lepton,leptón,1,,0,1/2,stable,,,,ν̄e,,"mass < 0.8 eV (direct limit, tritium decay)","masa < 0.8 eV (límite directo, desintegración del tritio)",estable
+numu,νμ,muon neutrino,neutrino muónico,lepton,leptón,2,,0,1/2,stable,,,,ν̄μ,,very small mass (neutrino oscillations),masa muy pequeña (oscilaciones de neutrinos),estable
+nutau,ντ,tau neutrino,neutrino tauónico,lepton,leptón,3,,0,1/2,stable,,,,ν̄τ,,very small mass (neutrino oscillations),masa muy pequeña (oscilaciones de neutrinos),estable
+u,u,up quark,quark arriba (up),quark,quark,1,2.16,+2/3,1/2,,,,,ū,,MS-bar mass at 2 GeV; confined in hadrons,masa MS-bar a 2 GeV; confinado en hadrones,
+d,d,down quark,quark abajo (down),quark,quark,1,4.70,-1/3,1/2,,,,,d̄,,MS-bar mass at 2 GeV; confined in hadrons,masa MS-bar a 2 GeV; confinado en hadrones,
+s,s,strange quark,quark extraño (strange),quark,quark,2,93.5,-1/3,1/2,,,,,s̄,,MS-bar mass at 2 GeV; confined in hadrons,masa MS-bar a 2 GeV; confinado en hadrones,
+c,c,charm quark,quark encanto (charm),quark,quark,2,1273.0,+2/3,1/2,,,,,c̄,,MS-bar mass m(m); confined in hadrons,masa MS-bar m(m); confinado en hadrones,
+b,b,bottom quark,quark fondo (bottom),quark,quark,3,4183,-1/3,1/2,,,,,b̄,,MS-bar mass m(m); confined in hadrons,masa MS-bar m(m); confinado en hadrones,
+t,t,top quark,quark cima (top),quark,quark,3,172570,+2/3,1/2,,,,,t̄,,mass from direct measurements; decays before forming hadrons,masa de medidas directas; se desintegra antes de formar hadrones,
+gamma,γ,photon,fotón,gauge boson,bosón de gauge,,0,0,1,stable,,,,γ,,electromagnetic interaction; mass < 1e-18 eV,interacción electromagnética; masa < 1e-18 eV,estable
+g,g,gluon,gluón,gauge boson,bosón de gauge,,0,0,1,,,,,g,,strong interaction; confined,interacción fuerte; confinado,
+W,W⁺,W boson,bosón W,gauge boson,bosón de gauge,,80369.2,+1,1,3.157e-25,,,,W⁻,,weak interaction; Γ = 2.085 GeV,interacción débil; Γ = 2.085 GeV,3.157e-25
+Z,Z⁰,Z boson,bosón Z,gauge boson,bosón de gauge,,91188.0,0,1,2.638e-25,,,,Z⁰,,weak interaction; Γ = 2.4955 GeV,interacción débil; Γ = 2.4955 GeV,2.638e-25
+H,H⁰,Higgs boson,bosón de Higgs,scalar boson,bosón escalar,,125200,0,0,1.779e-22,,,,H⁰,,Γ = 3.7 MeV,Γ = 3.7 MeV,1.779e-22
+p,p,proton,protón,baryon,barión,,938.27208816,+1,1/2,stable,2.7928473446,μN,< 2.1e-25,p̄,uud,,,estable
+n,n,neutron,neutrón,baryon,barión,,939.5654205,0,1/2,878.4,-1.9130427,μN,< 1.8e-26,n̄,udd,lifetime of the free neutron,vida media del neutrón libre,878.4
+Lambda,Λ⁰,lambda,lambda,baryon,barión,,1115.683,0,1/2,2.617e-10,-0.613,μN,< 1.5e-16,Λ̄⁰,uds,,,2.617e-10
+Sigma+,Σ⁺,sigma plus,sigma más,baryon,barión,,1189.37,+1,1/2,8.018e-11,2.458,μN,,Σ̄⁻,uus,,,8.018e-11
+Sigma0,Σ⁰,sigma zero,sigma cero,baryon,barión,,1192.642,0,1/2,7.4e-20,,,,Σ̄⁰,uds,decays to Λ γ,se desintegra en Λ γ,7.4e-20
+Sigma-,Σ⁻,sigma minus,sigma menos,baryon,barión,,1197.449,-1,1/2,1.479e-10,-1.160,μN,,Σ̄⁺,dds,,,1.479e-10
+Xi0,Ξ⁰,xi zero,xi cero,baryon,barión,,1314.86,0,1/2,2.90e-10,-1.250,μN,,Ξ̄⁰,uss,,,2.90e-10
+Xi-,Ξ⁻,xi minus,xi menos,baryon,barión,,1321.71,-1,1/2,1.639e-10,-0.6507,μN,,Ξ̄⁺,dss,,,1.639e-10
+Omega-,Ω⁻,omega minus,omega menos,baryon,barión,,1672.45,-1,3/2,8.21e-11,-2.02,μN,,Ω̄⁺,sss,,,8.21e-11
+Delta++,Δ⁺⁺,delta plus plus,delta doble más,baryon,barión,,1232,+2,3/2,5.626e-24,,,,Δ̄⁻⁻,uuu,Δ(1232) resonance: approximate Breit-Wigner mass and width,resonancia Δ(1232): masa y anchura de Breit-Wigner aproximadas,5.626e-24
+Delta+,Δ⁺,delta plus,delta más,baryon,barión,,1232,+1,3/2,5.626e-24,,,,Δ̄⁻,uud,Δ(1232) resonance: approximate Breit-Wigner mass and width,resonancia Δ(1232): masa y anchura de Breit-Wigner aproximadas,5.626e-24
+Delta0,Δ⁰,delta zero,delta cero,baryon,barión,,1232,0,3/2,5.626e-24,,,,Δ̄⁰,udd,Δ(1232) resonance: approximate Breit-Wigner mass and width,resonancia Δ(1232): masa y anchura de Breit-Wigner aproximadas,5.626e-24
+Delta-,Δ⁻,delta minus,delta menos,baryon,barión,,1232,-1,3/2,5.626e-24,,,,Δ̄⁺,ddd,Δ(1232) resonance: approximate Breit-Wigner mass and width,resonancia Δ(1232): masa y anchura de Breit-Wigner aproximadas,5.626e-24
+Lambdac+,Λc⁺,lambda c,lambda c,baryon,barión,,2286.46,+1,1/2,2.026e-13,,,,Λ̄c⁻,udc,charmed baryon,barión con encanto,2.026e-13
+pi+,π⁺,charged pion,pion cargado,meson,mesón,,139.57039,+1,0,2.6033e-8,,,,π⁻,ud̄,,,2.6033e-8
+pi0,π⁰,neutral pion,pion neutro,meson,mesón,,134.9768,0,0,8.43e-17,,,,π⁰,(uū − dd̄)/√2,,,8.43e-17
+K+,K⁺,charged kaon,kaon cargado,meson,mesón,,493.677,+1,0,1.2380e-8,,,,K⁻,us̄,,,1.2380e-8
+K0,K⁰,neutral kaon,kaon neutro,meson,mesón,,497.611,0,0,,,,,K̄⁰,ds̄,observed as KS and KL,se observa como KS y KL,
+KS,K⁰S,K-short,kaon S (corto),meson,mesón,,497.611,0,0,8.954e-11,,,,K⁰S,,mixture of K⁰ and anti-K⁰,mezcla de K⁰ y anti-K⁰,8.954e-11
+KL,K⁰L,K-long,kaon L (largo),meson,mesón,,497.611,0,0,5.116e-8,,,,K⁰L,,mixture of K⁰ and anti-K⁰,mezcla de K⁰ y anti-K⁰,5.116e-8
+eta,η,eta,eta,meson,mesón,,547.862,0,0,5.025e-19,,,,η,,Γ = 1.31 keV,Γ = 1.31 keV,5.025e-19
+rho0,ρ⁰,rho zero,rho cero,meson,mesón,,775.26,0,1,4.465e-24,,,,ρ⁰,(uū − dd̄)/√2,ρ(770) resonance; Γ = 147.4 MeV,resonancia ρ(770); Γ = 147.4 MeV,4.465e-24
+omega,ω,omega,omega,meson,mesón,,782.66,0,1,7.583e-23,,,,ω,(uū + dd̄)/√2,ω(782); Γ = 8.68 MeV,ω(782); Γ = 8.68 MeV,7.583e-23
+etap,η′,eta prime,eta prima,meson,mesón,,957.78,0,0,3.501e-21,,,,η′,,η′(958); Γ = 0.188 MeV,η′(958); Γ = 0.188 MeV,3.501e-21
+phi,φ,phi,fi,meson,mesón,,1019.461,0,1,1.549e-22,,,,φ,ss̄,φ(1020); Γ = 4.249 MeV,φ(1020); Γ = 4.249 MeV,1.549e-22
+Kstar+,K*⁺,charged K*,kaon K* cargado,meson,mesón,,891.67,+1,1,1.281e-23,,,,K*⁻,us̄,K*(892); Γ = 51.4 MeV,K*(892); Γ = 51.4 MeV,1.281e-23
+D+,D⁺,charged D meson,mesón D cargado,meson,mesón,,1869.66,+1,0,1.033e-12,,,,D⁻,cd̄,charmed meson,mesón con encanto,1.033e-12
+D0,D⁰,neutral D meson,mesón D neutro,meson,mesón,,1864.84,0,0,4.103e-13,,,,D̄⁰,cū,charmed meson,mesón con encanto,4.103e-13
+Ds+,Ds⁺,Ds meson,mesón Ds,meson,mesón,,1968.35,+1,0,5.012e-13,,,,Ds⁻,cs̄,charmed strange meson,mesón con encanto y extrañeza,5.012e-13
+Jpsi,J/ψ,J/psi,J/psi,meson,mesón,,3096.900,0,1,7.108e-21,,,,J/ψ,cc̄,charmonium J/ψ(1S); Γ = 92.6 keV,charmonio J/ψ(1S); Γ = 92.6 keV,7.108e-21
+B+,B⁺,charged B meson,mesón B cargado,meson,mesón,,5279.41,+1,0,1.638e-12,,,,B⁻,ub̄,bottom meson,mesón con fondo,1.638e-12
+B0,B⁰,neutral B meson,mesón B neutro,meson,mesón,,5279.72,0,0,1.517e-12,,,,B̄⁰,db̄,bottom meson,mesón con fondo,1.517e-12
+Bs0,Bs⁰,Bs meson,mesón Bs,meson,mesón,,5366.93,0,0,1.520e-12,,,,B̄s⁰,sb̄,bottom strange meson,mesón con fondo y extrañeza,1.520e-12
+Upsilon,Υ,upsilon,ípsilon,meson,mesón,,9460.40,0,1,1.218e-20,,,,Υ,bb̄,bottomonium Υ(1S); Γ = 54.02 keV,bottomonio Υ(1S); Γ = 54.02 keV,1.218e-20

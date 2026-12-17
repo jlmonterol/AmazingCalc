@@ -1,0 +1,701 @@
+food,measure,grams,food_es,measure_es
+"Whole egg, raw",1 large egg,50,Huevo entero crudo,1 huevo grande
+"Egg, hard-boiled",1 large egg,50,Huevo cocido (duro),1 huevo grande
+"Egg, fried",1 large egg,46,Huevo frito,1 huevo grande
+"Egg, scrambled",1 large egg,61,Huevo revuelto,1 huevo grande
+Egg white,1 large egg white,33,Clara de huevo,1 clara grande
+Whole milk,1 cup,244,Leche entera,1 taza
+Skim milk,1 cup,245,Leche descremada,1 taza
+Plain whole-milk yogurt,1 cup,245,Yogur natural entero,1 taza
+Plain non-fat Greek yogurt,1 container,170,Yogur griego natural descremado,1 envase
+Cheddar cheese,1 slice (1 oz),28.35,Queso cheddar,1 rebanada (1 oz)
+Cheddar cheese,"1 cup, shredded",113,Queso cheddar,1 taza rallado
+Mozzarella cheese,1 slice (1 oz),28.35,Queso mozzarella,1 rebanada (1 oz)
+Queso fresco,1 piece (1 oz),28.35,Queso fresco,1 trozo (1 oz)
+Queso blanco,1 piece (1 oz),28.35,Queso blanco,1 trozo (1 oz)
+Parmesan cheese,"1 tablespoon, grated",5,Queso parmesano,1 cucharada rallado
+Cottage cheese,1 cup,226,Queso cottage,1 taza
+Butter,1 tablespoon,14.2,Mantequilla,1 cucharada
+Butter,1 teaspoon,4.7,Mantequilla,1 cucharadita
+"Chicken breast, roasted (skinless)",1/2 breast,86,Pechuga de pollo asada (sin piel),1/2 pechuga
+"Chicken breast, roasted (skinless)","1 cup, chopped",140,Pechuga de pollo asada (sin piel),1 taza picada
+"Chicken thigh, roasted (skinless)",1 thigh,116,Muslo de pollo asado (sin piel),1 muslo
+Ground beef 85% lean (cooked),1 patty (3 oz),85,Carne de res molida 85% magra (cocida),1 hamburguesa (3 oz)
+"Pork tenderloin, roasted (lean)",1 serving (3 oz),85,Lomo de cerdo asado (magro),1 porción (3 oz)
+Tuna in water (drained),1 can,165,Atún en agua (escurrido),1 lata
+Tuna in water (drained),1 serving (3 oz),85,Atún en agua (escurrido),1 porción (3 oz)
+"Salmon, cooked",1 serving (3 oz),85,Salmón cocido,1 porción (3 oz)
+"Tilapia, cooked",1 fillet,87,Tilapia cocida,1 filete
+"Shrimp, cooked",1 serving (3 oz),85,Camarones cocidos,1 porción (3 oz)
+"White rice, cooked",1 cup,158,Arroz blanco cocido,1 taza
+"Brown rice, cooked",1 cup,195,Arroz integral cocido,1 taza
+Rolled oats,1 cup,81,Avena en hojuelas,1 taza
+Rolled oats,1/2 cup,40.5,Avena en hojuelas,1/2 taza
+"Pasta, cooked",1 cup,140,Pasta cocida,1 taza
+White bread,1 slice,25,Pan blanco,1 rebanada
+Whole-wheat bread,1 slice,32,Pan integral,1 rebanada
+Corn tortilla,1 tortilla,26,Tortilla de maíz,1 tortilla
+"Quinoa, cooked",1 cup,185,Quinua cocida,1 taza
+"Sweet corn, cooked",1 cup,164,Maíz dulce cocido,1 taza
+"Potato, boiled (peeled)","1 cup, diced",156,Papa cocida (sin piel),1 taza en cubos
+French fries,1 small serving,71,Papas fritas,1 porción pequeña
+"Sweet potato, baked",1 medium,114,Batata (camote) horneada,1 mediana
+"Cassava, raw",1 cup,206,Yuca cruda,1 taza
+"Plantain, cooked","1 cup, sliced",137,Plátano cocido,1 taza en rodajas
+"Lentils, cooked",1 cup,198,Lentejas cocidas,1 taza
+"Black beans, cooked",1 cup,172,Frijoles negros cocidos,1 taza
+"Kidney beans, cooked",1 cup,177,Frijoles rojos cocidos,1 taza
+"Chickpeas, cooked",1 cup,164,Garbanzos cocidos,1 taza
+"Green peas, cooked",1 cup,160,Arvejas (guisantes) cocidas,1 taza
+Firm tofu,1/2 cup,126,Tofu firme,1/2 taza
+"Peanuts, dry-roasted (unsalted)",1 handful (1 oz),28.35,Maní tostado (sin sal),1 puñado (1 oz)
+"Peanuts, dry-roasted (unsalted)",1 cup,146,Maní tostado (sin sal),1 taza
+Peanut butter,1 tablespoon,16,Mantequilla de maní,1 cucharada
+Almonds,1 handful (1 oz; 23 almonds),28.35,Almendras,1 puñado (1 oz; 23 almendras)
+Almonds,1 almond,1.2,Almendras,1 almendra
+Almonds,1 cup,143,Almendras,1 taza
+Walnuts,1 handful (1 oz; 14 halves),28.35,Nueces,1 puñado (1 oz; 14 mitades)
+Walnuts,"1 cup, chopped",117,Nueces,1 taza picada
+Cashews,1 handful (1 oz),28.35,Marañón (anacardo),1 puñado (1 oz)
+Pistachios,1 handful (1 oz; 49 pistachios),28.35,Pistachos,1 puñado (1 oz; 49 pistachos)
+Chia seeds,1 tablespoon,12,Semillas de chía,1 cucharada
+Banana,1 medium,118,Banano,1 mediano
+Apple (with skin),1 medium,182,Manzana (con piel),1 mediana
+Orange,1 medium,131,Naranja,1 mediana
+Avocado,1 whole,201,Aguacate,1 entero
+Strawberries,1 cup,144,Fresas,1 taza
+Mango,"1 cup, pieces",165,Mango,1 taza en trozos
+Papaya,"1 cup, diced",140,Papaya,1 taza en cubos
+Pineapple,"1 cup, pieces",165,Piña,1 taza en trozos
+Grapes,1 cup,151,Uvas,1 taza
+Watermelon,"1 cup, diced",152,Sandía,1 taza en cubos
+Broccoli,"1 cup, chopped",91,Brócoli,1 taza picado
+Carrot,1 medium,61,Zanahoria,1 mediana
+Tomato,1 medium,123,Tomate,1 mediano
+Romaine lettuce,"1 cup, chopped",47,Lechuga romana,1 taza picada
+Spinach,1 cup,30,Espinaca,1 taza
+Onion,1 medium,110,Cebolla,1 mediana
+Cucumber (with peel),"1 cup, sliced",104,Pepino (con piel),1 taza en rodajas
+Olive oil,1 tablespoon,13.5,Aceite de oliva,1 cucharada
+Olive oil,1 teaspoon,4.5,Aceite de oliva,1 cucharadita
+Vegetable oil,1 tablespoon,13.6,Aceite vegetal,1 cucharada
+White sugar,1 teaspoon,4.2,Azúcar blanca,1 cucharadita
+White sugar,1 tablespoon,12.6,Azúcar blanca,1 cucharada
+Honey,1 tablespoon,21,Miel,1 cucharada
+Dark chocolate 70-85%,1 ounce,28.35,Chocolate oscuro 70-85%,1 onza
+Arepa (white corn),1 piece,98,Arepa de maíz,1 porción
+Precooked white corn flour (for arepas),1 cup,114,Harina de maíz blanco precocida,1 taza
+"Corn on the cob (mazorca), raw",1 cup,145,Mazorca (maíz tierno) cruda,1 taza
+"Hominy (mote), canned",1 cup,165,Maíz pelado (mote) en lata,1 taza
+Patacón (fried green plantain),1 cup,118,Patacón (plátano verde frito),1 taza
+Patacón (fried green plantain),10 slices (1/4″ thick),53,Patacón (plátano verde frito),10 tajadas
+"Green plantain, raw",1 plantain,267,Plátano verde crudo,1 plátano
+"Ripe plantain, raw",1 plantain,270,Plátano maduro crudo,1 plátano
+"Ripe plantain, raw","1 cup, sliced",148,Plátano maduro crudo,"1 taza, en rodajas"
+"Ripe plantain, baked",1 cup,139,Plátano maduro asado,1 taza
+"Ripe plantain, baked",10 slice,105,Plátano maduro asado,10 tajadas
+Fried ripe plantain (tajadas),1 slice,25,Tajadas de plátano maduro fritas,1 tajada
+Fried ripe plantain (tajadas),1 whole,225,Tajadas de plátano maduro fritas,1 unidad entera
+Plantain chips (mariquitas),1 oz,28.35,Mariquitas (chips de plátano),1 onza (28 g)
+"Cassava (yuca), boiled",1 cup,160,Yuca cocida,1 taza
+Fried cassava (yuca),1 cup,140,Yuca frita,1 taza
+Cassava bread (casabe),1 piece (6″ dia),100,Casabe (pan de yuca),1 porción
+Cassava chips,1 oz,28.35,Chips de yuca,1 onza (28 g)
+Cassava chips,1 bag,105,Chips de yuca,1 bolsa
+"Potato with skin, raw","1/2 cup, diced",75,Papa con cáscara cruda,"1/2 taza, en cubos"
+"Sweet potato, raw","1 cup, cubes",133,Batata cruda,"1 taza, en cubos"
+"Yam (ñame), boiled","1 cup, cubes",136,Ñame cocido,"1 taza, en cubos"
+"Yam (ñame), boiled","1/2 cup, cubes",68,Ñame cocido,"1/2 taza, en cubos"
+"Yam (ñame), raw","1 cup, cubes",150,Ñame crudo,"1 taza, en cubos"
+"Tannier (malanga), raw","1 cup, sliced",135,Malanga (yautía) cruda,"1 taza, en rodajas"
+"Tannier (malanga), raw",1 root,305,Malanga (yautía) cruda,1 raíz
+"Taro, boiled","1 cup, sliced",132,Taro (papa china) cocido,"1 taza, en rodajas"
+"Pumpkin, raw",1 cup (1″ cubes),116,Ahuyama cruda,1 taza
+"Butternut squash, raw","1 cup, cubes",140,Ahuyama (calabaza butternut) cruda,"1 taza, en cubos"
+"Chayote (guatila), raw",1 cup (1″ pieces),132,"Guatila (cidra, chayote) cruda",1 taza
+"Chayote (guatila), raw",1 chayote (5-3/4″),203,"Guatila (cidra, chayote) cruda",1 guatila
+"White rice, raw",1 cup,185,Arroz blanco crudo,1 taza
+Coconut rice,1 cup,200,Arroz con coco,1 taza
+Chicken and rice,1 cup,141,Arroz con pollo,1 taza
+Rice with black beans,1 serving,461,Arroz con fríjol negro,1 porción
+Rice with black beans,1 cup,146,Arroz con fríjol negro,1 taza
+Beef empanada,1 piece,89,Empanada de carne,1 porción
+Corn tamale,1 piece,166,Tamal de maíz,1 porción
+Pork tamale,1 piece,142,Tamal de cerdo,1 porción
+Buñuelo (fried dough),1 piece,70,Buñuelo,1 porción
+Tripe soup (mondongo),1 cup,200,Sopa de mondongo,1 taza
+Black bean soup,1 cup,246,Sopa de fríjol negro,1 taza
+"Cranberry beans (cargamanto), cooked",1 cup,177,Fríjol cargamanto cocido,1 taza
+"Cranberry beans (cargamanto), raw",1 cup,195,Fríjol cargamanto crudo,1 taza
+"Black beans, raw",1 cup,194,Fríjol negro crudo,1 taza
+"Black beans, raw",1 tbsp,12.1,Fríjol negro crudo,1 cucharada
+"Red kidney beans, raw",1 cup,184,Fríjol rojo crudo,1 taza
+"Red kidney beans, raw",1 tbsp,12.2,Fríjol rojo crudo,1 cucharada
+"Pinto beans, cooked",1 cup,171,Fríjol pinto cocido,1 taza
+"Pinto beans, cooked",1 tbsp,10.6,Fríjol pinto cocido,1 cucharada
+"White beans, cooked",1 cup,179,Fríjol blanco cocido,1 taza
+"White beans, cooked",1 tbsp,11.2,Fríjol blanco cocido,1 cucharada
+"Pigeon peas (guandú), cooked",1 cup,168,Guandú cocido,1 taza
+"Pigeon peas (guandú), raw",1 cup,205,Guandú crudo,1 taza
+"Lentils, raw",1 cup,192,Lentejas crudas,1 taza
+"Lentils, raw",1 tablespoon,12,Lentejas crudas,1 cucharada
+"Fava beans (habas), cooked",1 cup,170,Habas cocidas,1 taza
+"Green peas, raw",1 cup,145,Arveja verde cruda,1 taza
+"Green beans (habichuela), raw",1 cup 1/2″ pieces,100,Habichuela cruda,"1 taza, en trozos"
+"Green beans (habichuela), cooked",1 cup,125,Habichuela cocida,1 taza
+Lulo (naranjilla) pulp,1 cup thawed,120,Lulo (pulpa),"1 taza, descongelado"
+Cape gooseberry (uchuva),1 cup,140,Uchuva,1 taza
+Soursop (guanábana),"1 cup, pulp",225,Guanábana,"1 taza, pulpa"
+Soursop (guanábana),1 fruit (7″ x 5-1/4″ dia),625,Guanábana,1 fruta
+Guava,1 cup,165,Guayaba,1 taza
+Strawberry guava,1 cup,244,Guayaba fresa (arazá),1 taza
+Purple passion fruit (gulupa),1 cup,236,Gulupa (maracuyá morado),1 taza
+Yellow passion fruit juice (maracuyá),1 cup,247,Jugo de maracuyá natural,1 taza
+Passion fruit,1 fruit,18,Maracuyá,1 fruta
+Passion fruit,1 cup,236,Maracuyá,1 taza
+Feijoa,"1 cup, pureed",243,Feijoa,"1 taza, en puré"
+Cherimoya,"1 cup, pieces",160,Chirimoya,"1 taza, en trozos"
+Mamey sapote,1 cup 1″ pieces,175,Zapote (mamey),"1 taza, en trozos"
+Acerola (West Indian cherry),1 cup,98,Acerola (cereza),1 taza
+Starfruit,"1 cup, cubes",132,Carambola,"1 taza, en cubos"
+Starfruit,"1 cup, sliced",108,Carambola,"1 taza, en rodajas"
+Tamarind,"1 cup, pulp",120,Tamarindo,"1 taza, pulpa"
+Tamarind,1 fruit (3″ x 1″),2,Tamarindo,1 fruta
+Dragon fruit,1 fruit,75,Pitahaya,1 fruta
+Dragon fruit,1 slice,7,Pitahaya,1 tajada
+Blackberries (mora),1 cup,144,Mora,1 taza
+Fresh coconut meat,"1 cup, shredded",80,Coco (pulpa fresca),"1 taza, rallado"
+Fresh coconut meat,1 medium,397,Coco (pulpa fresca),1 unidad mediana
+"Desiccated coconut, unsweetened",1 oz,28.35,Coco rallado seco,1 onza (28 g)
+Mandarin orange,"1 cup, sections",195,Mandarina,"1 taza, en gajos"
+Mandarin orange,1 small (2-1/4″ dia),76,Mandarina,1 unidad pequeña
+Lime,1 fruit (2″ dia),67,Limón (limón Tahití),1 fruta
+Lemon,"1 cup, sections",212,Limón amarillo,"1 taza, en gajos"
+Lemon,1 fruit (2-1/8″ dia),58,Limón amarillo,1 fruta
+Cantaloupe melon,"1 cup, balls",177,Melón,"1 taza, en bolitas"
+Cantaloupe melon,"1 cup, cubes",160,Melón,"1 taza, en cubos"
+Pear,"1 cup, slices",140,Pera,"1 taza, en rodajas"
+Pear,"1 cup, cubes",161,Pera,"1 taza, en cubos"
+Peach,1 cup slices,154,Durazno,"1 taza, en rodajas"
+Peach,1 small (2-1/2″ dia),130,Durazno,1 unidad pequeña
+Plum,"1 cup, sliced",165,Ciruela,"1 taza, en rodajas"
+Plum,1 fruit (2-1/8″ dia),66,Ciruela,1 fruta
+Pink grapefruit,"1 cup sections, with juice",230,Toronja,"1 taza, en gajos"
+Pink grapefruit,1/2 fruit (3-3/4″ dia),123,Toronja,1/2 fruta
+Sapodilla (níspero),"1 cup, pulp",241,Níspero (zapotillo),"1 taza, pulpa"
+Sapodilla (níspero),1 sapodilla,170,Níspero (zapotillo),1 fruta
+Blueberries,1 cup,148,Arándanos,1 taza
+Raspberries,1 cup,123,Frambuesas,1 taza
+"Orange juice, fresh squeezed",1 cup,248,Jugo de naranja exprimido,1 taza
+Oat drink (avena),1 cup,248,Avena (bebida),1 taza
+Brewed coffee,1 cup (8 fl oz),237,Café (tinto),1 taza
+Hot chocolate made with milk,1 cup,248,Chocolate caliente con leche,1 taza
+Coconut water,1 cup,240,Agua de coco,1 taza
+Coconut water,1 tbsp,15,Agua de coco,1 cucharada
+Guava paste (bocadillo),1 tablespoon,20,Bocadillo (dulce de guayaba),1 cucharada
+Dulce de leche (arequipe),1 tbsp,19,Arequipe (dulce de leche),1 cucharada
+Rice pudding,1 serving,283,Arroz con leche,1 porción
+Rice pudding,1 cup,253,Arroz con leche,1 taza
+Brown sugar,1 cup packed,220,Azúcar morena,"1 taza, compacto"
+Brown sugar,1 tsp packed,4.6,Azúcar morena,"1 cucharadita, compacto"
+Molasses,1 cup,337,Melaza,1 taza
+Sofrito (hogao),1/2 cup,103,Hogao (sofrito),1/2 taza
+Pork rinds (chicharrón),1 cup,30,Chicharrón (cuero de cerdo frito),1 taza
+"Pork belly, raw",4 oz,113,Tocino (barriga de cerdo) crudo,4 onzas
+Blood sausage,4 slices,100,Morcilla (rellena),4 tajadas
+"Chorizo, raw",1 oz,28.35,Chorizo crudo,1 onza (28 g)
+"Chorizo, raw",1 link (4″ long),60,Chorizo crudo,1 unidad
+"Chorizo, cooked",1 patty,35,Chorizo cocido,1 unidad
+"Chorizo, cooked",1 slice,15,Chorizo cocido,1 tajada
+Flank steak (sobrebarriga),1 cup,135,Sobrebarriga de res,1 taza
+Beef short ribs,1 cup,135,Costilla de res,1 taza
+Oxtail,1 tail,240,Cola (rabo) de res,1 cola
+Oxtail,1 cup,135,Cola (rabo) de res,1 taza
+Beef liver,"1 slice, any size",85,Hígado de res,1 tajada
+Beef liver,1 cup,125,Hígado de res,1 taza
+Chicken liver,1 liver,22,Hígado de pollo,1 hígado
+Chicken liver,1 cup,140,Hígado de pollo,1 taza
+Tripe,1 cup,140,Mondongo (callo),1 taza
+Pork carnitas,1 cup,135,Carne de cerdo frita (carnitas),1 taza
+"Catfish, raw",3 oz,85,Bagre crudo,3 onzas
+"Catfish, raw",1 fillet,159,Bagre crudo,1 filete
+"Catfish, baked",1 small/regular fillet,90,Bagre asado,1 filete
+"Catfish, baked",1 large fillet,135,Bagre asado,1 filete
+"Trout, baked",1 small/regular fillet,90,Trucha asada,1 filete
+"Trout, baked",1 large fillet,135,Trucha asada,1 filete
+"Rainbow trout, raw",3 oz,85,Trucha arcoíris cruda,3 onzas
+"Rainbow trout, raw",1 fillet,159,Trucha arcoíris cruda,1 filete
+Red snapper,"1 fillet, any size",90,Pargo rojo,1 filete
+Red snapper,1 cup,135,Pargo rojo,1 taza
+Canned sardines,1 sardine,12,Sardinas en lata,1 sardina
+Ceviche,1 cup,250,Ceviche,1 taza
+Cilantro,1/4 cup,4,Cilantro,1/4 taza
+Scallions (green onion),"1 cup, chopped",100,Cebolla larga (de rama),"1 taza, picado"
+Scallions (green onion),1 tbsp chopped,6,Cebolla larga (de rama),"1 cucharada, picado"
+Garlic,1 cup,136,Ajo,1 taza
+Garlic,1 tsp,2.8,Ajo,1 cucharadita
+Parsley,1 cup chopped,60,Perejil,"1 taza, picado"
+Parsley,1 tbsp,3.8,Perejil,1 cucharada
+Red bell pepper,"1 cup, chopped",149,Pimentón rojo,"1 taza, picado"
+Red bell pepper,"1 cup, sliced",92,Pimentón rojo,"1 taza, en rodajas"
+Green bell pepper,"1 cup, chopped",149,Pimentón verde,"1 taza, picado"
+Green bell pepper,"1 cup, sliced",92,Pimentón verde,"1 taza, en rodajas"
+Red chili pepper (ají),1 cup,139,Ají picante rojo,1 taza
+Cabbage,"1 cup, chopped",89,Repollo,"1 taza, picado"
+Cabbage,"1 cup, shredded",70,Repollo,"1 taza, rallado"
+Red cabbage,"1 cup, chopped",89,Repollo morado,"1 taza, picado"
+Red cabbage,"1 cup, shredded",70,Repollo morado,"1 taza, rallado"
+Cauliflower,1 cup chopped (1/2″ pieces),107,Coliflor,"1 taza, picado"
+Beets,1 cup,136,Remolacha,1 taza
+Beets,1 beet (2″ dia),82,Remolacha,1 remolacha
+Eggplant,"1 cup, cubes",82,Berenjena,"1 taza, en cubos"
+Zucchini,"1 cup, chopped",124,Calabacín,"1 taza, picado"
+Zucchini,"1 cup, sliced",113,Calabacín,"1 taza, en rodajas"
+Celery,1 cup chopped,101,Apio,"1 taza, picado"
+Celery,1 tbsp,7.5,Apio,1 cucharada
+Green leaf lettuce,1 cup shredded,36,Lechuga crespa,"1 taza, rallado"
+Green leaf lettuce,1 head,360,Lechuga crespa,1 cabeza
+Iceberg lettuce,1 cup shredded,72,Lechuga (iceberg),"1 taza, rallado"
+Iceberg lettuce,"1 cup, chopped (1/2″ pieces, loosely packed)",57,Lechuga (iceberg),"1 taza, picado"
+Swiss chard,1 cup,36,Acelga,1 taza
+Swiss chard,1 leaf,48,Acelga,1 hoja
+White mushrooms,"1 cup, pieces or slices",70,Champiñones,"1 taza, en trozos, en rodajas"
+White mushrooms,"1 cup, whole",96,Champiñones,"1 taza, entero"
+Radishes,1 cup slices,116,Rábanos,"1 taza, en rodajas"
+Radishes,1 large (1″ to 1-1/4″ dia),9,Rábanos,1 unidad grande
+Leeks,1 cup,89,Puerro,1 taza
+Leeks,1 leek,89,Puerro,1 puerro
+"Carrot, cooked",1 tbsp,9.7,Zanahoria cocida,1 cucharada
+"Carrot, cooked",1/2 cup slices,78,Zanahoria cocida,"1/2 taza, en rodajas"
+"Tomato, cooked",1 cup,240,Tomate cocido,1 taza
+"Tomato, cooked",2 medium,246,Tomate cocido,2 unidades medianas
+"Peanuts, raw",1 oz,28.35,Maní crudo,1 onza (28 g)
+"Peanuts, raw",1 cup,146,Maní crudo,1 taza
+Sesame seeds,1 cup,144,Ajonjolí,1 taza
+Sesame seeds,1 tbsp,9,Ajonjolí,1 cucharada
+Lard,1 tbsp,12.8,Manteca de cerdo,1 cucharada
+Lard,1 cup,205,Manteca de cerdo,1 taza
+Palm oil,1 tbsp,13.6,Aceite de palma,1 cucharada
+Palm oil,1 cup,216,Aceite de palma,1 taza
+Canola oil,1 tbsp,14,Aceite de canola,1 cucharada
+Canola oil,1 cup,218,Aceite de canola,1 taza
+Sunflower oil,1 tbsp,13.6,Aceite de girasol,1 cucharada
+Sunflower oil,1 cup,218,Aceite de girasol,1 taza
+Margarine,1 tbsp,14,Margarina,1 cucharada
+Margarine,1 cup,227,Margarina,1 taza
+Mayonnaise,1 tbsp,13.8,Mayonesa,1 cucharada
+Mayonnaise,1 cup,220,Mayonesa,1 taza
+Ketchup,1 tbsp,17,Salsa de tomate (kétchup),1 cucharada
+Ketchup,1 packet,9,Salsa de tomate (kétchup),1 sobre
+Mustard,1 cup,249,Mostaza,1 taza
+Table salt,1 tsp,6,Sal de cocina,1 cucharadita
+Table salt,1 tbsp,18,Sal de cocina,1 cucharada
+Vinegar,1 tbsp,14.9,Vinagre,1 cucharada
+Vinegar,1 cup,238,Vinagre,1 taza
+Reduced-fat milk 2%,1 cup,244,Leche semidescremada 2%,1 taza
+Whole milk powder,1/4 cup,32,Leche entera en polvo,1/4 taza
+Whole milk powder,1 cup,128,Leche entera en polvo,1 taza
+Sweetened condensed milk,1 cup,304,Leche condensada,1 taza
+Buttermilk,1 cup,245,Suero costeño (leche agria),1 taza
+Plain low-fat yogurt,1 container (6 oz),170,Yogur natural bajo en grasa,1 envase
+Plain low-fat yogurt,1 container (8 oz),227,Yogur natural bajo en grasa,1 envase
+"Fruit yogurt, low-fat",1 container (6 oz),170,Yogur con fruta,1 envase
+"Fruit yogurt, low-fat",1 container (4.4 oz),125,Yogur con fruta,1 envase
+Heavy cream,"1 cup, whipped",120,Crema de leche,"1 taza, batido"
+Heavy cream,1 tbsp,15,Crema de leche,1 cucharada
+Sour cream,1 tbsp,12,Crema agria,1 cucharada
+Sour cream,1 cup,230,Crema agria,1 taza
+Cream cheese,1 tbsp,14.5,Queso crema,1 cucharada
+Cream cheese,1 cup,232,Queso crema,1 taza
+"Ricotta cheese, part skim",1/2 cup,124,Queso ricota,1/2 taza
+"Ricotta cheese, part skim",1 oz,28.35,Queso ricota,1 onza (28 g)
+Part-skim mozzarella,1 oz,28.35,Queso mozzarella semidescremado,1 onza (28 g)
+Gouda cheese,1 oz,28.35,Queso holandés (gouda),1 onza (28 g)
+Gouda cheese,1 package (7 oz),198,Queso holandés (gouda),1 paquete
+"Chicken drumstick, roasted",3 oz,85,Pernil de pollo asado,3 onzas
+"Chicken wing, roasted",3 oz,85,Alas de pollo asadas,3 onzas
+"Chicken wing, roasted",1 piece,85,Alas de pollo asadas,1 porción
+"Whole chicken with skin, roasted",3 oz,85,Pollo asado con piel,3 onzas
+"Whole chicken with skin, roasted","1 cup, chopped or diced",140,Pollo asado con piel,"1 taza, picado, en cubos"
+"Chicken breast, raw",4 oz,113,Pechuga de pollo cruda,4 onzas
+"Chicken breast, raw",1 piece,272,Pechuga de pollo cruda,1 porción
+"Ground beef 80% lean, raw",4 oz,113,Carne molida de res cruda,4 onzas
+"Pork chop, broiled",3 oz,85,Chuleta de cerdo asada,3 onzas
+"Pork spareribs, braised",3 oz,85,Costilla de cerdo,3 onzas
+Ham,1 cup,140,Jamón,1 taza
+Ham,3 oz,85,Jamón,3 onzas
+"Pork sausage, cooked","1 link (raw dimensions: 4″ long x 7/8″ dia), cooked",13,Salchicha de cerdo cocida,"1 unidad, cocido"
+"Pork sausage, cooked","1 patty, cooked (raw dimensions: 3-7/8″ dia x 1/4″ thick)",27,Salchicha de cerdo cocida,"1 unidad, cocido"
+Beef hot dog (salchicha),1 hot dog,49,Salchicha tipo perro caliente,1 perro caliente
+Beef hot dog (salchicha),1 package,446,Salchicha tipo perro caliente,1 paquete
+Bologna,3.52 oz,100,Mortadela,3.52 onzas
+"Bacon, fried",3 oz,85,Tocineta frita,3 onzas
+"Bacon, fried",1 slice,11.5,Tocineta frita,1 tajada
+"Tilapia, raw",1 fillet,116,Mojarra (tilapia) cruda,1 filete
+"Shrimp, raw",3 oz,85,Camarón crudo,3 onzas
+Salt cod (bacalao),1 oz,28.35,Bacalao seco salado,1 onza (28 g)
+Salt cod (bacalao),1 piece (5-1/2″ x 1-1/2″ x 1/2″),80,Bacalao seco salado,1 porción
+Tuna in oil (drained),1 oz,28.35,Atún en aceite (escurrido),1 onza (28 g)
+Tuna in oil (drained),1 can,171,Atún en aceite (escurrido),1 lata
+Quail egg,1 egg,9,Huevo de codorniz,1 huevo
+Hamburger bun,1 oz,28.35,Pan de hamburguesa,1 onza (28 g)
+French bread,1 oz,28.35,Pan francés,1 onza (28 g)
+French bread,1 slice,139,Pan francés,1 tajada
+Saltine crackers,1/2 oz,14.2,Galletas de soda,1/2 onza (28 g)
+"Pasta, dry",2 oz,57,Pasta seca,2 onzas
+Granola,1 cup,122,Granola,1 taza
+Granola,1 oz,28.35,Granola,1 onza (28 g)
+Wheat flour,1 cup,125,Harina de trigo,1 taza
+Cornstarch,1 cup,128,Fécula de maíz (maicena),1 taza
+Tapioca (cassava starch),1 cup,152,Almidón de yuca (tapioca),1 taza
+Popcorn,1 cup,8,Crispetas (palomitas),1 taza
+Popcorn,1 oz,28.35,Crispetas (palomitas),1 onza (28 g)
+Potato chips,1 oz,28,Papas fritas de paquete,1 onza (28 g)
+Potato chips,1 oz,28.35,Papas fritas de paquete,1 onza (28 g)
+Cocoa powder,1 cup,86,Cacao en polvo,1 taza
+Cocoa powder,1 tbsp,5.4,Cacao en polvo,1 cucharada
+Milk chocolate,1 bar (1.55 oz),44,Chocolate con leche,1 barra
+Jam,1 tbsp,20,Mermelada,1 cucharada
+Jam,1 packet (0.5 oz),14,Mermelada,1 sobre
+Cola soda,1 can or bottle (12 fl oz),370,Gaseosa de cola,1 lata o botella
+Cola soda,1 can or bottle (16 fl oz),492,Gaseosa de cola,1 lata o botella
+Beer,1 can,356,Cerveza,1 lata
+Black tea,1 cup (8 fl oz),237,Té negro,1 taza
+Chamomile tea,1 cup (8 fl oz),237,Aromática de manzanilla,1 taza
+Chocolate syrup,1 cup,300,Sirope de chocolate,1 taza
+Avocado (tropical variety),"1 cup, pureed",230,Aguacate criollo (papelillo),"1 taza, en puré"
+Pineapple juice,1 cup,250,Jugo de piña,1 taza
+Mango nectar,1 cup,251,Jugo de mango (néctar),1 taza
+Cheese pupusa,1 piece,117,Pupusa de queso,1 porción
+Bean pupusa,1 piece,126,Pupusa de fríjol,1 porción
+Pork pupusa,1 piece,122,Pupusa de cerdo,1 porción
+Sweet tamale,1 tamale,35,Tamal dulce,1 tamal
+Chicken tamale,1 cup,170,Tamal de pollo,1 taza
+Hallaca (Venezuelan tamale),1 hallaca (5-3/4″ x 2-1/2″ x 1/2″),95,Hallaca,1 hallaca
+Chicken enchilada,"1 enchilada, any size",150,Enchilada de pollo,1 enchilada
+Chicken enchilada,1 cup,170,Enchilada de pollo,1 taza
+Beef enchilada,"1 enchilada, any size",150,Enchilada de res,1 enchilada
+Beef enchilada,1 cup,170,Enchilada de res,1 taza
+Cheese enchilada,"1 enchilada, any size",150,Enchilada de queso,1 enchilada
+Cheese enchilada,1 cup,170,Enchilada de queso,1 taza
+Bean burrito,1 large,330,Burrito de fríjol,1 unidad grande
+Bean burrito,1 cup,120,Burrito de fríjol,1 taza
+Beef and cheese burrito,1 large,285,Burrito de res con queso,1 unidad grande
+Beef and cheese burrito,1 cup,120,Burrito de res con queso,1 taza
+Chicken burrito with beans and rice,1 large,330,Burrito de pollo con fríjol y arroz,1 unidad grande
+Chicken burrito with beans and rice,1 cup,120,Burrito de pollo con fríjol y arroz,1 taza
+Cheese quesadilla,1 cup,95,Quesadilla de queso,1 taza
+Chicken quesadilla,1 cup,95,Quesadilla de pollo,1 taza
+Beef taco (flour tortilla),1 large,160,Taco de res (tortilla de harina),1 unidad grande
+Beef taco (flour tortilla),1 cup,120,Taco de res (tortilla de harina),1 taza
+Chicken taco (flour tortilla),1 large,160,Taco de pollo (tortilla de harina),1 unidad grande
+Chicken taco (flour tortilla),1 cup,120,Taco de pollo (tortilla de harina),1 taza
+Chicken burrito bowl,1 cup,120,Tazón de burrito con pollo,1 taza
+Guacamole,1 tablespoon,15,Guacamole,1 cucharada
+Pico de gallo,1 cup,240,Pico de gallo,1 taza
+Green salsa (salsa verde),1 cup,246,Salsa verde,1 taza
+Green salsa (salsa verde),1 tablespoon,15,Salsa verde,1 cucharada
+"Red salsa, homemade",1 cup,234,Salsa roja casera,1 taza
+Mole sauce,1 tablespoon,16,Salsa de mole,1 cucharada
+Chicken with mole,1 cup,244,Pollo en mole,1 taza
+Pozole,1 cup,245,Pozole,1 taza
+"Chiles rellenos, cheese-filled",1 chili,143,Chiles rellenos de queso,1 chile
+"Chiles rellenos, cheese-filled",1 cup,176,Chiles rellenos de queso,1 taza
+Picadillo (seasoned ground beef),1 cup,222,Picadillo de res,1 taza
+"Chicken in tomato sauce, Mexican style",1 cup,244,Pollo guisado en salsa de tomate (tinga),1 taza
+Rice with pigeon peas,1 serving,653,Arroz con gandules,1 porción
+Rice with pigeon peas,1 cup,115,Arroz con gandules,1 taza
+Rice with red beans,1 serving,590,Arroz con fríjol rojo,1 porción
+Rice with red beans,1 cup,157,Arroz con fríjol rojo,1 taza
+Rice with stewed beans,1 cup,188,Arroz con habichuelas guisadas,1 taza
+Soupy rice with chicken (asopao),"1 cup, boneless",263,Asopao de pollo,"1 taza, sin hueso"
+Seafood paella,1 cup,230,Paella de mariscos,1 taza
+Chicken fricassee,"1 cup, boneless",223,Fricasé de pollo,"1 taza, sin hueso"
+Stewed pork,1 cup,200,Cerdo guisado,1 taza
+Stewed goat,1 cup,177,Chivo guisado,1 taza
+Beef stew with potatoes,1 cup,212,Carne guisada con papas,1 taza
+Steak with onions,1 cup,179,Bistec encebollado,1 taza
+Shrimp in garlic sauce,1 cup,212,Camarones al ajillo,1 taza
+Codfish salad,1 cup,145,Ensalada de bacalao,1 taza
+Stuffed green pepper,1 pepper (3-1/2″ x 3-1/2″ x 2″),250,Pimentón relleno,1 unidad
+Ripe plantain meat pie (pastelón),1 piece (4″ x 2″ x 2″),190,Pastelón de plátano maduro,1 porción
+Green plantain with cracklings (mofongo),1 cup,200,Mofongo,1 taza
+Fried stuffed potatoes,1 fritter (4″ x 2-1/4″ x 3/4″),95,Papa rellena frita,1 buñuelo
+Stewed potatoes,1 small,123,Papas guisadas,1 unidad pequeña
+Stewed potatoes,1 medium,163,Papas guisadas,1 unidad mediana
+Cuban sandwich,"1 sandwich, any size",190,Sándwich cubano,1 sándwich
+Dominican arepa (corn cake),1 piece (4″ x 2″ x 1-3/4″),115,Arepa dominicana,1 porción
+Salvadoran sweet cheese bread,1 serving (approximate serving size),55,Quesadilla salvadoreña,1 porción
+Guava pastries,1 piece,86,Pastelitos de guayaba,1 porción
+Flan,1 cup,260,Flan,1 taza
+Dulce de leche,1 cup,300,Dulce de leche,1 taza
+Horchata with milk,1 cup,248,Horchata con leche,1 taza
+Horchata with water,1 cup,248,Horchata,1 taza
+Atole,1 cup,248,Atole,1 taza
+Chocolate atole (champurrado),1 cup,248,Champurrado,1 taza
+Surinam cherry (pitanga),1 cup,173,Pitanga,1 taza
+Tomatillo,1 medium,34,Tomatillo (tomate verde),1 unidad mediana
+Tomatillo,"1/2 cup, chopped or diced",66,Tomatillo (tomate verde),"1/2 taza, picado, en cubos"
+"Nopales (cactus pads), raw","1 cup, sliced",86,Nopales crudos,"1 taza, en rodajas"
+"Nopales, cooked",1 cup,149,Nopales cocidos,1 taza
+"Nopales, cooked",1 pad,29,Nopales cocidos,1 penca
+Jicama,1 cup slices,120,Jícama,"1 taza, en rodajas"
+Jicama,1 cup,130,Jícama,1 taza
+Jalapeño pepper,"1 cup, sliced",90,Chile jalapeño,"1 taza, en rodajas"
+Jalapeño pepper,1 pepper,14,Chile jalapeño,1 unidad
+Serrano pepper,"1 cup, chopped",105,Chile serrano,"1 taza, picado"
+Serrano pepper,1 pepper,6.1,Chile serrano,1 unidad
+Green chili pepper,1 pepper,45,Chile verde picante,1 unidad
+Green chili pepper,"1/2 cup, chopped or diced",75,Chile verde picante,"1/2 taza, picado, en cubos"
+"Pasilla pepper, dried",1 pepper,7,Chile pasilla seco,1 unidad
+"Ancho pepper, dried",1 pepper,17,Chile ancho seco,1 unidad
+Peruvian (canary) beans,1 cup,185,Fríjol canario (peruano),1 taza
+"Quinoa, uncooked",1 cup,170,Quinua cruda,1 taza
+"Amaranth grain, uncooked",1 cup,193,Amaranto crudo,1 taza
+"Amaranth, cooked",1 cup,246,Amaranto cocido,1 taza
+Purple corn flour,1 tbsp,6.9,Harina de maíz morado,1 cucharada
+Yellow corn masa flour,1 cup,114,Harina de maíz amarillo (masa),1 taza
+"Masa harina, cooked","1 cup, cooked",240,Masa de maíz cocida,"1 taza, cocido"
+"Hominy, cooked",1 cup,170,Maíz pozolero cocido,1 taza
+Flour tortilla,1 tortilla,48,Tortilla de harina,1 tortilla
+Flour tortilla,1 oz,28.35,Tortilla de harina,1 onza (28 g)
+Tortilla chips,1 oz,28.35,Totopos (chips de tortilla),1 onza (28 g)
+Tortilla chips,1 bag,213,Totopos (chips de tortilla),1 bolsa
+"Plantain chips, sweet",1 oz,28.35,Chips de plátano maduro,1 onza (28 g)
+"Plantain chips, sweet",1 cup,38,Chips de plátano maduro,1 taza
+Kefir,1 cup,244,Kéfir,1 taza
+Queso añejo,"1 cup, crumbled",132,Queso añejo,"1 taza, desmenuzado"
+Queso añejo,1 oz,28.35,Queso añejo,1 onza (28 g)
+Queso chihuahua,"1 cup, diced",132,Queso chihuahua,"1 taza, en cubos"
+Queso chihuahua,"1 cup, shredded",113,Queso chihuahua,"1 taza, rallado"
+Queso asadero,"1 cup, diced",132,Queso asadero,"1 taza, en cubos"
+Queso asadero,"1 cup, shredded",113,Queso asadero,"1 taza, rallado"
+Queso cotija,2 tsp,5,Queso cotija,2 cucharaditas
+"Black turtle beans, cooked",1 cup,185,Fríjol negro (caraota) cocido,1 taza
+Refried beans,1 cup,238,Fríjoles refritos,1 taza
+Refried beans,1 can,442,Fríjoles refritos,1 lata
+"Black-eyed peas, cooked",1 cup,171,Fríjol caupí (cabecita negra) cocido,1 taza
+"Lima beans, cooked",1 cup,188,Pallar (fríjol lima) cocido,1 taza
+"Lima beans, cooked",1 tbsp,11.7,Pallar (fríjol lima) cocido,1 cucharada
+Brazil nuts,"1 cup, whole",133,Nuez del Brasil (castaña),"1 taza, entero"
+Brazil nuts,1 oz (6 kernels),28.35,Nuez del Brasil (castaña),1 onza (28 g)
+Canned jack mackerel,"1 oz, boneless",28.35,Jurel en lata,"1 onza (28 g), sin hueso"
+Canned jack mackerel,1 cup,190,Jurel en lata,1 taza
+"Octopus, cooked",3 oz,85,Pulpo cocido,3 onzas
+"Squid, raw","1 oz, boneless",28.35,Calamar crudo,"1 onza (28 g), sin hueso"
+"Squid, raw",3 oz,85,Calamar crudo,3 onzas
+Fried squid,3 oz,85,Calamar frito,3 onzas
+"Mussels, cooked",3 oz,85,Mejillones cocidos,3 onzas
+"Clams, cooked",3 oz,85,Almejas cocidas,3 onzas
+"Clams, cooked",20 small,190,Almejas cocidas,20 unidades pequeñas
+"Crab, cooked","1 cup, flaked and pieces",118,Cangrejo cocido,"1 taza, en hojuelas, en trozos"
+"Crab, cooked",1 cup (not packed),135,Cangrejo cocido,1 taza
+"Spiny lobster, cooked",3 oz,85,Langosta cocida,3 onzas
+"Spiny lobster, cooked",1 lobster,163,Langosta cocida,1 langosta
+"Goat, roasted",3 oz,85,Chivo asado,3 onzas
+"Rabbit, roasted",3 oz,85,Conejo asado,3 onzas
+"Guinea pig / rabbit, raw",1 oz,28.35,Conejo crudo,1 onza (28 g)
+"Sirloin steak, broiled",3 oz,85,Solomillo de res asado,3 onzas
+"Short ribs, braised",3 oz,85,Asado de tira,3 onzas
+Beef pot roast,3 oz,85,Carne de res sudada (pecho),3 onzas
+Beef heart,3 oz,85,Corazón de res (anticucho),3 onzas
+Beef kidney,3 oz,85,Riñón de res,3 onzas
+Chicken gizzards,1 cup chopped or dice,145,Mollejas de pollo,"1 taza, picado"
+"Turkey, roasted",3 oz,85,Pavo asado,3 onzas
+"Coconut milk, canned",1 cup,226,Leche de coco,1 taza
+"Coconut milk, canned",1 tbsp,15,Leche de coco,1 cucharada
+Cream of coconut,1 tbsp,19,Crema de coco,1 cucharada
+Cream of coconut,1 cup,296,Crema de coco,1 taza
+"Soursop nectar, canned",1 cup,251,Néctar de guanábana en lata,1 taza
+Acerola juice,1 cup,242,Jugo de acerola,1 taza
+Purple passion fruit juice,1 cup,247,Jugo de gulupa,1 taza
+Tamarind nectar,1 cup,251,Néctar de tamarindo,1 taza
+Papaya nectar,1 cup,250,Néctar de papaya,1 taza
+Prickly pear (tuna),1 cup,149,Tuna (higo chumbo),1 taza
+Breadfruit,1 cup,220,Fruta de pan,1 taza
+Hearts of palm,1 cup,146,Palmitos,1 taza
+Hearts of palm,1 piece,33,Palmitos,1 porción
+"Winter squash, baked","1 cup, cubes",205,Calabaza horneada,"1 taza, en cubos"
+Canned sweet corn,1 cup,164,Maíz tierno en lata,1 taza
+Canned sweet corn,1 can (303 x 406),298,Maíz tierno en lata,1 lata
+Cumin,"1 tsp, whole",2.1,Comino,"1 cucharadita, entero"
+Cumin,"1 tbsp, whole",6,Comino,"1 cucharada, entero"
+"Oregano, dried","1 tsp, leaves",1,Orégano seco,"1 cucharadita, hojas"
+"Oregano, dried","1 tsp, ground",1.8,Orégano seco,"1 cucharadita, molido"
+Chili powder,1 tsp,2.7,Ají en polvo,1 cucharadita
+Chili powder,1 tbsp,8,Ají en polvo,1 cucharada
+Paprika,1 tsp,2.3,Pimentón en polvo (paprika),1 cucharadita
+Paprika,1 tbsp,6.8,Pimentón en polvo (paprika),1 cucharada
+Sazón (coriander & annatto),1/4 tsp,1,Sazón con achiote,1/4 cucharadita
+Vanilla extract,1 tsp,4.2,Esencia de vainilla,1 cucharadita
+Vanilla extract,1 tbsp,13,Esencia de vainilla,1 cucharada
+Cinnamon,1 tsp,2.6,Canela molida,1 cucharadita
+Cinnamon,1 tbsp,7.8,Canela molida,1 cucharada
+Cloves,1 tsp,2.1,Clavos de olor,1 cucharadita
+Cloves,1 tbsp,6.5,Clavos de olor,1 cucharada
+Black pepper,"1 tsp, ground",2.3,Pimienta negra,"1 cucharadita, molido"
+Black pepper,"1 tbsp, ground",6.9,Pimienta negra,"1 cucharada, molido"
+Bay leaf,"1 tsp, crumbled",0.6,Laurel,"1 cucharadita, desmenuzado"
+Bay leaf,"1 tbsp, crumbled",1.8,Laurel,"1 cucharada, desmenuzado"
+"Thyme, dried","1 tsp, leaves",1,Tomillo seco,"1 cucharadita, hojas"
+"Thyme, dried","1 tbsp, leaves",2.7,Tomillo seco,"1 cucharada, hojas"
+Pasta with tomato sauce,1 serving (1 NLEA serving),252,Pasta en salsa de tomate,1 porción
+Pasta with tomato sauce,1 cup,238,Pasta en salsa de tomate,1 taza
+Pesto,1/4 cup,63,Pesto,1/4 taza
+Butter croissant,1 oz,28.35,Croissant (cruasán),1 onza (28 g)
+Rye bread,1 oz,28.35,Pan de centeno,1 onza (28 g)
+Rye bread,"1 slice, regular",32,Pan de centeno,1 tajada
+Bagel,1 bagel,99,Bagel,1 bagel
+Bagel,1 oz,28.35,Bagel,1 onza (28 g)
+Sauerkraut,1 cup,142,Chucrut,1 taza
+Sauerkraut,"1 cup, undrained",236,Chucrut,"1 taza, con líquido"
+Bratwurst,1 link cooked,85,Salchicha bratwurst,"1 unidad, cocido"
+Gazpacho,1 cup,245,Gazpacho,1 taza
+Brie cheese,1 oz,28.35,Queso brie,1 onza (28 g)
+Brie cheese,"1 cup, sliced",144,Queso brie,"1 taza, en rodajas"
+Blue cheese,1 oz,28.35,Queso azul,1 onza (28 g)
+Blue cheese,"1 cup, crumbled, not packed",135,Queso azul,"1 taza, desmenuzado, compacto"
+Swiss cheese,"1 cup, diced",132,Queso suizo,"1 taza, en cubos"
+Swiss cheese,"1 cup, melted",244,Queso suizo,"1 taza, derretido"
+Feta cheese,"1 cup, crumbled",150,Queso feta,"1 taza, desmenuzado"
+Feta cheese,1 oz,28.35,Queso feta,1 onza (28 g)
+Provolone cheese,"1 cup, diced",132,Queso provolone,"1 taza, en cubos"
+Provolone cheese,1 oz,28.35,Queso provolone,1 onza (28 g)
+"Goat cheese, soft",1 oz,28.35,Queso de cabra fresco,1 onza (28 g)
+Goat milk,1 cup,244,Leche de cabra,1 taza
+Black olives,1 tbsp,8.4,Aceitunas negras,1 cucharada
+Black olives,1 large,4.4,Aceitunas negras,1 unidad grande
+Green olives,1 olive,2.7,Aceitunas verdes,1 aceituna
+Anchovies in oil,"1 oz, boneless",28.35,Anchoas en aceite,"1 onza (28 g), sin hueso"
+Anchovies in oil,1 anchovy,4,Anchoas en aceite,1 anchoa
+"Atlantic mackerel, cooked",1 fillet,88,Caballa cocida,1 filete
+"Atlantic mackerel, cooked",3 oz,85,Caballa cocida,3 onzas
+"Atlantic cod, cooked",3 oz,85,Bacalao fresco cocido,3 onzas
+"Atlantic cod, cooked",1 fillet,180,Bacalao fresco cocido,1 filete
+"Salmon, raw",3 oz,85,Salmón crudo,3 onzas
+"Salmon, raw",1/2 fillet,198,Salmón crudo,1/2 filete
+Smoked salmon,"1 oz, boneless",28.35,Salmón ahumado,"1 onza (28 g), sin hueso"
+Smoked salmon,3 oz,85,Salmón ahumado,3 onzas
+"Yellowfin tuna, raw","1 oz, boneless",28.35,Atún fresco crudo,"1 onza (28 g), sin hueso"
+"Yellowfin tuna, raw",3 oz,85,Atún fresco crudo,3 onzas
+"Oysters, raw",6 medium,84,Ostras crudas,6 unidades medianas
+"Oysters, raw",1 cup,248,Ostras crudas,1 taza
+"Veal, roasted",3 oz,85,Ternera asada,3 onzas
+"Duck, roasted","1 cup, chopped or diced",140,Pato asado,"1 taza, picado, en cubos"
+"Ground turkey, cooked",3 oz,85,Pavo molido cocido,3 onzas
+Egg yolk,1 large,17,Yema de huevo,1 unidad grande
+Egg yolk,1 cup,243,Yema de huevo,1 taza
+Omelet,1 tbsp,15,Tortilla de huevo (omelet),1 cucharada
+Omelet,1 large,61,Tortilla de huevo (omelet),1 unidad grande
+"Hamburger, plain",1 sandwich,78,Hamburguesa sencilla,1 sándwich
+Cheeseburger,1 sandwich,91,Hamburguesa con queso,1 sándwich
+Hot dog,"1 cup, sliced",150,Perro caliente,"1 taza, en rodajas"
+Pancakes,1 oz,28.35,Panqueques,1 onza (28 g)
+Pancakes,1 pancake (4″ dia),38,Panqueques,1 panqueque
+Waffles,1 oz,28.35,Waffles,1 onza (28 g)
+Macaroni and cheese,1 serving,244,Macarrones con queso,1 porción
+Chili con carne,1 cup,242,Chili con carne,1 taza
+Potato salad,1/2 cup,125,Ensalada de papa,1/2 taza
+Caesar salad,1 cup,79,Ensalada César,1 taza
+Apple pie,1 oz,28.35,Pastel de manzana,1 onza (28 g)
+Apple pie,1 piece (1/8 of 9″ dia),125,Pastel de manzana,1 porción
+Brownie,1 oz,28.35,Brownie,1 onza (28 g)
+Chocolate chip cookies,1 cookie,12.9,Galletas con chispas de chocolate,1 galleta
+Chocolate chip cookies,1 oz,28.35,Galletas con chispas de chocolate,1 onza (28 g)
+Chocolate cake,1 piece (1/12 of 9″ dia),95,Torta de chocolate,1 porción
+Cheesecake,1 oz,28.35,Torta de queso (cheesecake),1 onza (28 g)
+Cheesecake,1 piece (1/6 of 17 oz cake),80,Torta de queso (cheesecake),1 porción
+Gelatin dessert,1/2 cup,135,Gelatina,1/2 taza
+Gelatin dessert,1 serving,21,Gelatina,1 porción
+Maple syrup,1 tbsp,20,Jarabe de arce,1 cucharada
+Maple syrup,1 cup,315,Jarabe de arce,1 taza
+Corn flakes,1 cup (1 NLEA serving),28,Hojuelas de maíz (corn flakes),1 taza
+"Almond milk, unsweetened",1 cup,262,Bebida de almendras sin azúcar,1 taza
+Soy milk,1 cup,243,Bebida de soya,1 taza
+Oat milk,1 cup,244,Bebida de avena,1 taza
+Apple juice,1 cup,248,Jugo de manzana,1 taza
+Red wine,1 serving (5 fl oz),147,Vino tinto,1 porción
+White wine,1 serving (5 fl oz),147,Vino blanco,1 porción
+"Spirits 40% (rum, vodka, whisky)",1 jigger (1.5 fl oz),42,"Licor destilado 40% (ron, vodka, whisky)",1 trago
+Green tea,1 cup,245,Té verde,1 taza
+"Rice noodles, cooked",1 cup,176,Fideos de arroz cocidos,1 taza
+"Instant ramen, dry",1 packet,5.8,Ramen instantáneo (seco),1 sobre
+Fried rice,1 cup,198,Arroz frito (chino),1 taza
+Miso soup,1 cup,245,Sopa de miso,1 taza
+"Tofu, regular",1/2 cup,124,Tofu suave,1/2 taza
+Edamame,1 cup,155,Edamame,1 taza
+Nori seaweed,10 sheets,26,Alga nori,10 láminas
+Nori seaweed,2 tbsp (1/8 cup),10,Alga nori,2 cucharadas
+Bok choy,"1 cup, shredded",70,Repollo chino (bok choy),"1 taza, rallado"
+Bok choy,1 head,840,Repollo chino (bok choy),1 cabeza
+Shiitake mushrooms,1 piece whole,19,Hongos shiitake,"1 porción, entero"
+Ginger,1 tsp,2,Jengibre,1 cucharadita
+Ginger,1/4 cup slices (1″ dia),24,Jengibre,"1/4 taza, en rodajas"
+Turmeric,1 tsp,3,Cúrcuma,1 cucharadita
+Turmeric,1 tbsp,9.4,Cúrcuma,1 cucharada
+Curry powder,1 tsp,2,Curry en polvo,1 cucharadita
+Curry powder,1 tbsp,6.3,Curry en polvo,1 cucharada
+Soy sauce,1 tbsp,16,Salsa de soya,1 cucharada
+Soy sauce,1 tsp,5.3,Salsa de soya,1 cucharadita
+Teriyaki sauce,1 tbsp,18,Salsa teriyaki,1 cucharada
+Teriyaki sauce,1 cup,288,Salsa teriyaki,1 taza
+Sesame oil,1 tablespoon,13.6,Aceite de ajonjolí,1 cucharada
+Sesame oil,1 cup,218,Aceite de ajonjolí,1 taza
+Coconut oil,1 tbsp,13.6,Aceite de coco,1 cucharada
+Coconut oil,1 cup,218,Aceite de coco,1 taza
+Corn oil,1 tbsp,13.6,Aceite de maíz,1 cucharada
+Corn oil,1 cup,218,Aceite de maíz,1 taza
+Ghee (clarified butter),1 tbsp,12.8,Ghee (mantequilla clarificada),1 cucharada
+Ghee (clarified butter),1 cup,205,Ghee (mantequilla clarificada),1 taza
+Lychee,1 cup,190,Lichi,1 taza
+Pomegranate,1/2 cup arils (seed/juice sacs),87,Granada,"1/2 taza, granos"
+Pomegranate,1 pomegranate (4″ dia),282,Granada,1 granada
+Kiwi,"1 cup, sliced",180,Kiwi,"1 taza, en rodajas"
+Kiwi,1 fruit (2″ dia),69,Kiwi,1 fruta
+Medjool dates,"1 date, pitted",24,Dátiles,"1 dátil, sin semilla"
+Fresh figs,1 large (2-1/2″ dia),64,Higos frescos,1 unidad grande
+Fresh figs,1 medium (2-1/4″ dia),50,Higos frescos,1 unidad mediana
+Apricot,"1 cup, halves",155,Albaricoque,"1 taza, en mitades"
+Apricot,"1 cup, sliced",165,Albaricoque,"1 taza, en rodajas"
+Raisins,"1 cup, packed",165,Uvas pasas,"1 taza, compacto"
+Raisins,1 cup (not packed),145,Uvas pasas,1 taza
+Prunes,"1 cup, pitted",174,Ciruelas pasas,"1 taza, sin semilla"
+Prunes,"1 prune, pitted",9.5,Ciruelas pasas,"1 ciruela pasa, sin semilla"
+Hummus,1 tbsp,15,Hummus,1 cucharada
+Hummus,1 cup,246,Hummus,1 taza
+Falafel,1 patty (approx 2-1/4″ dia),17,Falafel,1 unidad
+Tabbouleh,1 cup,160,Tabulé,1 taza
+"Couscous, cooked","1 cup, cooked",157,Cuscús cocido,"1 taza, cocido"
+"Bulgur, cooked",1 cup,182,Trigo bulgur cocido,1 taza
+"Bulgur, cooked",1 tbsp,8.4,Trigo bulgur cocido,1 cucharada
+"Pearl barley, cooked",1 cup,157,Cebada perlada cocida,1 taza
+"Millet, cooked",1 cup,174,Mijo cocido,1 taza
+"Teff, cooked",1 cup,252,Tef cocido,1 taza
+Tahini,1 tbsp,15,Tahini (pasta de ajonjolí),1 cucharada
+Tahini,1 oz,28.35,Tahini (pasta de ajonjolí),1 onza (28 g)
+Sunflower seeds,1 cup,140,Semillas de girasol,1 taza
+Pumpkin seeds,1 cup,129,Semillas de ahuyama,1 taza
+Pumpkin seeds,1 oz,28.35,Semillas de ahuyama,1 onza (28 g)
+Flaxseed,"1 tbsp, whole",10.3,Linaza,"1 cucharada, entero"
+Flaxseed,"1 cup, whole",168,Linaza,"1 taza, entero"
+Macadamia nuts,"1 cup, whole or halves",134,Nueces de macadamia,"1 taza, entero, en mitades"
+Macadamia nuts,1 oz (10-12 kernels),28.35,Nueces de macadamia,1 onza (28 g)
+Hazelnuts,"1 cup, chopped",115,Avellanas,"1 taza, picado"
+Hazelnuts,"1 cup, ground",75,Avellanas,"1 taza, molido"
+Pecans,"1 cup, chopped",109,Nueces pecanas,"1 taza, picado"
+Pecans,"1 cup, halves",99,Nueces pecanas,"1 taza, en mitades"
+"Red lentils, raw",1 cup,192,Lentejas rojas crudas,1 taza
+"Lupini beans (chocho), cooked",1 cup,166,Chochos (altramuces) cocidos,1 taza
+Paneer,1 cup,246,Queso paneer,1 taza
+Okra,1 cup,100,Quimbombó (okra),1 taza
+Asparagus,1 cup,134,Espárragos,1 taza
+Kale,1 cup,21,Col rizada (kale),1 taza
+Arugula,1 leaf,2,Rúgula,1 hoja
+Arugula,1/2 cup,10,Rúgula,1/2 taza
+Mashed potatoes,1 cup,210,Puré de papa,1 taza
+Fresh basil,"2 tbsp, chopped",5.3,Albahaca fresca,"2 cucharadas, picado"
+Fresh basil,"1/4 cup leaves, whole",6,Albahaca fresca,"1/4 taza, hojas, entero"
+Fresh mint,2 tbsp,11.4,Hierbabuena,2 cucharadas
+Chocolate ice cream,1/2 cup (4 fl oz),66,Helado de chocolate,1/2 taza
+Granola bar,1 bar,21,Barra de granola,1 barra
+Granola bar,1 bar (1 oz),28,Barra de granola,1 barra

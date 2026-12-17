@@ -1,0 +1,180 @@
+categoria,unidad,nombre,factor,desplazamiento,otros,categoria_en,nombre_en
+Longitud,m,metro,1,0,,Length,metre
+Longitud,km,kilómetro,1000,0,,Length,kilometre
+Longitud,cm,centímetro,0.01,0,,Length,centimetre
+Longitud,mm,milímetro,0.001,0,,Length,millimetre
+Longitud,µm,micrómetro,1e-6,0,um micra,Length,micrometre
+Longitud,nm,nanómetro,1e-9,0,,Length,nanometre
+Longitud,in,pulgada,0.0254,0,pulg,Length,inch
+Longitud,ft,pie,0.3048,0,',Length,foot
+Longitud,yd,yarda,0.9144,0,,Length,yard
+Longitud,mi,milla,1609.344,0,,Length,mile
+Longitud,nmi,milla náutica,1852,0,mn,Length,nautical mile
+Longitud,mil,milésima de pulgada,0.0000254,0,thou,Length,thousandth of an inch
+Longitud,ua,unidad astronómica,149597870700,0,au,Length,astronomical unit
+Longitud,al,año luz,9460730472580800,0,ly,Length,light year
+Longitud,pc,pársec,30856775814913673,0,,Length,parsec
+Área,m²,metro cuadrado,1,0,m2,are,square metre
+Área,km²,kilómetro cuadrado,1000000,0,km2,are,square kilometre
+Área,cm²,centímetro cuadrado,0.0001,0,cm2,are,square centimetre
+Área,mm²,milímetro cuadrado,1e-6,0,mm2,are,square millimetre
+Área,ha,hectárea,10000,0,,are,hectare
+Área,a,área,100,0,,are,are
+Área,in²,pulgada cuadrada,0.00064516,0,in2,are,square inch
+Área,ft²,pie cuadrado,0.09290304,0,ft2,are,square foot
+Área,yd²,yarda cuadrada,0.83612736,0,yd2,are,square yard
+Área,acre,acre,4046.8564224,0,ac,are,acre
+Área,mi²,milla cuadrada,2589988.110336,0,mi2,are,square mile
+Volumen,m³,metro cúbico,1,0,m3,Volume,cubic metre
+Volumen,L,litro,0.001,0,l dm3 dm³,Volume,litre
+Volumen,mL,mililitro,1e-6,0,ml cm3 cm³ cc,Volume,millilitre
+Volumen,gal,galón estadounidense,0.003785411784,0,galus,Volume,US gallon
+Volumen,galuk,galón imperial,0.00454609,0,,Volume,imperial gallon
+Volumen,qt,cuarto de galón,0.000946352946,0,,Volume,quart
+Volumen,pt,pinta estadounidense,0.000473176473,0,,Volume,US pint
+Volumen,cup,taza estadounidense,0.0002365882365,0,taza,Volume,US cup
+Volumen,floz,onza líquida estadounidense,0.0000295735295625,0,,Volume,US fluid ounce
+Volumen,in³,pulgada cúbica,0.000016387064,0,in3,Volume,cubic inch
+Volumen,ft³,pie cúbico,0.028316846592,0,ft3,Volume,cubic foot
+Volumen,bbl,barril de petróleo,0.158987294928,0,,Volume,oil barrel
+Masa,kg,kilogramo,1,0,,Mass,kilogram
+Masa,g,gramo,0.001,0,,Mass,gram
+Masa,mg,miligramo,1e-6,0,,Mass,milligram
+Masa,µg,microgramo,1e-9,0,ug,Mass,microgram
+Masa,t,tonelada métrica,1000,0,,Mass,metric ton
+Masa,lb,libra,0.45359237,0,,Mass,pound
+Masa,oz,onza,0.028349523125,0,,Mass,ounce
+Masa,st,stone,6.35029318,0,,Mass,stone
+Masa,ton,tonelada corta,907.18474,0,,Mass,short ton
+Masa,tonuk,tonelada larga,1016.0469088,0,,Mass,long ton
+Masa,ct,quilate,0.0002,0,,Mass,carat
+Masa,gr,grano,0.00006479891,0,,Mass,grain
+Masa,u,unidad de masa atómica,1.66053906660e-27,0,Da uma,Mass,atomic mass unit
+Tiempo,s,segundo,1,0,seg,Time,second
+Tiempo,ms,milisegundo,0.001,0,,Time,millisecond
+Tiempo,µs,microsegundo,1e-6,0,us,Time,microsecond
+Tiempo,ns,nanosegundo,1e-9,0,,Time,nanosecond
+Tiempo,min,minuto,60,0,,Time,minute
+Tiempo,h,hora,3600,0,,Time,hour
+Tiempo,d,día,86400,0,dia,Time,day
+Tiempo,sem,semana,604800,0,,Time,week
+Tiempo,año,año juliano,31557600,0,anio,Time,Julian year
+Velocidad,m/s,metro por segundo,1,0,,Speed,metre per second
+Velocidad,km/h,kilómetro por hora,0.27777777777777778,0,kph,Speed,kilometre per hour
+Velocidad,mph,milla por hora,0.44704,0,,Speed,mile per hour
+Velocidad,kn,nudo,0.51444444444444444,0,nudo,Speed,knot
+Velocidad,ft/s,pie por segundo,0.3048,0,fps,Speed,foot per second
+Temperatura,K,kelvin,1,0,,Temperature,kelvin
+Temperatura,°C,grado Celsius,1,273.15,C,Temperature,degree Celsius
+Temperatura,°F,grado Fahrenheit,0.55555555555555556,255.37222222222222,F,Temperature,degree Fahrenheit
+Temperatura,°R,grado Rankine,0.55555555555555556,0,R,Temperature,degree Rankine
+Presión,Pa,pascal,1,0,,Pressure,pascal
+Presión,kPa,kilopascal,1000,0,,Pressure,kilopascal
+Presión,MPa,megapascal,1000000,0,,Pressure,megapascal
+Presión,bar,bar,100000,0,,Pressure,bar
+Presión,mbar,milibar,100,0,hPa,Pressure,millibar
+Presión,atm,atmósfera,101325,0,,Pressure,atmosphere
+Presión,psi,libra por pulgada cuadrada,6894.7572931683613,0,,Pressure,pound per square inch
+Presión,mmHg,milímetro de mercurio,133.322387415,0,,Pressure,millimetre of mercury
+Presión,torr,torr,133.32236842105263,0,,Pressure,torr
+Presión,inHg,pulgada de mercurio,3386.389,0,,Pressure,inch of mercury
+Presión,kgf/cm²,kilogramo-fuerza por cm²,98066.5,0,kgf/cm2,Pressure,kilogram-force per cm²
+Energía,J,julio,1,0,,Energy,joule
+Energía,kJ,kilojulio,1000,0,,Energy,kilojoule
+Energía,MJ,megajulio,1000000,0,,Energy,megajoule
+Energía,cal,caloría,4.184,0,,Energy,calorie
+Energía,kcal,kilocaloría,4184,0,Cal,Energy,kilocalorie
+Energía,Wh,vatio-hora,3600,0,,Energy,watt-hour
+Energía,kWh,kilovatio-hora,3600000,0,,Energy,kilowatt-hour
+Energía,eV,electronvoltio,1.602176634e-19,0,,Energy,electronvolt
+Energía,BTU,unidad térmica británica,1055.05585262,0,,Energy,British thermal unit
+Energía,erg,ergio,1e-7,0,,Energy,erg
+Energía,ft·lbf,pie-libra fuerza,1.3558179483314004,0,ftlbf,Energy,foot-pound force
+Potencia,W,vatio,1,0,,Power,watt
+Potencia,kW,kilovatio,1000,0,,Power,kilowatt
+Potencia,MW,megavatio,1000000,0,,Power,megawatt
+Potencia,hp,caballo de fuerza (mecánico),745.69987158227022,0,,Power,horsepower (mechanical)
+Potencia,CV,caballo de vapor,735.49875,0,,Power,metric horsepower
+Potencia,BTU/h,BTU por hora,0.29307107017222222,0,,Power,BTU per hour
+Fuerza,N,newton,1,0,,Force,newton
+Fuerza,kN,kilonewton,1000,0,,Force,kilonewton
+Fuerza,kgf,kilogramo-fuerza,9.80665,0,,Force,kilogram-force
+Fuerza,lbf,libra-fuerza,4.4482216152605,0,,Force,pound-force
+Fuerza,dyn,dina,0.00001,0,,Force,dyne
+Ángulo,rad,radián,1,0,,Angle,radian
+Ángulo,°,grado sexagesimal,0.017453292519943296,0,deg grado,Angle,degree
+Ángulo,grad,gradián,0.015707963267948967,0,gon,Angle,gradian
+Ángulo,′,minuto de arco,0.00029088820866572160,0,arcmin,Angle,arcminute
+Ángulo,″,segundo de arco,0.0000048481368110953600,0,arcsec,Angle,arcsecond
+Ángulo,rev,revolución,6.2831853071795865,0,vuelta,Angle,revolution
+Datos,B,byte,1,0,byte,Data,byte
+Datos,bit,bit,0.125,0,,Data,bit
+Datos,KB,kilobyte,1000,0,kB,Data,kilobyte
+Datos,MB,megabyte,1000000,0,,Data,megabyte
+Datos,GB,gigabyte,1000000000,0,,Data,gigabyte
+Datos,TB,terabyte,1000000000000,0,,Data,terabyte
+Datos,KiB,kibibyte,1024,0,,Data,kibibyte
+Datos,MiB,mebibyte,1048576,0,,Data,mebibyte
+Datos,GiB,gibibyte,1073741824,0,,Data,gibibyte
+Datos,TiB,tebibyte,1099511627776,0,,Data,tebibyte
+Frecuencia,Hz,hercio,1,0,,Frequency,hertz
+Frecuencia,kHz,kilohercio,1000,0,,Frequency,kilohertz
+Frecuencia,MHz,megahercio,1000000,0,,Frequency,megahertz
+Frecuencia,GHz,gigahercio,1000000000,0,,Frequency,gigahertz
+Frecuencia,rpm,revoluciones por minuto,0.016666666666666667,0,,Frequency,revolutions per minute
+Viscosidad dinámica,Pa·s,pascal segundo,1,0,Pa*s Pas,Dynamic viscosity,pascal second
+Viscosidad dinámica,mPa·s,milipascal segundo,0.001,0,mPa*s,Dynamic viscosity,millipascal second
+Viscosidad dinámica,P,poise,0.1,0,poise,Dynamic viscosity,poise
+Viscosidad dinámica,cP,centipoise,0.001,0,cp,Dynamic viscosity,centipoise
+Viscosidad dinámica,lb/(ft·s),libra por pie segundo,1.48816394356955,0,lb/ft.s,Dynamic viscosity,pound per foot second
+Viscosidad dinámica,slug/(ft·s),slug por pie segundo,47.880258980336,0,slug/ft.s lbf·s/ft²,Dynamic viscosity,slug per foot second
+Viscosidad dinámica,reyn,reyn (lbf·s/in²),6894.75729316836,0,,Dynamic viscosity,reyn (lbf·s/in²)
+Viscosidad cinemática,m²/s,metro cuadrado por segundo,1,0,m2/s,Kinematic viscosity,square metre per second
+Viscosidad cinemática,St,stokes,0.0001,0,stokes,Kinematic viscosity,stokes
+Viscosidad cinemática,cSt,centistokes,0.000001,0,mm²/s mm2/s,Kinematic viscosity,centistokes
+Viscosidad cinemática,ft²/s,pie cuadrado por segundo,0.09290304,0,ft2/s,Kinematic viscosity,square foot per second
+Densidad,kg/m³,kilogramo por metro cúbico,1,0,kg/m3,Density,kilogram per cubic metre
+Densidad,g/cm³,gramo por centímetro cúbico,1000,0,g/cm3 g/mL g/ml,Density,gram per cubic centimetre
+Densidad,kg/L,kilogramo por litro,1000,0,kg/l,Density,kilogram per litre
+Densidad,g/L,gramo por litro,1,0,g/l,Density,gram per litre
+Densidad,lb/ft³,libra por pie cúbico,16.0184633739601,0,lb/ft3,Density,pound per cubic foot
+Densidad,lb/in³,libra por pulgada cúbica,27679.9047102031,0,lb/in3,Density,pound per cubic inch
+Densidad,lb/gal,libra por galón estadounidense,119.826427316897,0,,Density,pound per US gallon
+Densidad,oz/in³,onza por pulgada cúbica,1729.9940443877,0,oz/in3,Density,ounce per cubic inch
+Densidad,slug/ft³,slug por pie cúbico,515.378818393197,0,slug/ft3,Density,slug per cubic foot
+Caudal,m³/s,metro cúbico por segundo,1,0,m3/s,Flow rate,cubic metre per second
+Caudal,m³/h,metro cúbico por hora,0.000277777777777778,0,m3/h,Flow rate,cubic metre per hour
+Caudal,m³/d,metro cúbico por día,1.15740740740741E-05,0,m3/d,Flow rate,cubic metre per day
+Caudal,L/s,litro por segundo,0.001,0,l/s,Flow rate,litre per second
+Caudal,L/min,litro por minuto,1.66666666666667E-05,0,l/min lpm,Flow rate,litre per minute
+Caudal,L/h,litro por hora,2.77777777777778E-07,0,l/h,Flow rate,litre per hour
+Caudal,gpm,galón estadounidense por minuto,6.30901964E-05,0,gal/min,Flow rate,US gallon per minute
+Caudal,galuk/min,galón imperial por minuto,7.57681666666667E-05,0,,Flow rate,imperial gallon per minute
+Caudal,cfm,pie cúbico por minuto,0.0004719474432,0,ft³/min ft3/min,Flow rate,cubic foot per minute
+Caudal,cfs,pie cúbico por segundo,0.028316846592,0,ft³/s ft3/s,Flow rate,cubic foot per second
+Caudal,bbl/d,barril por día,1.84013072833333E-06,0,bpd,Flow rate,barrel per day
+Consumo de combustible,km/L,kilómetro por litro,1,0,km/l,Fuel consumption,kilometre per litre
+Consumo de combustible,L/100km,litro por 100 km,-100,0,l/100km,Fuel consumption,litre per 100 km
+Consumo de combustible,mpg,milla por galón estadounidense,0.425143707430272,0,mpgus,Fuel consumption,mile per US gallon
+Consumo de combustible,mpguk,milla por galón imperial,0.354006189934647,0,,Fuel consumption,mile per imperial gallon
+Moneda (tasas fijas del euro),EUR,euro,1,0,eur,Currency (fixed euro rates),euro
+Moneda (tasas fijas del euro),DEM,marco alemán,0.511291881196218,0,dem,Currency (fixed euro rates),German mark
+Moneda (tasas fijas del euro),FRF,franco francés,0.15244901723741,0,frf,Currency (fixed euro rates),French franc
+Moneda (tasas fijas del euro),ESP,peseta española,0.00601012104383782,0,esp,Currency (fixed euro rates),Spanish peseta
+Moneda (tasas fijas del euro),ITL,lira italiana,0.000516456899089486,0,itl,Currency (fixed euro rates),Italian lira
+Moneda (tasas fijas del euro),PTE,escudo portugués,0.00498797897068066,0,pte,Currency (fixed euro rates),Portuguese escudo
+Moneda (tasas fijas del euro),NLG,florín neerlandés,0.453780216090139,0,nlg,Currency (fixed euro rates),Dutch guilder
+Moneda (tasas fijas del euro),BEF,franco belga,0.0247893524773239,0,bef,Currency (fixed euro rates),Belgian franc
+Moneda (tasas fijas del euro),LUF,franco luxemburgués,0.0247893524773239,0,luf,Currency (fixed euro rates),Luxembourg franc
+Moneda (tasas fijas del euro),ATS,chelín austríaco,0.0726728341678597,0,ats,Currency (fixed euro rates),Austrian schilling
+Moneda (tasas fijas del euro),FIM,marco finlandés,0.168187926461511,0,fim,Currency (fixed euro rates),Finnish markka
+Moneda (tasas fijas del euro),IEP,libra irlandesa,1.26973807842918,0,iep,Currency (fixed euro rates),Irish pound
+Moneda (tasas fijas del euro),GRD,dracma griega,0.00293470286133529,0,grd,Currency (fixed euro rates),Greek drachma
+Moneda (tasas fijas del euro),SIT,tólar esloveno,0.00417292605575029,0,sit,Currency (fixed euro rates),Slovenian tolar
+Moneda (tasas fijas del euro),CYP,libra chipriota,1.70860144137618,0,cyp,Currency (fixed euro rates),Cypriot pound
+Moneda (tasas fijas del euro),MTL,lira maltesa,2.32937339855579,0,mtl,Currency (fixed euro rates),Maltese lira
+Moneda (tasas fijas del euro),SKK,corona eslovaca,0.0331939188740623,0,skk,Currency (fixed euro rates),Slovak koruna
+Moneda (tasas fijas del euro),EEK,corona estonia,0.0639116485370624,0,eek,Currency (fixed euro rates),Estonian kroon
+Moneda (tasas fijas del euro),LVL,lats letón,1.42287181063284,0,lvl,Currency (fixed euro rates),Latvian lats
+Moneda (tasas fijas del euro),LTL,litas lituano,0.289620018535681,0,ltl,Currency (fixed euro rates),Lithuanian litas
+Moneda (tasas fijas del euro),HRK,kuna croata,0.132722808414626,0,hrk,Currency (fixed euro rates),Croatian kuna
