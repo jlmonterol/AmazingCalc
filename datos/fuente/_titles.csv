@@ -109,3 +109,13 @@ _titles,column,column,columna,
 _titles,title,title,título,
 _titles,title_es,title (Spanish),título (español),
 _titles,alias_es,Spanish name,nombre en español,
+currencies,,currencies,monedas,monedas
+currencies,code,code,código,codigo
+currencies,name,name,nombre,nombre_en
+currencies,name_es,name (Spanish),nombre (español),nombre
+currencies,symbol,symbol,símbolo,simbolo
+currencies,kind,kind,clase,clase_en
+currencies,kind_es,kind (Spanish),clase (español),clase
+currencies,per_usd,units per US dollar,unidades por dólar,por_dolar
+currencies,date,date of the rate,fecha de la tasa,fecha
+currencies,source,source,fuente,fuente

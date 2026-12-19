@@ -84,12 +84,14 @@ Estado: ✅ hecho en el motor · ⏳ pendiente
 | Interés y capital de cada cuota y acumulados, tasa efectiva y nominal, crecimiento y duración | ✅ (`ipmt`, `ppmt`, `cumipmt`, `cumprinc`, `effect`, `nominal`, `rri`, `pduration`) (1.2) |
 | Flujos de caja: VPN, valor presente del flujo, TIR, TIR modificada, período de recuperación simple y descontado | ✅ (`npv`, `pvcf`, `irr`, `mirr`, `payback`, `dpayback`; flujos como argumentos o con Dat) (1.2) |
 | Depreciación: línea recta, saldo doblemente decreciente, suma de dígitos, saldo fijo decreciente | ✅ (`sln`/`sld`, `ddb`, `syd`, `db`) (1.2) |
+| Cuadro Tasa (tecla *Tasa…* o Ctrl+Mayús+T): tasa nominal, efectiva o por período, vencida o anticipada, capitalización (1 a 365 o continua), pagos por año, pagos al inicio o al final, impuesto (TAX), margen (M/U, sobre el costo o sobre el precio) y descuento (D/C), con las tasas equivalentes al momento; son los valores por omisión de las finanzas (`tasa_periodo()` en las teclas, tipo de pago por omisión) y se guardan con la configuración. Teclas *i*/*EA*, *+Imp*/*−Imp*, *M/U*/*−M/U*, *D/C*/*−D/C* | ✅ (1.3) |
 
 ### 2.7 Base de datos científica
 | Función | Estado |
 |---|---|
 | Conversión de unidades: tabla editable `unidades` (20 magnitudes, ~180 unidades: también viscosidad, densidad, caudal, consumo de combustible y monedas del euro), función `convertir`, ventana Ctrl+U y teclas cnv> / <cnv | ✅ |
 | Constantes físicas CODATA 2022 (tabla `constantes`, función `constante`, ventana Ctrl+F con búsqueda y editor) | ✅ |
+| Conversión de monedas: 206 monedas, metales y criptomonedas (tabla `monedas`), función `divisa`, ventana (Ctrl+Mayús+O) con búsqueda, favoritas, intercambio e insertar; tasas del día de internet (fawazahmed0 y TRM de Colombia) en otro hilo, guardadas para usarlas sin conexión, y actualización diaria opcional al abrir (función propia, no está en Calc98) | ✅ (1.3) |
 | Propiedades de materiales | ⏳ |
 | Tabla periódica (118 elementos, tabla `elementos`) | ✅ datos, ventana gráfica (Ctrl+P) y ficha de cada elemento |
 | Partículas elementales (51, PDG 2024, tabla `particulas`) | ✅ diagrama por secciones, antipartículas y ficha de cada partícula |

@@ -153,6 +153,22 @@ int        calc_db_backup(Calc *c, char *out, size_t outsz, char *err, size_t er
  * símbolo ("h", distinguiendo mayúsculas) o por nombre. En el lenguaje: constante("h"). */
 int        calc_constant(Calc *c, const char *name, cnum *out, char *err, size_t errsz);
 
+/* Monedas (tabla currencies: code, name, name_es, symbol, kind, kind_es, per_usd, date, source).
+ * per_usd son las unidades de la moneda por un dólar; la conversión pasa por el dólar. En el
+ * lenguaje: divisa(100, "USD", "COP") (también currency). calc_currency_update toma la respuesta
+ * de fawazahmed0 (usd.json: {"date": ..., "usd": {"eur": 0.93, ...}}) y, si trm_json no es NULL,
+ * la de la TRM de datos.gov.co para el peso colombiano; guarda la tabla y devuelve cuántas tasas
+ * cambió (-1 con el error en report). */
+typedef struct {
+    char   code[16], name[96], symbol[16], kind[32], date[16], source[24];
+    double per_usd;
+} CalcCurrency;
+int        calc_currency_count(Calc *c);
+int        calc_currency_info(Calc *c, int row, CalcCurrency *out);   /* nombre y clase en el idioma actual */
+int        calc_currency_convert(Calc *c, double x, const char *from, const char *to, double *out, char *err, size_t errsz);
+int        calc_currency_update(Calc *c, const char *usd_json, const char *trm_json, const char *source,
+                                char *report, size_t sz);
+
 /* Lógica "como se introduce" (calculadoras sencillas): en calc_eval y calc_eval_text
  * + - * / % ^ se calculan de izquierda a derecha sin prioridad: 1 + 2*3 = 9. Los paréntesis
  * siguen agrupando. No afecta a calc_run_file ni a las funciones ya definidas. */
@@ -286,6 +302,36 @@ int        calc_date_add(int y, int m, int d, long n, CalcDateUnit u, int *ry, i
 void       calc_date_diff(int y1, int m1, int d1, int y2, int m2, int d2, CalcDateDiff *r);
 /* "2026-08-20", "20/08/2026", "20-08-2026", "hoy"; 0 si no es una fecha válida */
 int        calc_date_parse(const char *s, int *y, int *m, int *d);
+
+/* ---------- tasa de interés y porcentajes por omisión (cuadro Tasa, ver tasas.c) ---------- */
+
+/* Clase de la tasa escrita en el cuadro */
+typedef enum { FIN_RATE_NOMINAL, FIN_RATE_EFFECTIVE, FIN_RATE_PERIODIC } FinRateKind;
+typedef struct {
+    double rate;             /* tasa en %, p. ej. 12 */
+    int    kind;             /* FinRateKind: nominal anual, efectiva anual o por período de pago */
+    int    comp;             /* nominal: capitalizaciones por año (1-366); 0 = continua */
+    int    ppy;              /* pagos por año (1-366) */
+    int    advance;          /* 1: tasa anticipada (descuento); 0: vencida */
+    int    pay_begin;        /* 1: pagos al inicio del período; 0: al final */
+    double tax;              /* impuesto en % (p. ej. IVA 19) */
+    double markup;           /* margen en % */
+    int    markup_on_price;  /* 1: el margen es sobre el precio de venta; 0: sobre el costo */
+    double discount;         /* descuento en % */
+} CalcFin;
+void       calc_fin_default(CalcFin *f);                 /* 12 % nominal mes vencido, pagos al final */
+void       calc_get_fin(const Calc *c, CalcFin *f);
+int        calc_set_fin(Calc *c, const CalcFin *f, char *err, size_t errsz);   /* 0 si no es válida */
+/* tasas equivalentes en tanto por uno: por período de pago, efectiva anual y nominal anual
+ * capitalizable en el período de pago; 0 si la configuración no es válida (why: el motivo en
+ * español, para calc_tr) */
+int        calc_fin_rates(const CalcFin *f, double *period, double *eff_annual, double *nominal, const char **why);
+/* la configuración del cuadro como líneas fin_...=valor: calc_fin_config_line aplica una línea
+ * (1 si era una clave fin_), calc_fin_config_write agrega las líneas a buf */
+int        calc_fin_config_line(Calc *c, const char *line);
+void       calc_fin_config_write(const Calc *c, char *buf, size_t sz);
+/* aplica las líneas fin_ de la configuración guardada en la base (para la consola) */
+void       calc_fin_load_settings(Calc *c);
 
 /* ---------- idioma de los mensajes ---------- */
 

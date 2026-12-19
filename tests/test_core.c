@@ -599,7 +599,7 @@ static void test_migration(void)
     ok_val(c, "constante(\"h\")", 6.62607015e-34);
     ok_val(c, "dato(\"units\", 1, \"factor\")", 99);         /* las demás no se tocaron */
     check(!calc_db_restore(c, "gastos", rep, sizeof rep) && strstr(rep, "no es una tabla de fábrica"), "gastos no es de fábrica");
-    check(calc_db_restore(c, NULL, rep, sizeof rep) && strstr(rep, "6 tablas de fábrica") && strstr(rep, "respaldos"), "restaurar todas");
+    check(calc_db_restore(c, NULL, rep, sizeof rep) && strstr(rep, "7 tablas de fábrica") && strstr(rep, "respaldos"), "restaurar todas");
     ok_val(c, "dato(\"units\", 1, \"factor\")", 1);       /* units restaurada */
     ok_val(c, "filas(\"gastos\")", 2);
     ok_text(c, "dato(\"mis gastos\", 1, \"concepto\")", "Pan");
@@ -934,6 +934,67 @@ static void test_complex_matrix(void)
     calc_free(c);
 }
 
+
+#define CDIR "build/test_mon"
+
+/* monedas: tabla de fábrica nueva en una base anterior, divisa() y la actualización de tasas */
+static void test_currency(void)
+{
+#ifdef _WIN32
+    system("attrib -r /s build\\test_mon\\* >nul 2>&1 & rmdir /s /q build\\test_mon >nul 2>&1 & mkdir build\\test_mon");
+#else
+    if (system("rm -rf build/test_mon; mkdir -p build/test_mon") != 0) { /* se comprueba después */ }
+#endif
+    char err[600];
+    static char rep[2048];
+    check(calc_install_default(FABRICA "/amazingcalc.db", CDIR, err, sizeof err), "monedas: base de fábrica");
+    Calc *c = calc_new();
+    calc_set_data_dir(c, CDIR);
+    const char *src[] = { "datos/fuente/_titles.csv", "datos/fuente/units.csv" };
+    check(calc_db_create(c, src, 2, err, sizeof err), "monedas: base de una versión anterior, sin la tabla");
+    ok_err(c, "divisa(1, \"USD\", \"EUR\")");
+    calc_migrate(c, rep, sizeof rep);
+    check(calc_currency_count(c) > 200, "la tabla de monedas de fábrica llega a la base del usuario");
+    ok_val(c, "convertir(1, \"km\", \"m\")", 1000);          /* las tablas que había no se tocan */
+    ok_val(c, "filas(\"monedas\") > 200", 1);                /* con sus títulos */
+    ok_val(c, "divisa(250, \"usd\", \"US Dollar\")", 250);
+    ok_val(c, "currency(1, \"EUR\", \"EUR\")", 1);
+    ok_err_msg(c, "divisa(1, \"ZZZ\", \"USD\")", "moneda desconocida");
+    ok_err_msg(c, "divisa = 3", "");
+    /* actualización: fawazahmed0 y la TRM vigente en la fecha de las tasas */
+    const char *usd = "{\n\t\"date\": \"2026-12-20\",\n\t\"usd\": {\n\t\t\"eur\": 0.5,\n\t\t\"cop\": 4000,\n"
+                      "\t\t\"usd\": 1,\n\t\t\"xyz\": 3,\n\t\t\"jpy\": 1.5e2\n\t}\n}";
+    const char *trm = "[{\"valor\":\"3900.5\",\"unidad\":\"COP\",\"vigenciadesde\":\"2026-12-21T00:00:00.000\"},"
+                      "{\"valor\":\"3800\",\"unidad\":\"COP\",\"vigenciadesde\":\"2026-12-19T00:00:00.000\"},"
+                      "{\"valor\":\"3700\",\"unidad\":\"COP\",\"vigenciadesde\":\"2026-12-18T00:00:00.000\"}]";
+    check(calc_currency_update(c, usd, trm, "prueba", rep, sizeof rep) == 3 && strstr(rep, "2026-12-19"), "calc_currency_update");
+    ok_val(c, "divisa(10, \"EUR\", \"USD\")", 20);
+    ok_val(c, "divisa(1, \"USD\", \"COP\")", 3800);
+    ok_val(c, "divisa(3800, \"Peso colombiano\", \"euro\")", 0.5);
+    ok_val(c, "divisa(1, \"dólar estadounidense\", \"JPY\")", 150);
+    {
+        CalcCurrency cc;
+        int found = 0;
+        for (int i = 0; i < calc_currency_count(c); i++)
+            if (calc_currency_info(c, i, &cc) && !strcmp(cc.code, "COP"))
+                found = !strcmp(cc.date, "2026-12-19") && !strcmp(cc.source, "TRM") && cc.per_usd == 3800;
+        check(found, "COP con la TRM, su fecha y su fuente");
+    }
+    check(calc_currency_update(c, "{\"date\": \"ayer\"}", NULL, "prueba", rep, sizeof rep) == -1, "respuesta inválida");
+    check(calc_currency_update(c, "{\"date\": \"2026-12-20\", \"usd\": {\"xyz\": 1}}", NULL, "prueba", rep, sizeof rep) == -1,
+          "respuesta sin monedas de la tabla");
+    {
+        double r;
+        total++;
+        if (!calc_currency_convert(c, 1, "EUR", "JPY", &r, err, sizeof err) || fabs(r - 300) > 1e-9) { fails++; printf("FALLA  calc_currency_convert\n"); }
+    }
+    calc_free(c);
+    c = calc_new();                                           /* las tasas quedaron en la base */
+    calc_set_data_dir(c, CDIR);
+    ok_val(c, "divisa(1, \"USD\", \"EUR\")", 0.5);
+    calc_free(c);
+}
+
 static void test_units(void)
 {
     Calc *c = calc_new();
@@ -1160,6 +1221,103 @@ static void test_logic(void)
     calc_free(c);
 }
 
+/* cuadro Tasa: tasa por omisión, conversiones, porcentajes y su configuración (tasas.c) */
+static void set_fin(Calc *c, double rate, int kind, int comp, int ppy, int advance, int begin)
+{
+    CalcFin f;
+    calc_get_fin(c, &f);
+    f.rate = rate; f.kind = kind; f.comp = comp; f.ppy = ppy; f.advance = advance; f.pay_begin = begin;
+    total++;
+    if (!calc_set_fin(c, &f, NULL, 0)) { fails++; printf("FALLA  calc_set_fin(%g, %d, %d, %d)\n", rate, kind, comp, ppy); }
+}
+
+static void test_fin_rate(void)
+{
+    Calc *c = calc_new();
+    /* por omisión: 12 % nominal mes vencido, pagos al final */
+    ok_val(c, "tasa_periodo()", 0.01);
+    ok_val(c, "tasa_nominal()", 0.12);
+    ok_val(c, "round(tasa_efectiva(), 12)", 0.126825030132);
+    ok_val(c, "period_rate()", 0.01);
+    ok_val(c, "pmt(tasa_periodo(), 12, 1000)", -88.8487886783417);
+    /* 24 % nominal trimestre vencido, pagos mensuales: 6 % trimestral equivale a 1.9613 % mensual */
+    set_fin(c, 24, FIN_RATE_NOMINAL, 4, 12, 0, 0);
+    ok_val(c, "tasa_periodo()", 0.01961282242221629);
+    /* 24 % nominal mes anticipado: 2 % anticipado = 2.0408 % vencido */
+    set_fin(c, 24, FIN_RATE_NOMINAL, 12, 12, 1, 0);
+    ok_val(c, "tasa_periodo()", 0.020408163265306124);
+    ok_val(c, "tasa_efectiva()", 0.27434521242337717);
+    /* 26.8242 % efectiva anual = 2 % mensual */
+    set_fin(c, 26.82417945625455, FIN_RATE_EFFECTIVE, 12, 12, 0, 0);
+    ok_val(c, "tasa_periodo()", 0.02);
+    /* 20 % efectivo anual anticipado = 25 % vencido */
+    set_fin(c, 20, FIN_RATE_EFFECTIVE, 12, 1, 1, 0);
+    ok_val(c, "tasa_efectiva()", 0.25);
+    /* 12 % nominal con capitalización continua */
+    set_fin(c, 12, FIN_RATE_NOMINAL, 0, 12, 0, 0);
+    ok_val(c, "tasa_efectiva()", 0.12749685157937574);
+    ok_val(c, "tasa_periodo()", 0.010050167084168171);
+    /* 2 % por período, 12 pagos al año */
+    set_fin(c, 2, FIN_RATE_PERIODIC, 12, 12, 0, 0);
+    ok_val(c, "tasa_periodo()", 0.02);
+    ok_val(c, "tasa_nominal()", 0.24);
+    ok_val(c, "tasa_efectiva()", 0.2682417945625455);
+    /* pagos al inicio: el tipo por omisión de las funciones; el escrito manda */
+    set_fin(c, 12, FIN_RATE_NOMINAL, 12, 12, 0, 1);
+    ok_val(c, "pmt(0.01, 12, 1000)", -87.96909770132838);
+    ok_val(c, "pmt(0.01, 12, 1000, 0, 0)", -88.8487886783417);
+    /* configuraciones no válidas: no cambian nada */
+    CalcFin f, bad;
+    calc_get_fin(c, &f);
+    bad = f; bad.comp = 0; bad.advance = 1;            /* continua y anticipada */
+    total++; if (calc_set_fin(c, &bad, NULL, 0)) { fails++; puts("FALLA  continua anticipada aceptada"); }
+    bad = f; bad.rate = 1200; bad.advance = 1;         /* 100 % anticipado por período */
+    total++; if (calc_set_fin(c, &bad, NULL, 0)) { fails++; puts("FALLA  100 % anticipado aceptado"); }
+    bad = f; bad.markup = 100; bad.markup_on_price = 1;
+    total++; if (calc_set_fin(c, &bad, NULL, 0)) { fails++; puts("FALLA  margen del 100 % sobre el precio aceptado"); }
+    ok_val(c, "tasa_periodo()", 0.01);
+    /* impuesto, margen y descuento */
+    f.tax = 19; f.markup = 25; f.markup_on_price = 0; f.discount = 10;
+    calc_set_fin(c, &f, NULL, 0);
+    ok_val(c, "con_impuesto(100)", 119);
+    ok_val(c, "sin_impuesto(119)", 100);
+    ok_val(c, "add_tax(100)", 119);
+    ok_val(c, "con_margen(100)", 125);
+    ok_val(c, "sin_margen(125)", 100);
+    ok_val(c, "con_descuento(200)", 180);
+    ok_val(c, "sin_descuento(180)", 200);
+    f.markup_on_price = 1;
+    calc_set_fin(c, &f, NULL, 0);
+    ok_val(c, "con_margen(100)", 100 / 0.75);
+    ok_val(c, "sin_margen(100 / 0.75)", 100);
+    ok_err(c, "tasa_periodo = 3");                     /* nombre de función: no es una variable */
+    ok_val(c, "tasa = 0.05", 0.05);                    /* "tasa" sigue libre para el usuario */
+    /* la configuración como texto: se escribe y se vuelve a leer igual */
+    char text[1024] = "";
+    calc_fin_config_write(c, text, sizeof text);
+    Calc *d = calc_new();
+    for (char *line = text; *line;) {
+        char *e = strchr(line, '\n');
+        if (e) *e = 0;
+        calc_fin_config_line(d, line);
+        if (!e) break;
+        line = e + 1;
+    }
+    CalcFin g2;
+    calc_get_fin(d, &g2);
+    total++;
+    if (g2.rate != f.rate || g2.kind != f.kind || g2.comp != f.comp || g2.ppy != f.ppy || g2.advance != f.advance ||
+        g2.pay_begin != f.pay_begin || g2.tax != f.tax || g2.markup != f.markup ||
+        g2.markup_on_price != f.markup_on_price || g2.discount != f.discount) { fails++; printf("FALLA  configuración fin_ releída distinta:\n%s", text); }
+    total++;
+    if (!calc_fin_config_line(d, "fin_tasa=abc") || !calc_fin_config_line(d, "fin_futura=1") || calc_fin_config_line(d, "tema=1")) {
+        fails++; puts("FALLA  calc_fin_config_line con claves raras");
+    }
+    ok_val(d, "con_margen(100)", 100 / 0.75);
+    calc_free(d);
+    calc_free(c);
+}
+
 int main(void)
 {
     /* NCALC_IDIOMA=en: los mismos casos con los mensajes en inglés */
@@ -1251,6 +1409,8 @@ int main(void)
     test_table_editor();
     test_migration();
     test_logic();
+    test_fin_rate();
+    test_currency();
 
     /* errores */
     ok_err(c, "1 / 0");

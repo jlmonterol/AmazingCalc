@@ -135,6 +135,7 @@ Calc *calc_new(void)
     c->frac_maxden = 10000;
     c->frac_mixed = 1;
     c->step_limit = 100000000;
+    calc_fin_default(&c->fin);
     vars_set(&c->vars, &c->nvars, &c->capvars, "ans", v_num(0));
     return c;
 }

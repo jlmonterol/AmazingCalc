@@ -45,7 +45,25 @@ cambian cómo se muestra el resultado: `13°15'15"`, `16:15:20`, `5' 10 7/8"`, `
   poblacionales (n). El registro no se guarda al salir.
 - **Finanzas**, como en las hojas de cálculo: tasa por período en tanto por uno, el dinero
   que se paga es negativo y el que se recibe positivo, `tipo` 0 = pagos al final del
-  período (por defecto) y 1 = al principio.
+  período y 1 = al principio. Si no se escribe `tipo`, se usa el del cuadro **Tasa** (al final,
+  si no se cambió).
+
+**Cuadro Tasa.** Los valores del cuadro Tasa (tecla *Tasa…* del modo Finanzas) son los valores
+por omisión de las finanzas, y estas funciones los leen. No tienen argumentos (las de
+porcentajes, uno) y sus nombres están reservados; `tasa` sigue libre para una variable.
+
+| Función | Da |
+|---|---|
+| `tasa_periodo()` (`period_rate`) | tasa efectiva por período de pago, en tanto por uno: con 12 % nominal mes vencido, 0.01. Es la que escriben las teclas *pago*, *VA*, *VF*, *nper*, *VPN*...: `pmt(tasa_periodo(), 12, 1000)` |
+| `tasa_efectiva()` (`effective_rate`) | tasa efectiva anual equivalente: 0.126825 |
+| `tasa_nominal()` (`nominal_rate`) | tasa nominal anual capitalizable en el período de pago: 0.12 |
+| `con_impuesto(x)` / `sin_impuesto(x)` (`add_tax` / `remove_tax`) | precio con el impuesto, o sin él a partir del precio que lo incluye: con 19 %, `con_impuesto(100)` = 119 |
+| `con_margen(x)` / `sin_margen(x)` (`add_markup` / `remove_markup`) | precio de venta a partir del costo, o el costo a partir del precio. Con 25 % sobre el costo, 125; sobre el precio de venta, 100 / 0.75 = 133.33 |
+| `con_descuento(x)` / `sin_descuento(x)` (`add_discount` / `remove_discount`) | precio con el descuento, o el original a partir del precio con descuento |
+
+Conversiones: con la tasa nominal `r` y `m` capitalizaciones al año, la tasa por capitalización es
+`r/m` (anticipada: `d/(1 − d)`) y la efectiva anual `(1 + r/m)^m − 1`; continua, `e^r − 1`. Con `p`
+pagos al año, la tasa por período de pago es `(1 + EA)^(1/p) − 1`.
 
 | Función | Calcula |
 |---|---|
@@ -202,7 +220,8 @@ end
 | Redondeo | `abs floor ceil round(x) round(x, decimales) trunc frac sign mod` |
 | Varias | `hypot gcd lcm xor rand() rand(a, b)` |
 | Estadística | `dat clrdat count sum sumsq avg geomean median min max var varp stdev stdevp` |
-| Finanzas | `pmt pv fv nper rate ipmt ppmt cumipmt cumprinc effect nominal rri pduration npv pvcf irr mirr payback dpayback sln sld ddb syd db` |
+| Finanzas | `pmt pv fv nper rate ipmt ppmt cumipmt cumprinc effect nominal rri pduration npv pvcf irr mirr payback dpayback sln sld ddb syd db`; cuadro Tasa: `tasa_periodo tasa_efectiva tasa_nominal con_impuesto sin_impuesto con_margen sin_margen con_descuento sin_descuento` |
+| Monedas | `divisa(cantidad, "de", "a")` (`currency`): `divisa(100, "USD", "COP")`; por código o por nombre |
 | Complejos | `cplx real imag arg conj polar` |
 | Matrices | `det inv trans trace rows cols norm ident zeros dot cross solve` |
 | Combinatoria | `fact nPr nCr gamma` |

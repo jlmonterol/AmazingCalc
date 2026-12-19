@@ -241,6 +241,7 @@ struct Calc {
     char     *data_dir;    /* carpeta de las tablas y la sesión (NULL = "datos") */
     Table    *tables;  int ntables, captables;   /* tablas cargadas (se leen al usarlas por primera vez) */
     void     *sqldb;       /* conexión con datos/amazingcalc.db (sqlite3 *), abierta al usarla */
+    CalcFin   fin;         /* tasa y porcentajes por omisión de las finanzas (tasas.c) */
 };
 
 cnum   calc_fail(Calc *c, const char *fmt, ...);
@@ -279,6 +280,18 @@ typedef struct {
     int         minargs, maxargs;   /* maxargs = -1: número variable */
     builtin_fn  fn;             /* la implementación */
 } Builtin;
+
+/* ---------- tasa y porcentajes por omisión (tasas.c) ---------- */
+cnum fin_period_rate(Calc *c, const cnum *a, int n);
+cnum fin_effective_rate(Calc *c, const cnum *a, int n);
+cnum fin_nominal_rate(Calc *c, const cnum *a, int n);
+cnum fin_add_tax(Calc *c, const cnum *a, int n);
+cnum fin_remove_tax(Calc *c, const cnum *a, int n);
+cnum fin_add_markup(Calc *c, const cnum *a, int n);
+cnum fin_remove_markup(Calc *c, const cnum *a, int n);
+cnum fin_add_discount(Calc *c, const cnum *a, int n);
+cnum fin_remove_discount(Calc *c, const cnum *a, int n);
+int  fin_default_type(const Calc *c);
 
 const Builtin *builtin_find(const char *name);
 int            builtin_const(const char *name, cnum *out);

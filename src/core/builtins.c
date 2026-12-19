@@ -375,7 +375,7 @@ static cnum f_median(Calc *c, const cnum *a, int n)
 
 static int fin_type(Calc *c, const cnum *a, int n, int idx, cnum *t)
 {
-    *t = n > idx ? a[idx] : 0;
+    *t = n > idx ? a[idx] : fin_default_type(c);   /* sin tipo: el del cuadro Tasa */
     if (*t != 0 && *t != 1) { calc_fail(c, TR("el tipo de pago debe ser 0 (al final) o 1 (al principio)")); return 0; }
     return 1;
 }
@@ -886,6 +886,16 @@ static const Builtin TABLE[] = {
     { "ipmt",  4, 6, f_ipmt },  { "ppmt",  4, 6, f_ppmt },  { "cumipmt", 5, 6, f_cumipmt },
     { "cumprinc", 5, 6, f_cumprinc }, { "effect", 2, 2, f_effect }, { "nominal", 2, 2, f_nominal },
     { "rri",   3, 3, f_rri },   { "pduration", 3, 3, f_pduration },
+    /* cuadro Tasa (tasas.c): nombre en español y en inglés */
+    { "tasa_periodo", 0, 0, fin_period_rate },      { "period_rate", 0, 0, fin_period_rate },
+    { "tasa_efectiva", 0, 0, fin_effective_rate },  { "effective_rate", 0, 0, fin_effective_rate },
+    { "tasa_nominal", 0, 0, fin_nominal_rate },     { "nominal_rate", 0, 0, fin_nominal_rate },
+    { "con_impuesto", 1, 1, fin_add_tax },          { "add_tax", 1, 1, fin_add_tax },
+    { "sin_impuesto", 1, 1, fin_remove_tax },       { "remove_tax", 1, 1, fin_remove_tax },
+    { "con_margen", 1, 1, fin_add_markup },         { "add_markup", 1, 1, fin_add_markup },
+    { "sin_margen", 1, 1, fin_remove_markup },      { "remove_markup", 1, 1, fin_remove_markup },
+    { "con_descuento", 1, 1, fin_add_discount },    { "add_discount", 1, 1, fin_add_discount },
+    { "sin_descuento", 1, 1, fin_remove_discount }, { "remove_discount", 1, 1, fin_remove_discount },
     { "fact",  1, 1, f_fact },  { "nPr",   2, 2, f_npr },   { "nCr",   2, 2, f_ncr },
     { "gamma", 1, 1, f_gamma },
     { "gcd",   1, -1, f_gcd },  { "lcm",   1, -1, f_lcm },  { "xor",   2, 2, f_xor },

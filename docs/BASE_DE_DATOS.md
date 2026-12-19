@@ -44,6 +44,7 @@ cell_value("elements", 79, "name")   → "Gold"
 | `constants` | `constantes` | constantes físicas CODATA 2022 |
 | `foods` | `alimentos` | 523 alimentos con macronutrientes, minerales y vitaminas |
 | `portions` | `porciones` | 700 medidas caseras |
+| `currencies` | `monedas` | 206 monedas, metales y criptomonedas con su tasa por dólar |
 
 Cada tabla y columna tiene además un **título** en los dos idiomas (tabla interna `_titles`), que
 es lo que se ve en las ventanas. En el lenguaje, una tabla o columna se puede nombrar por su
@@ -118,6 +119,7 @@ de tablas se llaman `table_rows` y `table_columns`).
 | `exportar_csv(t, archivo [, sep])` | `export_csv` | guarda la tabla en un CSV (separador `","` o `";"`) |
 | `convertir(valor, de, a)` | `convert` | conversión de unidades con la tabla `units` (ver abajo); acepta el nombre en inglés (`"inch"`) |
 | `constante(nombre)` | `constant` | valor de una constante física de la tabla `constants` (ver abajo); acepta el nombre en inglés |
+| `divisa(cantidad, de, a)` | `currency` | conversión de monedas con la tabla `currencies` (ver abajo): `divisa(100, "USD", "COP")` |
 
 Los cambios se guardan al terminar cada cálculo.
 
@@ -307,6 +309,35 @@ Se busca primero por símbolo (distingue mayúsculas: `h` no es `H`) y después 
 ventana **Herramientas > Constantes físicas** (Ctrl+F) permite buscar, filtrar por grupo, ordenar,
 insertar el valor o la llamada `constante(...)`, y agregar, modificar o borrar constantes;
 los cambios se guardan en la base.
+
+## Monedas
+
+La tabla `currencies` (alias `monedas`) tiene las columnas `code` (código ISO 4217, alias
+`codigo`), `name` / `name_es`, `symbol`, `kind` / `kind_es` (moneda, metal o criptomoneda),
+`per_usd` (unidades de la moneda por un dólar), `date` (fecha de la tasa) y `source` (de dónde
+salió). Trae 206 filas: 159 monedas vigentes con los DEG del FMI, oro, plata, platino, paladio
+(por onza troy) y 43 criptomonedas, con las tasas del 17 de diciembre de 2026.
+
+```
+divisa(100, "USD", "COP")              → 347611 (con la TRM de ese día)
+divisa(50, "euro", "peso mexicano")    → por nombre, en español o en inglés
+```
+
+**Herramientas > Conversión de monedas** baja las tasas del día y las escribe en esta tabla:
+
+- [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api), gratuita y diaria:
+  `usd.json` trae las tasas de todas las monedas por un dólar (unos 8 KB); si la dirección de
+  jsDelivr falla, se usa la réplica de Cloudflare Pages.
+- Para el peso colombiano, la TRM oficial (Superintendencia Financiera) del conjunto
+  `32sa-8pi3` de datos.gov.co: la vigente en la fecha de las demás tasas.
+
+Las filas que la descarga no trae conservan su tasa. Las tasas también se pueden escribir a mano
+en la ventana Tablas. Restaurar la tabla de fábrica vuelve a las tasas del 17 de diciembre.
+Los datos de fábrica salen de `herramientas/generar_monedas.py` (nombres propios en los dos
+idiomas y la tasa del día en que se generó).
+
+Las tablas de fábrica nuevas, como ésta (1.3), se copian solas a la base del usuario al abrir el
+programa si no las tiene, con sus títulos; las demás tablas no se tocan.
 
 ## Alimentos (calculadora nutricional)
 

@@ -1282,6 +1282,259 @@ static int constant_value(Calc *c, const char *name, cnum *out, const char *fn)
     return 1;
 }
 
+/* ---------- monedas (tabla "currencies") ---------- */
+
+/* tabla de monedas; NULL con el error */
+static Table *currency_table(Calc *c, const char *fn)
+{
+    Str *s = str_new("currencies", 10);
+    if (!s) { calc_fail(c, TR("memoria insuficiente")); return NULL; }
+    Value tv = { V_STR, 0, s, 0, NULL };
+    Table *t = get_table(c, tv, fn);
+    v_free(tv);
+    return t;
+}
+
+/* columnas de la tabla de monedas */
+typedef struct { int code, name, name_es, symbol, kind, kind_es, rate, date, source; } CurCols;
+
+static int currency_cols(Calc *c, Table *t, CurCols *k, const char *fn)
+{
+    k->code = col_named(c, t, "code");
+    k->name = col_named(c, t, "name");
+    k->name_es = k->name >= 0 ? twin_col(t, k->name) : -1;
+    k->symbol = col_named(c, t, "symbol");
+    k->kind = col_named(c, t, "kind");
+    k->kind_es = k->kind >= 0 ? twin_col(t, k->kind) : -1;
+    k->rate = col_named(c, t, "per_usd");
+    k->date = col_named(c, t, "date");
+    k->source = col_named(c, t, "source");
+    if (k->code < 0 || k->rate < 0) {
+        calc_fail(c, TR("%s: a la tabla 'currencies' le falta la columna \"%s\""), fn, k->code < 0 ? "code" : "per_usd");
+        return 0;
+    }
+    return 1;
+}
+
+/* fila de la moneda code (por código ISO, sin distinguir mayúsculas, o por nombre); -1 si no está */
+static int currency_row(Table *t, const CurCols *k, const char *code)
+{
+    while (*code == ' ') code++;
+    for (int i = 0; i < t->nrows; i++) if (text_cell_is(t, i, k->code, code, 1)) return i;
+    for (int i = 0; i < t->nrows; i++)
+        if (text_cell_is(t, i, k->name, code, 1) || text_cell_is(t, i, k->name_es, code, 1)) return i;
+    return -1;
+}
+
+/* unidades de la moneda code por un dólar */
+static int currency_per_usd(Calc *c, const char *code, cnum *out, const char *fn)
+{
+    Table *t = currency_table(c, fn);
+    CurCols k;
+    if (!t || !currency_cols(c, t, &k, fn)) return 0;
+    int row = currency_row(t, &k, code);
+    if (row < 0) { calc_fail(c, TR("%s: moneda desconocida \"%s\" (vea la tabla 'currencies')"), fn, code); return 0; }
+    Value v = *cell(t, row, k.rate);
+    if (v.k != V_NUM || !(v.n > 0)) { calc_fail(c, TR("%s: la moneda \"%s\" no tiene tasa"), fn, code); return 0; }
+    *out = v.n;
+    return 1;
+}
+
+static int currency_convert(Calc *c, cnum x, const char *from, const char *to, cnum *out, const char *fn)
+{
+    cnum a, b;
+    if (!currency_per_usd(c, from, &a, fn) || !currency_per_usd(c, to, &b, fn)) return 0;
+    *out = x / a * b;
+    return 1;
+}
+
+int calc_currency_convert(Calc *c, double x, const char *from, const char *to, double *out, char *err, size_t errsz)
+{
+    c->failed = 0;
+    c->multiline = 0;
+    cnum r;
+    int ok = currency_convert(c, x, from, to, &r, "divisa");
+    if (ok) *out = r;
+    else if (err && errsz) snprintf(err, errsz, "%s", c->err);
+    c->failed = 0;
+    return ok;
+}
+
+int calc_currency_count(Calc *c)
+{
+    c->failed = 0;
+    Table *t = currency_table(c, "divisa");
+    c->failed = 0;
+    return t ? t->nrows : 0;
+}
+
+/* texto de una celda (vacío si no es texto) */
+static void cur_cell_text(Table *t, int row, int col, char *buf, size_t sz)
+{
+    buf[0] = 0;
+    if (col < 0 || sz == 0) return;
+    Value v = *cell(t, row, col);
+    if (v.k == V_STR) snprintf(buf, sz, "%s", v.s->data);
+    else if (v.k == V_NUM) format_number(v.n, '.', buf, sz);
+}
+
+int calc_currency_info(Calc *c, int row, CalcCurrency *out)
+{
+    c->failed = 0;
+    memset(out, 0, sizeof *out);
+    Table *t = currency_table(c, "divisa");
+    CurCols k;
+    int ok = t && currency_cols(c, t, &k, "divisa") && row >= 0 && row < t->nrows;
+    c->failed = 0;
+    if (!ok) return 0;
+    int es = calc_get_language() == CALC_LANG_ES;
+    cur_cell_text(t, row, k.code, out->code, sizeof out->code);
+    cur_cell_text(t, row, es && k.name_es >= 0 ? k.name_es : k.name, out->name, sizeof out->name);
+    if (!out->name[0]) cur_cell_text(t, row, k.name, out->name, sizeof out->name);
+    cur_cell_text(t, row, k.symbol, out->symbol, sizeof out->symbol);
+    cur_cell_text(t, row, es && k.kind_es >= 0 ? k.kind_es : k.kind, out->kind, sizeof out->kind);
+    cur_cell_text(t, row, k.date, out->date, sizeof out->date);
+    cur_cell_text(t, row, k.source, out->source, sizeof out->source);
+    Value v = *cell(t, row, k.rate);
+    out->per_usd = v.k == V_NUM ? v.n : 0;
+    return 1;
+}
+
+/* --- lectura de las respuestas JSON (sólo lo que traen las dos fuentes) --- */
+
+static const char *json_ws(const char *p) { while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++; return p; }
+
+/* cadena JSON sencilla en buf (sin escapes \u); devuelve lo que sigue o NULL */
+static const char *json_str(const char *p, char *buf, size_t sz)
+{
+    if (*p != '"') return NULL;
+    size_t n = 0;
+    for (p++; *p && *p != '"'; p++) {
+        if (*p == '\\' && p[1]) p++;
+        if (n + 1 < sz) buf[n++] = *p;
+    }
+    if (*p != '"') return NULL;
+    buf[n] = 0;
+    return p + 1;
+}
+
+/* valor "date" de nivel superior y objeto con las tasas ("usd": {...}) */
+static const char *json_key(const char *json, const char *key)
+{
+    char pat[64];
+    snprintf(pat, sizeof pat, "\"%s\"", key);
+    const char *p = strstr(json, pat);
+    if (!p) return NULL;
+    p = json_ws(p + strlen(pat));
+    return *p == ':' ? json_ws(p + 1) : NULL;
+}
+
+/* fecha AAAA-MM-DD válida */
+static int iso_date(const char *s)
+{
+    for (int i = 0; i < 10; i++) {
+        if (i == 4 || i == 7) { if (s[i] != '-') return 0; }
+        else if (s[i] < '0' || s[i] > '9') return 0;
+    }
+    return 1;
+}
+
+int calc_currency_update(Calc *c, const char *usd_json, const char *trm_json, const char *source,
+                         char *report, size_t sz)
+{
+    report[0] = 0;
+    c->failed = 0;
+    Table *t = currency_table(c, "divisa");
+    CurCols k;
+    if (!t || !currency_cols(c, t, &k, "divisa")) {
+        snprintf(report, sz, "%s", c->err);
+        c->failed = 0;
+        return -1;
+    }
+    char date[32] = "";
+    const char *p = usd_json ? json_key(usd_json, "date") : NULL;
+    if (!p || !json_str(p, date, sizeof date) || !iso_date(date)) {
+        snprintf(report, sz, "%s", TR("la respuesta del servidor de tasas no tiene el formato esperado"));
+        return -1;
+    }
+    date[10] = 0;
+    p = json_key(usd_json, "usd");
+    if (!p || *p != '{') { snprintf(report, sz, "%s", TR("la respuesta del servidor de tasas no tiene el formato esperado")); return -1; }
+    int updated = 0;
+    p = json_ws(p + 1);
+    while (*p == '"') {
+        char code[32];
+        const char *q = json_str(p, code, sizeof code);
+        if (!q) break;
+        q = json_ws(q);
+        if (*q != ':') break;
+        char *end;
+        double v = strtod(json_ws(q + 1), &end);   /* JSON: siempre con punto decimal */
+        if (end == json_ws(q + 1)) break;
+        int row = v > 0 && isfinite(v) ? currency_row(t, &k, code) : -1;
+        if (row >= 0 && !text_cell_is(t, row, k.code, "USD", 1)) {
+            Value *cv = cell(t, row, k.rate);
+            v_free(*cv);
+            *cv = v_num(v);
+            const char *txt[2] = { date, source };
+            int cols[2] = { k.date, k.source };
+            for (int j = 0; j < 2; j++) {
+                if (cols[j] < 0) continue;
+                Str *s = str_new(txt[j], strlen(txt[j]));
+                if (!s) continue;
+                Value sv = { V_STR, 0, s, 0, NULL };
+                v_free(*cell(t, row, cols[j]));
+                *cell(t, row, cols[j]) = sv;
+            }
+            updated++;
+        }
+        p = json_ws(end);
+        if (*p == ',') p = json_ws(p + 1);
+    }
+    /* TRM de Colombia (datos.gov.co): la vigente en la fecha de las tasas */
+    int trm_ok = 0;
+    char trm_date[32] = "";
+    double trm = 0;
+    for (const char *q = trm_json; q && (q = strstr(q, "\"valor\"")) != NULL; q++) {
+        const char *v = json_key(q, "valor"), *d = json_key(q, "vigenciadesde");
+        char vs[48], ds[48];
+        if (!v || !d || !json_str(v, vs, sizeof vs) || !json_str(d, ds, sizeof ds) || !iso_date(ds)) continue;
+        ds[10] = 0;
+        double x = strtod(vs, NULL);
+        if (x > 0 && strcmp(ds, date) <= 0 && strcmp(ds, trm_date) > 0) {
+            trm = x;
+            memcpy(trm_date, ds, 11);
+        }
+    }
+    int cop = trm > 0 ? currency_row(t, &k, "COP") : -1;
+    if (cop >= 0) {
+        Value *cv = cell(t, cop, k.rate);
+        v_free(*cv);
+        *cv = v_num(trm);
+        const char *txt[2] = { trm_date, "TRM" };
+        int cols[2] = { k.date, k.source };
+        for (int j = 0; j < 2; j++) {
+            if (cols[j] < 0) continue;
+            Str *s = str_new(txt[j], strlen(txt[j]));
+            if (!s) continue;
+            Value sv = { V_STR, 0, s, 0, NULL };
+            v_free(*cell(t, cop, cols[j]));
+            *cell(t, cop, cols[j]) = sv;
+        }
+        trm_ok = 1;
+    }
+    if (!updated) { snprintf(report, sz, "%s", TR("la respuesta del servidor de tasas no trae ninguna moneda de la tabla")); return -1; }
+    t->dirty = 1;
+    char err[400];
+    if (!table_save(c, t, err, sizeof err)) { snprintf(report, sz, TR("no se pudieron guardar las tasas: %s"), err); return -1; }
+    snprintf(report, sz, TR("%d tasas del %s (%s)"), updated, date, source);
+    if (trm_ok) {
+        size_t n = strlen(report);
+        snprintf(report + n, sz - n, TR("; TRM del %s: %.2f"), trm_date, trm);
+    }
+    return updated;
+}
+
 /* ---------- edición de tablas desde la interfaz ---------- */
 
 /* API: texto de la celda con todas las cifras (los números en decimal, sin el formato de pantalla) */
@@ -1778,7 +2031,7 @@ static const DbFn DB_FUNCS[] = {
     { "dato", 3, 3 },        { "buscar", 4, 4 },       { "buscar_fila", 3, 3 },
     { "poner", 4, 4 },       { "agregar", 2, -1 },     { "borrar_fila", 2, 2 },
     { "crear_tabla", 2, -1 }, { "existe_tabla", 1, 1 }, { "mostrar", 1, 3 },
-    { "convertir", 3, 3 },   { "constante", 1, 1 },
+    { "convertir", 3, 3 },   { "constante", 1, 1 },   { "divisa", 3, 3 },
     { "sql", 1, 1 },         { "importar_csv", 2, 3 }, { "exportar_csv", 2, 3 },
     { NULL, 0, 0 }
 };
@@ -1789,7 +2042,7 @@ static const struct { const char *en, *es; } DB_ALIASES[] = {
     { "cell_value", "dato" },       { "lookup", "buscar" },          { "lookup_row", "buscar_fila" },
     { "set_cell", "poner" },        { "add_row", "agregar" },        { "delete_row", "borrar_fila" },
     { "create_table", "crear_tabla" }, { "table_exists", "existe_tabla" }, { "show_table", "mostrar" },
-    { "convert", "convertir" },     { "constant", "constante" },
+    { "convert", "convertir" },     { "constant", "constante" }, { "currency", "divisa" },
     { "import_csv", "importar_csv" }, { "export_csv", "exportar_csv" },
     { NULL, NULL }
 };
@@ -1876,6 +2129,14 @@ Value db_call(Calc *c, const char *call, const Value *a, int n)
         const char *cn = arg_text(c, a[0], call, TR("el nombre de la constante"));
         cnum r;
         if (!cn || !constant_value(c, cn, &r, call)) return v_none();
+        return v_num(r);
+    }
+    if (!strcmp(name, "divisa")) {
+        if (a[0].k != V_NUM) { calc_fail(c, TR("divisa: el primer argumento debe ser un número")); return v_none(); }
+        const char *from = arg_text(c, a[1], call, TR("la moneda de origen"));
+        const char *to = from ? arg_text(c, a[2], call, TR("la moneda de destino")) : NULL;
+        cnum r;
+        if (!to || !currency_convert(c, a[0].n, from, to, &r, call)) return v_none();
         return v_num(r);
     }
     if (!strcmp(name, "sql")) {
@@ -2077,6 +2338,7 @@ static const struct { const char *file; unsigned long long hash; } FACTORY_11[] 
 static const struct { const char *table, *k1, *k2; } FACTORY_KEYS[] = {
     { "elements", "number", NULL },   { "particles", "symbol", NULL }, { "units", "unit", NULL },
     { "constants", "symbol", NULL },  { "foods", "name_es", NULL },    { "portions", "food_es", "measure_es" },
+    { "currencies", "code", NULL },
 };
 
 /* ---------- configuración ---------- */
@@ -2265,6 +2527,65 @@ static int factory_table_of(Calc *c, const char *stem, char *out, size_t sz)
 }
 
 /* el trabajo de calc_migrate */
+static int db_healthy(sqlite3 *db);
+
+/* Tablas de fábrica nuevas (p. ej. currencies, de la 1.3): las que tiene la base de fábrica y no
+ * la del usuario se copian a ésta con sus títulos. No toca ninguna tabla que ya exista. Devuelve
+ * cuántas copió (0 si ninguna o si algo falló, sin cambios). */
+static int add_missing_factory_tables(Calc *c, const char *defp)
+{
+    sqlite3 *f = NULL;
+    if (sqlite3_open_v2(defp, &f, SQLITE_OPEN_READONLY, NULL) != SQLITE_OK || !db_healthy(f)) { sqlite3_close(f); return 0; }
+    char missing[16][128], real[128];
+    int nm = 0;
+    sqlite3_stmt *st;
+    if (sqlite3_prepare_v2(f, "SELECT name FROM sqlite_master WHERE type = 'table' AND substr(name, 1, 1) <> '_' "
+                              "AND name NOT LIKE 'sqlite%' ORDER BY name", -1, &st, NULL) == SQLITE_OK) {
+        while (sqlite3_step(st) == SQLITE_ROW && nm < 16) {
+            const char *nm_ = (const char *)sqlite3_column_text(st, 0);
+            if (nm_ && strlen(nm_) < 128 && !db_table_name(c, nm_, real, sizeof real)) snprintf(missing[nm++], 128, "%s", nm_);
+        }
+        sqlite3_finalize(st);
+    }
+    sqlite3 *db = nm ? db_open(c, NULL, 0) : NULL;
+    if (!db || !db_table_name(c, TITLES_TABLE, real, sizeof real)) { sqlite3_close(f); return 0; }
+    char dberr[400] = "";
+    int ok = sql_exec(db, "BEGIN IMMEDIATE", dberr, sizeof dberr);
+    for (int i = 0; ok && i < nm; i++) {
+        Table tb;
+        memset(&tb, 0, sizeof tb);
+        c->failed = 0;
+        ok = (tb.name = dupstr(missing[i])) && table_read(c, f, &tb, missing[i]) && table_write(db, &tb, dberr, sizeof dberr);
+        table_clear(&tb);
+        /* sus títulos, fila por fila (antes se quitan los que hubiera de una tabla que ya no está) */
+        sqlite3_stmt *rd = NULL, *wr = NULL, *del = NULL;
+        if (ok && sqlite3_prepare_v2(db, "DELETE FROM " TITLES_TABLE " WHERE \"table\" = ?1 COLLATE NOCASE", -1, &del, NULL) == SQLITE_OK) {
+            sqlite3_bind_text(del, 1, missing[i], -1, SQLITE_TRANSIENT);
+            ok = sqlite3_step(del) == SQLITE_DONE;
+        }
+        sqlite3_finalize(del);
+        if (ok && sqlite3_prepare_v2(f, "SELECT \"table\", \"column\", title, title_es, alias_es FROM " TITLES_TABLE
+                                        " WHERE \"table\" = ?1 COLLATE NOCASE", -1, &rd, NULL) == SQLITE_OK &&
+            sqlite3_prepare_v2(db, "INSERT INTO " TITLES_TABLE " (\"table\", \"column\", title, title_es, alias_es) "
+                                   "VALUES (?1, ?2, ?3, ?4, ?5)", -1, &wr, NULL) == SQLITE_OK) {
+            sqlite3_bind_text(rd, 1, missing[i], -1, SQLITE_TRANSIENT);
+            while (ok && sqlite3_step(rd) == SQLITE_ROW) {
+                for (int j = 0; j < 5; j++) sqlite3_bind_value(wr, j + 1, sqlite3_column_value(rd, j));
+                ok = sqlite3_step(wr) == SQLITE_DONE;
+                sqlite3_reset(wr);
+            }
+        }
+        sqlite3_finalize(rd);
+        sqlite3_finalize(wr);
+    }
+    if (ok) ok = sql_exec(db, "COMMIT", dberr, sizeof dberr);
+    if (!ok) sql_exec(db, "ROLLBACK", NULL, 0);
+    sqlite3_close(f);
+    db_free(c);
+    c->failed = 0;
+    return ok ? nm : 0;
+}
+
 static int migrate_run(Calc *c, char *report, size_t sz)
 {
     report[0] = 0;
@@ -2280,6 +2601,7 @@ static int migrate_run(Calc *c, char *report, size_t sz)
             return -1;
         }
     }
+    if (has_default && calc_file_exists(dbp)) add_missing_factory_tables(c, defp);
     /* archivos de la 1.1: tablas .csv y ventana.ini */
     static char names[512][256];
     int n = calc_list_dir(data_dir(c), names, 512), nmig = 0;

@@ -1,0 +1,207 @@
+code,name,name_es,symbol,kind,kind_es,per_usd,date,source
+USD,US Dollar,Dólar estadounidense,$,Currency,Moneda,1,2026-12-17,fawazahmed0
+EUR,Euro,Euro,€,Currency,Moneda,0.93650527,2026-12-17,fawazahmed0
+COP,Colombian Peso,Peso colombiano,$,Currency,Moneda,3476.11,2026-12-17,TRM
+MXN,Mexican Peso,Peso mexicano,$,Currency,Moneda,19.97402775,2026-12-17,fawazahmed0
+ARS,Argentine Peso,Peso argentino,$,Currency,Moneda,1618.843593,2026-12-17,fawazahmed0
+BRL,Brazilian Real,Real brasileño,R$,Currency,Moneda,5.76212645,2026-12-17,fawazahmed0
+CLP,Chilean Peso,Peso chileno,$,Currency,Moneda,1015.146373,2026-12-17,fawazahmed0
+PEN,Peruvian Sol,Sol peruano,S/,Currency,Moneda,3.47699126,2026-12-17,fawazahmed0
+VES,Venezuelan Bolívar,Bolívar venezolano,Bs.,Currency,Moneda,939.291847,2026-12-17,fawazahmed0
+UYU,Uruguayan Peso,Peso uruguayo,$,Currency,Moneda,41.75896967,2026-12-17,fawazahmed0
+PYG,Paraguayan Guaraní,Guaraní paraguayo,₲,Currency,Moneda,6271.700691,2026-12-17,fawazahmed0
+BOB,Bolivian Boliviano,Boliviano,Bs,Currency,Moneda,11.82172659,2026-12-17,fawazahmed0
+CRC,Costa Rican Colón,Colón costarricense,₡,Currency,Moneda,442.3602134,2026-12-17,fawazahmed0
+GTQ,Guatemalan Quetzal,Quetzal guatemalteco,Q,Currency,Moneda,7.65662009,2026-12-17,fawazahmed0
+HNL,Honduran Lempira,Lempira hondureño,L,Currency,Moneda,26.87551574,2026-12-17,fawazahmed0
+NIO,Nicaraguan Córdoba,Córdoba nicaragüense,C$,Currency,Moneda,36.81078971,2026-12-17,fawazahmed0
+PAB,Panamanian Balboa,Balboa panameño,B/.,Currency,Moneda,1,2026-12-17,fawazahmed0
+DOP,Dominican Peso,Peso dominicano,RD$,Currency,Moneda,61.80580156,2026-12-17,fawazahmed0
+CUP,Cuban Peso,Peso cubano,$,Currency,Moneda,24.06252718,2026-12-17,fawazahmed0
+SVC,Salvadoran Colón,Colón salvadoreño,₡,Currency,Moneda,8.75,2026-12-17,fawazahmed0
+HTG,Haitian Gourde,Gourde haitiano,G,Currency,Moneda,131.3396196,2026-12-17,fawazahmed0
+JMD,Jamaican Dollar,Dólar jamaiquino,$,Currency,Moneda,158.9435658,2026-12-17,fawazahmed0
+TTD,Trinidad and Tobago Dollar,Dólar de Trinidad y Tobago,$,Currency,Moneda,6.79084714,2026-12-17,fawazahmed0
+BBD,Barbadian Dollar,Dólar de Barbados,$,Currency,Moneda,2,2026-12-17,fawazahmed0
+BSD,Bahamian Dollar,Dólar bahameño,$,Currency,Moneda,1,2026-12-17,fawazahmed0
+BZD,Belize Dollar,Dólar beliceño,$,Currency,Moneda,2.01396388,2026-12-17,fawazahmed0
+GYD,Guyanese Dollar,Dólar guyanés,$,Currency,Moneda,209.849382,2026-12-17,fawazahmed0
+SRD,Surinamese Dollar,Dólar surinamés,$,Currency,Moneda,37.57447132,2026-12-17,fawazahmed0
+XCD,East Caribbean Dollar,Dólar del Caribe Oriental,$,Currency,Moneda,2.7067,2026-12-17,fawazahmed0
+XCG,Caribbean Guilder,Florín del Caribe,Cg,Currency,Moneda,1.80315664,2026-12-17,fawazahmed0
+AWG,Aruban Florin,Florín arubeño,ƒ,Currency,Moneda,1.79,2026-12-17,fawazahmed0
+KYD,Cayman Islands Dollar,Dólar de las Islas Caimán,$,Currency,Moneda,0.83163833,2026-12-17,fawazahmed0
+BMD,Bermudian Dollar,Dólar bermudeño,$,Currency,Moneda,1,2026-12-17,fawazahmed0
+CAD,Canadian Dollar,Dólar canadiense,$,Currency,Moneda,1.44652488,2026-12-17,fawazahmed0
+FKP,Falkland Islands Pound,Libra malvinense,£,Currency,Moneda,0.78311598,2026-12-17,fawazahmed0
+GBP,Pound Sterling,Libra esterlina,£,Currency,Moneda,0.78311598,2026-12-17,fawazahmed0
+CHF,Swiss Franc,Franco suizo,CHF,Currency,Moneda,0.87279651,2026-12-17,fawazahmed0
+NOK,Norwegian Krone,Corona noruega,kr,Currency,Moneda,10.12864756,2026-12-17,fawazahmed0
+SEK,Swedish Krona,Corona sueca,kr,Currency,Moneda,10.65153569,2026-12-17,fawazahmed0
+DKK,Danish Krone,Corona danesa,kr,Currency,Moneda,7.00113041,2026-12-17,fawazahmed0
+ISK,Icelandic Króna,Corona islandesa,kr,Currency,Moneda,127.5579036,2026-12-17,fawazahmed0
+PLN,Polish Złoty,Esloti polaco,zł,Currency,Moneda,4.18534755,2026-12-17,fawazahmed0
+CZK,Czech Koruna,Corona checa,Kč,Currency,Moneda,22.9562786,2026-12-17,fawazahmed0
+HUF,Hungarian Forint,Forinto húngaro,Ft,Currency,Moneda,343.8451352,2026-12-17,fawazahmed0
+RON,Romanian Leu,Leu rumano,lei,Currency,Moneda,5.00819101,2026-12-17,fawazahmed0
+MDL,Moldovan Leu,Leu moldavo,L,Currency,Moneda,18.66652002,2026-12-17,fawazahmed0
+RSD,Serbian Dinar,Dinar serbio,дин,Currency,Moneda,110.3134926,2026-12-17,fawazahmed0
+BAM,Bosnia and Herzegovina Convertible Mark,Marco convertible de Bosnia y Herzegovina,KM,Currency,Moneda,1.83164511,2026-12-17,fawazahmed0
+MKD,Macedonian Denar,Denar macedonio,ден,Currency,Moneda,57.66382453,2026-12-17,fawazahmed0
+ALL,Albanian Lek,Lek albanés,L,Currency,Moneda,83.6690575,2026-12-17,fawazahmed0
+UAH,Ukrainian Hryvnia,Grivna ucraniana,₴,Currency,Moneda,45.38985684,2026-12-17,fawazahmed0
+BYN,Belarusian Ruble,Rublo bielorruso,Br,Currency,Moneda,3.05739753,2026-12-17,fawazahmed0
+RUB,Russian Ruble,Rublo ruso,₽,Currency,Moneda,83.80297686,2026-12-17,fawazahmed0
+TRY,Turkish Lira,Lira turca,₺,Currency,Moneda,51.30686743,2026-12-17,fawazahmed0
+GEL,Georgian Lari,Lari georgiano,₾,Currency,Moneda,2.58173311,2026-12-17,fawazahmed0
+AMD,Armenian Dram,Dram armenio,֏,Currency,Moneda,359.7468105,2026-12-17,fawazahmed0
+AZN,Azerbaijani Manat,Manat azerí,₼,Currency,Moneda,1.7000265,2026-12-17,fawazahmed0
+GIP,Gibraltar Pound,Libra gibraltareña,£,Currency,Moneda,0.78311598,2026-12-17,fawazahmed0
+GGP,Guernsey Pound,Libra de Guernsey,£,Currency,Moneda,0.78311598,2026-12-17,fawazahmed0
+JEP,Jersey Pound,Libra de Jersey,£,Currency,Moneda,0.78311598,2026-12-17,fawazahmed0
+IMP,Manx Pound,Libra de la Isla de Man,£,Currency,Moneda,0.78311598,2026-12-17,fawazahmed0
+SHP,Saint Helena Pound,Libra de Santa Elena,£,Currency,Moneda,0.78311598,2026-12-17,fawazahmed0
+JPY,Japanese Yen,Yen japonés,¥,Currency,Moneda,162.1160719,2026-12-17,fawazahmed0
+CNY,Chinese Yuan,Yuan chino,¥,Currency,Moneda,6.71612855,2026-12-17,fawazahmed0
+HKD,Hong Kong Dollar,Dólar de Hong Kong,$,Currency,Moneda,7.83321656,2026-12-17,fawazahmed0
+MOP,Macanese Pataca,Pataca de Macao,MOP$,Currency,Moneda,8.06821306,2026-12-17,fawazahmed0
+TWD,New Taiwan Dollar,Nuevo dólar taiwanés,NT$,Currency,Moneda,33.07180643,2026-12-17,fawazahmed0
+KRW,South Korean Won,Won surcoreano,₩,Currency,Moneda,1349.129103,2026-12-17,fawazahmed0
+KPW,North Korean Won,Won norcoreano,₩,Currency,Moneda,900.0534116,2026-12-17,fawazahmed0
+MNT,Mongolian Tögrög,Tugrik mongol,₮,Currency,Moneda,3621.651754,2026-12-17,fawazahmed0
+INR,Indian Rupee,Rupia india,₹,Currency,Moneda,92.26054089,2026-12-17,fawazahmed0
+PKR,Pakistani Rupee,Rupia pakistaní,₨,Currency,Moneda,276.7480995,2026-12-17,fawazahmed0
+BDT,Bangladeshi Taka,Taka bangladesí,৳,Currency,Moneda,125.2068259,2026-12-17,fawazahmed0
+LKR,Sri Lankan Rupee,Rupia de Sri Lanka,Rs,Currency,Moneda,333.4902768,2026-12-17,fawazahmed0
+NPR,Nepalese Rupee,Rupia nepalí,Rs,Currency,Moneda,147.6860608,2026-12-17,fawazahmed0
+BTN,Bhutanese Ngultrum,Ngultrum butanés,Nu.,Currency,Moneda,92.26054089,2026-12-17,fawazahmed0
+MVR,Maldivian Rufiyaa,Rufiyaa maldiva,Rf,Currency,Moneda,15.43803766,2026-12-17,fawazahmed0
+AFN,Afghan Afghani,Afgani afgano,؋,Currency,Moneda,66.51174094,2026-12-17,fawazahmed0
+IDR,Indonesian Rupiah,Rupia indonesia,Rp,Currency,Moneda,18441.74745,2026-12-17,fawazahmed0
+MYR,Malaysian Ringgit,Ringgit malayo,RM,Currency,Moneda,4.18978819,2026-12-17,fawazahmed0
+SGD,Singapore Dollar,Dólar singapurense,$,Currency,Moneda,1.30419863,2026-12-17,fawazahmed0
+BND,Brunei Dollar,Dólar de Brunéi,$,Currency,Moneda,1.30419863,2026-12-17,fawazahmed0
+THB,Thai Baht,Baht tailandés,฿,Currency,Moneda,34.12198433,2026-12-17,fawazahmed0
+VND,Vietnamese Đồng,Dong vietnamita,₫,Currency,Moneda,26177.08295,2026-12-17,fawazahmed0
+LAK,Lao Kip,Kip laosiano,₭,Currency,Moneda,22644.25649,2026-12-17,fawazahmed0
+KHR,Cambodian Riel,Riel camboyano,៛,Currency,Moneda,4070.616018,2026-12-17,fawazahmed0
+MMK,Myanmar Kyat,Kyat birmano,K,Currency,Moneda,2099.783312,2026-12-17,fawazahmed0
+PHP,Philippine Peso,Peso filipino,₱,Currency,Moneda,64.14896761,2026-12-17,fawazahmed0
+KZT,Kazakhstani Tenge,Tenge kazajo,₸,Currency,Moneda,467.4718058,2026-12-17,fawazahmed0
+KGS,Kyrgyzstani Som,Som kirguís,с,Currency,Moneda,87.45417611,2026-12-17,fawazahmed0
+UZS,Uzbekistani Som,Som uzbeko,soʻm,Currency,Moneda,12206.66177,2026-12-17,fawazahmed0
+TJS,Tajikistani Somoni,Somoni tayiko,SM,Currency,Moneda,9.26872199,2026-12-17,fawazahmed0
+TMT,Turkmenistani Manat,Manat turcomano,m,Currency,Moneda,3.4960209,2026-12-17,fawazahmed0
+AUD,Australian Dollar,Dólar australiano,$,Currency,Moneda,1.56159045,2026-12-17,fawazahmed0
+NZD,New Zealand Dollar,Dólar neozelandés,$,Currency,Moneda,1.88012868,2026-12-17,fawazahmed0
+FJD,Fijian Dollar,Dólar fiyiano,$,Currency,Moneda,2.33691128,2026-12-17,fawazahmed0
+PGK,Papua New Guinean Kina,Kina de Papúa Nueva Guinea,K,Currency,Moneda,4.53368263,2026-12-17,fawazahmed0
+SBD,Solomon Islands Dollar,Dólar de las Islas Salomón,$,Currency,Moneda,8.22287357,2026-12-17,fawazahmed0
+VUV,Vanuatu Vatu,Vatu de Vanuatu,VT,Currency,Moneda,123.6814613,2026-12-17,fawazahmed0
+WST,Samoan Tālā,Tala samoano,T,Currency,Moneda,2.85047928,2026-12-17,fawazahmed0
+TOP,Tongan Paʻanga,Paanga tongano,T$,Currency,Moneda,2.40848345,2026-12-17,fawazahmed0
+TVD,Tuvaluan Dollar,Dólar tuvaluano,$,Currency,Moneda,1.56159045,2026-12-17,fawazahmed0
+XPF,CFP Franc,Franco CFP,₣,Currency,Moneda,111.754806,2026-12-17,fawazahmed0
+ILS,Israeli New Shekel,Nuevo séquel israelí,₪,Currency,Moneda,3.3790738,2026-12-17,fawazahmed0
+JOD,Jordanian Dinar,Dinar jordano,JD,Currency,Moneda,0.709,2026-12-17,fawazahmed0
+LBP,Lebanese Pound,Libra libanesa,ل.ل,Currency,Moneda,90468.76676,2026-12-17,fawazahmed0
+SYP,Syrian Pound,Libra siria,£S,Currency,Moneda,13002.7669,2026-12-17,fawazahmed0
+IQD,Iraqi Dinar,Dinar iraquí,ع.د,Currency,Moneda,1520.148007,2026-12-17,fawazahmed0
+IRR,Iranian Rial,Rial iraní,﷼,Currency,Moneda,2028503.588,2026-12-17,fawazahmed0
+SAR,Saudi Riyal,Riyal saudí,﷼,Currency,Moneda,3.75,2026-12-17,fawazahmed0
+AED,UAE Dirham,Dírham de los Emiratos Árabes Unidos,د.إ,Currency,Moneda,3.6725,2026-12-17,fawazahmed0
+QAR,Qatari Riyal,Riyal catarí,﷼,Currency,Moneda,3.64,2026-12-17,fawazahmed0
+KWD,Kuwaiti Dinar,Dinar kuwaití,KD,Currency,Moneda,0.31241637,2026-12-17,fawazahmed0
+BHD,Bahraini Dinar,Dinar bareiní,BD,Currency,Moneda,0.376,2026-12-17,fawazahmed0
+OMR,Omani Rial,Rial omaní,﷼,Currency,Moneda,0.38486799,2026-12-17,fawazahmed0
+YER,Yemeni Rial,Rial yemení,﷼,Currency,Moneda,236.593333,2026-12-17,fawazahmed0
+EGP,Egyptian Pound,Libra egipcia,E£,Currency,Moneda,54.18885379,2026-12-17,fawazahmed0
+LYD,Libyan Dinar,Dinar libio,LD,Currency,Moneda,6.55477217,2026-12-17,fawazahmed0
+TND,Tunisian Dinar,Dinar tunecino,DT,Currency,Moneda,3.12293276,2026-12-17,fawazahmed0
+DZD,Algerian Dinar,Dinar argelino,DA,Currency,Moneda,139.8754852,2026-12-17,fawazahmed0
+MAD,Moroccan Dirham,Dírham marroquí,DH,Currency,Moneda,10.31731214,2026-12-17,fawazahmed0
+MRU,Mauritanian Ouguiya,Uguiya mauritana,UM,Currency,Moneda,40.95724531,2026-12-17,fawazahmed0
+SDG,Sudanese Pound,Libra sudanesa,£,Currency,Moneda,600.1365483,2026-12-17,fawazahmed0
+SSP,South Sudanese Pound,Libra sursudanesa,£,Currency,Moneda,6044.848741,2026-12-17,fawazahmed0
+ETB,Ethiopian Birr,Birr etíope,Br,Currency,Moneda,163.5253491,2026-12-17,fawazahmed0
+ERN,Eritrean Nakfa,Nakfa eritreo,Nfk,Currency,Moneda,15,2026-12-17,fawazahmed0
+DJF,Djiboutian Franc,Franco yibutiano,Fdj,Currency,Moneda,177.9361427,2026-12-17,fawazahmed0
+SOS,Somali Shilling,Chelín somalí,Sh,Currency,Moneda,572.3143631,2026-12-17,fawazahmed0
+KES,Kenyan Shilling,Chelín keniano,KSh,Currency,Moneda,130.3335207,2026-12-17,fawazahmed0
+UGX,Ugandan Shilling,Chelín ugandés,USh,Currency,Moneda,4350.407539,2026-12-17,fawazahmed0
+TZS,Tanzanian Shilling,Chelín tanzano,TSh,Currency,Moneda,2748.637825,2026-12-17,fawazahmed0
+RWF,Rwandan Franc,Franco ruandés,FRw,Currency,Moneda,1481.683983,2026-12-17,fawazahmed0
+BIF,Burundian Franc,Franco burundés,FBu,Currency,Moneda,3008.215338,2026-12-17,fawazahmed0
+CDF,Congolese Franc,Franco congoleño,FC,Currency,Moneda,2317.668515,2026-12-17,fawazahmed0
+AOA,Angolan Kwanza,Kwanza angoleño,Kz,Currency,Moneda,918.6995255,2026-12-17,fawazahmed0
+ZMW,Zambian Kwacha,Kwacha zambiano,ZK,Currency,Moneda,21.92666478,2026-12-17,fawazahmed0
+MWK,Malawian Kwacha,Kwacha malauí,MK,Currency,Moneda,1737.224726,2026-12-17,fawazahmed0
+MZN,Mozambican Metical,Metical mozambiqueño,MT,Currency,Moneda,63.86045809,2026-12-17,fawazahmed0
+ZWG,Zimbabwe Gold,Oro de Zimbabue (ZiG),ZiG,Currency,Moneda,26.64311531,2026-12-17,fawazahmed0
+BWP,Botswana Pula,Pula de Botsuana,P,Currency,Moneda,14.47159465,2026-12-17,fawazahmed0
+NAD,Namibian Dollar,Dólar namibio,$,Currency,Moneda,17.70846561,2026-12-17,fawazahmed0
+ZAR,South African Rand,Rand sudafricano,R,Currency,Moneda,17.70846561,2026-12-17,fawazahmed0
+LSL,Lesotho Loti,Loti de Lesoto,L,Currency,Moneda,17.70846561,2026-12-17,fawazahmed0
+SZL,Eswatini Lilangeni,Lilangeni de Esuatini,E,Currency,Moneda,17.70846561,2026-12-17,fawazahmed0
+MGA,Malagasy Ariary,Ariary malgache,Ar,Currency,Moneda,4611.179224,2026-12-17,fawazahmed0
+MUR,Mauritian Rupee,Rupia mauriciana,₨,Currency,Moneda,47.33781131,2026-12-17,fawazahmed0
+SCR,Seychellois Rupee,Rupia de Seychelles,₨,Currency,Moneda,14.48589061,2026-12-17,fawazahmed0
+KMF,Comorian Franc,Franco comorense,CF,Currency,Moneda,460.7303926,2026-12-17,fawazahmed0
+NGN,Nigerian Naira,Naira nigeriana,₦,Currency,Moneda,1376.760415,2026-12-17,fawazahmed0
+GHS,Ghanaian Cedi,Cedi ghanés,₵,Currency,Moneda,11.97542068,2026-12-17,fawazahmed0
+XOF,West African CFA Franc,Franco CFA de África Occidental,CFA,Currency,Moneda,614.3071901,2026-12-17,fawazahmed0
+XAF,Central African CFA Franc,Franco CFA de África Central,FCFA,Currency,Moneda,614.3071901,2026-12-17,fawazahmed0
+GMD,Gambian Dalasi,Dalasi gambiano,D,Currency,Moneda,74.14522655,2026-12-17,fawazahmed0
+GNF,Guinean Franc,Franco guineano,FG,Currency,Moneda,8900.517203,2026-12-17,fawazahmed0
+SLE,Sierra Leonean Leone,Leone sierraleonés,Le,Currency,Moneda,23.49999004,2026-12-17,fawazahmed0
+LRD,Liberian Dollar,Dólar liberiano,$,Currency,Moneda,161.8985025,2026-12-17,fawazahmed0
+CVE,Cape Verdean Escudo,Escudo caboverdiano,$,Currency,Moneda,103.2684366,2026-12-17,fawazahmed0
+STN,São Tomé and Príncipe Dobra,Dobra de Santo Tomé y Príncipe,Db,Currency,Moneda,23.08503983,2026-12-17,fawazahmed0
+XAU,Gold (troy ounce),Oro (onza troy),oz,Metal,Metal,0.0002716732,2026-12-17,fawazahmed0
+XAG,Silver (troy ounce),Plata (onza troy),oz,Metal,Metal,0.023264726,2026-12-17,fawazahmed0
+XPT,Platinum (troy ounce),Platino (onza troy),oz,Metal,Metal,0.0007590645,2026-12-17,fawazahmed0
+XPD,Palladium (troy ounce),Paladio (onza troy),oz,Metal,Metal,0.0011042403,2026-12-17,fawazahmed0
+XDR,IMF Special Drawing Rights,Derechos especiales de giro del FMI,DEG,Currency,Moneda,0.7530139,2026-12-17,fawazahmed0
+BTC,Bitcoin,Bitcoin,₿,Cryptocurrency,Criptomoneda,2.2187609e-05,2026-12-17,fawazahmed0
+ETH,Ethereum,Ethereum,Ξ,Cryptocurrency,Criptomoneda,0.00071497653,2026-12-17,fawazahmed0
+USDT,Tether,Tether,₮,Cryptocurrency,Criptomoneda,1.00106306,2026-12-17,fawazahmed0
+USDC,USD Coin,USD Coin,,Cryptocurrency,Criptomoneda,1.00016663,2026-12-17,fawazahmed0
+BNB,BNB,BNB,,Cryptocurrency,Criptomoneda,0.0023056136,2026-12-17,fawazahmed0
+XRP,XRP,XRP,,Cryptocurrency,Criptomoneda,1.34359326,2026-12-17,fawazahmed0
+SOL,Solana,Solana,,Cryptocurrency,Criptomoneda,0.018013045,2026-12-17,fawazahmed0
+ADA,Cardano,Cardano,₳,Cryptocurrency,Criptomoneda,8.13504344,2026-12-17,fawazahmed0
+DOGE,Dogecoin,Dogecoin,Ð,Cryptocurrency,Criptomoneda,22.18882342,2026-12-17,fawazahmed0
+TRX,TRON,TRON,,Cryptocurrency,Criptomoneda,3.58324813,2026-12-17,fawazahmed0
+DOT,Polkadot,Polkadot,,Cryptocurrency,Criptomoneda,1.83228687,2026-12-17,fawazahmed0
+LINK,Chainlink,Chainlink,,Cryptocurrency,Criptomoneda,0.13646966,2026-12-17,fawazahmed0
+LTC,Litecoin,Litecoin,Ł,Cryptocurrency,Criptomoneda,0.025086363,2026-12-17,fawazahmed0
+BCH,Bitcoin Cash,Bitcoin Cash,,Cryptocurrency,Criptomoneda,0.0055361529,2026-12-17,fawazahmed0
+XLM,Stellar,Stellar,,Cryptocurrency,Criptomoneda,8.59188557,2026-12-17,fawazahmed0
+AVAX,Avalanche,Avalanche,,Cryptocurrency,Criptomoneda,0.17208829,2026-12-17,fawazahmed0
+SHIB,Shiba Inu,Shiba Inu,,Cryptocurrency,Criptomoneda,318333.6218,2026-12-17,fawazahmed0
+UNI,Uniswap,Uniswap,,Cryptocurrency,Criptomoneda,0.25400135,2026-12-17,fawazahmed0
+ATOM,Cosmos,Cosmos,,Cryptocurrency,Criptomoneda,1.07477046,2026-12-17,fawazahmed0
+XMR,Monero,Monero,,Cryptocurrency,Criptomoneda,0.0028241451,2026-12-17,fawazahmed0
+ETC,Ethereum Classic,Ethereum Classic,,Cryptocurrency,Criptomoneda,0.22132207,2026-12-17,fawazahmed0
+FIL,Filecoin,Filecoin,,Cryptocurrency,Criptomoneda,2.46393795,2026-12-17,fawazahmed0
+ICP,Internet Computer,Internet Computer,,Cryptocurrency,Criptomoneda,0.71395187,2026-12-17,fawazahmed0
+NEAR,NEAR Protocol,NEAR Protocol,,Cryptocurrency,Criptomoneda,0.43554206,2026-12-17,fawazahmed0
+APT,Aptos,Aptos,,Cryptocurrency,Criptomoneda,3.03200582,2026-12-17,fawazahmed0
+ARB,Arbitrum,Arbitrum,,Cryptocurrency,Criptomoneda,9.87688048,2026-12-17,fawazahmed0
+OP,Optimism,Optimism,,Cryptocurrency,Criptomoneda,15.6449658,2026-12-17,fawazahmed0
+HBAR,Hedera,Hedera,,Cryptocurrency,Criptomoneda,22.39703589,2026-12-17,fawazahmed0
+VET,VeChain,VeChain,,Cryptocurrency,Criptomoneda,260.7290114,2026-12-17,fawazahmed0
+ALGO,Algorand,Algorand,,Cryptocurrency,Criptomoneda,10.34364538,2026-12-17,fawazahmed0
+DAI,Dai,Dai,,Cryptocurrency,Criptomoneda,1.0003841,2026-12-17,fawazahmed0
+AAVE,Aave,Aave,,Cryptocurrency,Criptomoneda,0.01115471,2026-12-17,fawazahmed0
+SUI,Sui,Sui,,Cryptocurrency,Criptomoneda,1.85021386,2026-12-17,fawazahmed0
+PEPE,Pepe,Pepe,,Cryptocurrency,Criptomoneda,265508.0527,2026-12-17,fawazahmed0
+POL,Polygon (POL),Polygon (POL),,Cryptocurrency,Criptomoneda,17.08320353,2026-12-17,fawazahmed0
+INJ,Injective,Injective,,Cryptocurrency,Criptomoneda,0.20441067,2026-12-17,fawazahmed0
+LDO,Lido DAO,Lido DAO,,Cryptocurrency,Criptomoneda,5.22584557,2026-12-17,fawazahmed0
+XAUT,Tether Gold,Tether Gold,,Cryptocurrency,Criptomoneda,0.00027310633,2026-12-17,fawazahmed0
+PAXG,PAX Gold,PAX Gold,,Cryptocurrency,Criptomoneda,0.00027332709,2026-12-17,fawazahmed0
+XTZ,Tezos,Tezos,,Cryptocurrency,Criptomoneda,5.70782876,2026-12-17,fawazahmed0
+EOS,EOS,EOS,,Cryptocurrency,Criptomoneda,17.72979532,2026-12-17,fawazahmed0
+ZEC,Zcash,Zcash,,Cryptocurrency,Criptomoneda,0.0015260588,2026-12-17,fawazahmed0
+DASH,Dash,Dash,,Cryptocurrency,Criptomoneda,0.036738648,2026-12-17,fawazahmed0

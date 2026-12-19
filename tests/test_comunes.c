@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "monedas.h"
 #include "ayuda.h"
 #include "calc.h"
 #include "calendario.h"
@@ -462,7 +463,25 @@ static void test_help(void)
     ok(pct && help_key(pct, MODE_FIN, 0, 0, title, sizeof title, body, sizeof body) && !strcmp(title, "Porcentaje"), "% es porcentaje");
     ok(mod && help_key(mod, MODE_ANGLE, 0, 0, title, sizeof title, body, sizeof body) && !strcmp(title, "Módulo"), "mod es módulo");
     const Key *pmt = &MODES[MODE_FIN].keys[0];
-    ok(help_key(pmt, MODE_FIN, 0, 1, title, sizeof title, body, sizeof body) && strstr(body, "RPN: pmt(z, y, x)"), "en RPN dice qué toma de la pila");
+    ok(help_key(pmt, MODE_FIN, 0, 1, title, sizeof title, body, sizeof body) && strstr(body, "RPN: pmt(tasa_periodo(), y, x)") && strstr(body, "cuadro Tasa"),
+       "en RPN dice qué toma de la pila; la tasa sale del cuadro Tasa");
+    {   /* cuadro Tasa: teclas que escriben la tasa y RPN de las funciones con la tasa ya puesta */
+        const Key *rate = NULL, *cum = NULL, *imp = NULL;
+        for (int i = 0; i < MODES[MODE_FIN].nkeys; i++) {
+            const Key *k = &MODES[MODE_FIN].keys[i];
+            if (k->kind == K_RATE) rate = k;
+            if (!strcmp(k->label, "int.ac")) cum = k;
+            if (!strcmp(k->label, "+Imp")) imp = k;
+        }
+        ok(rate && help_key(rate, MODE_FIN, 0, 0, title, sizeof title, body, sizeof body) && strstr(title, "Tasa"), "tecla Tasa… con ayuda");
+        char expr[200];
+        int need, pop, cmd;
+        ok(cum && rpn_key(cum, expr, sizeof expr, &need, &pop, &cmd) == RA_APPLY && need == 4 &&
+           !strcmp(expr, "cumipmt(tasa_periodo(), t, z, y, x)"), "int.ac en RPN toma cuatro de la pila");
+        ok(vpn && rpn_key(vpn, expr, sizeof expr, &need, &pop, &cmd) == RA_PUSH && !strcmp(expr, "npv(tasa_periodo())"),
+           "VPN en RPN usa los flujos del registro");
+        ok(imp && rpn_key(imp, expr, sizeof expr, &need, &pop, &cmd) == RA_APPLY && !strcmp(expr, "con_impuesto(x)"), "+Imp en RPN toma x");
+    }
     const Key *eq = NULL;
     for (int i = 0; i < MODES[MODE_DEC].nkeys; i++) if (MODES[MODE_DEC].keys[i].kind == K_EVAL) eq = &MODES[MODE_DEC].keys[i];
     ok(eq && help_key(eq, MODE_DEC, 0, 1, title, sizeof title, body, sizeof body) && !strcmp(title, "Enter"), "= es Enter en RPN");
@@ -483,6 +502,91 @@ static void test_help(void)
     help_mode = HELP_BOTH;
 }
 
+
+/* red simulada para cur_download: la primera dirección falla, la réplica y la TRM responden */
+static int fake_calls;
+static int fake_get(const char *url, char **body, size_t *len, char *err, size_t errsz)
+{
+    fake_calls++;
+    const char *r = NULL;
+    if (strstr(url, "jsdelivr")) { snprintf(err, errsz, "sin conexión"); return 0; }
+    if (strstr(url, "pages.dev")) r = "{\"date\": \"2026-12-20\", \"usd\": {\"eur\": 0.5, \"cop\": 4000, \"btc\": 0.00001}}";
+    if (strstr(url, "datos.gov.co")) r = "[{\"valor\":\"3900\",\"unidad\":\"COP\",\"vigenciadesde\":\"2026-12-20T00:00:00.000\"}]";
+    if (!r) return 0;
+    *len = strlen(r);
+    *body = malloc(*len + 1);
+    memcpy(*body, r, *len + 1);
+    return 1;
+}
+static int fail_get(const char *url, char **body, size_t *len, char *err, size_t errsz)
+{
+    (void)url; (void)body; (void)len;
+    snprintf(err, errsz, "sin red");
+    return 0;
+}
+
+static void test_currency(void)
+{
+    char err[400], rep[600];
+#ifdef _WIN32
+    system("attrib -r /s build\\test_cur\\* >nul 2>&1 & rmdir /s /q build\\test_cur >nul 2>&1 & mkdir build\\test_cur");
+#else
+    if (system("rm -rf build/test_cur; mkdir -p build/test_cur") != 0) { }
+#endif
+    ok(calc_install_default(FABRICA "/amazingcalc.db", "build/test_cur", err, sizeof err), "monedas: base de fábrica");
+    Calc *c = calc_new();
+    calc_set_data_dir(c, "build/test_cur");
+    calc_migrate(c, rep, sizeof rep);
+    int rows[400];
+    snprintf(cur_prefs.favs, sizeof cur_prefs.favs, "%s", "COP");
+    int n = cur_list(c, "", 0, rows, 400);
+    CalcCurrency cc;
+    ok(n > 200 && calc_currency_info(c, rows[0], &cc) && !strcmp(cc.code, "COP"), "lista: más de 200 monedas, las favoritas primero");
+    n = cur_list(c, "dolar canad", 0, rows, 400);
+    ok(n == 1 && calc_currency_info(c, rows[0], &cc) && !strcmp(cc.code, "CAD"), "búsqueda sin tildes ni mayúsculas");
+    n = cur_list(c, "jpy", 0, rows, 400);
+    ok(n == 1, "búsqueda por código");
+    ok(cur_list(c, "", 1, rows, 400) == 1, "sólo favoritas");
+    cur_toggle_fav("eur");
+    ok(cur_is_fav("EUR") && cur_is_fav("cop"), "favorita nueva");
+    cur_toggle_fav("COP");
+    ok(!cur_is_fav("COP") && !strcmp(cur_prefs.favs, "eur"), "quitar favorita");
+    double v;
+    ok(cur_parse_amount("1 234,5", &v) && v == 1234.5 && !cur_parse_amount("12a", &v) && !cur_parse_amount("", &v), "cantidades");
+    char buf[64];
+    cur_format(3476.114, buf, sizeof buf);
+    ok(!strcmp(buf, "3476.11"), "formato de cantidades grandes");
+    cur_format(0.000287677, buf, sizeof buf);
+    ok(!strcmp(buf, "0.000287677"), "formato de cantidades pequeñas");
+    /* preferencias */
+    char cfg[1000] = "";
+    cur_prefs.auto_daily = 1;
+    snprintf(cur_prefs.last, sizeof cur_prefs.last, "%s", "2000-01-01");
+    ok(cur_due_today(), "toca la actualización diaria");
+    cur_config_write(cfg, sizeof cfg);
+    ok(strstr(cfg, "monedas_auto=1\n") && strstr(cfg, "monedas_favoritas=eur\n"), "configuración escrita");
+    ok(cur_config_line("monedas_desde=EUR\r") && !strcmp(cur_prefs.from, "EUR") && cur_config_line("monedas_raro=1") &&
+       !cur_config_line("fin_tasa=1"), "configuración leída");
+    /* descarga: réplica cuando falla la primera dirección; la TRM se aplica al peso */
+    CurDownload d = { 0 };
+    fake_calls = 0;
+    cur_download(fake_get, &d);
+    ok(d.usd && d.trm && fake_calls == 3 && !strcmp(d.source, "fawazahmed0"), "descarga con la réplica");
+    ok(cur_apply(c, &d, rep, sizeof rep) && strstr(rep, "Tasas actualizadas") && !cur_due_today(), "tasas aplicadas");
+    cur_download_free(&d);
+    double r;
+    ok(calc_currency_convert(c, 1, "USD", "COP", &r, err, sizeof err) && r == 3900, "peso con la TRM");
+    cur_rate_text(c, "EUR", "COP", rep, sizeof rep);
+    ok(strstr(rep, "1 EUR = 7800.00 COP") && strstr(rep, "2026-12-20") && strstr(rep, "TRM"), "texto de la tasa");
+    CurDownload f = { 0 };
+    cur_download(fail_get, &f);
+    ok(!f.usd && !cur_apply(c, &f, rep, sizeof rep) && strstr(rep, "sin red"), "sin red: se avisa y se conservan las tasas");
+    cur_download_free(&f);
+    ok(calc_currency_convert(c, 2, "EUR", "USD", &r, err, sizeof err) && r == 4, "las tasas siguen");
+    cur_prefs.auto_daily = 0;
+    calc_free(c);
+}
+
 int main(void)
 {
     textos_registrar();
@@ -494,6 +598,7 @@ int main(void)
     test_graphs();
     test_dates();
     test_help();
+    test_currency();
     printf("%d/%d pruebas comunes correctas\n", total - fails, total);
     return fails != 0;
 }

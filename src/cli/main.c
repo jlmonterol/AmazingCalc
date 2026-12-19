@@ -429,6 +429,7 @@ int main(int argc, char **argv)
         if (m < 0) fprintf(stderr, T("aviso: %s\n"), report);
         else if (m > 0) fprintf(stderr, "%s\n", report);
     }
+    calc_fin_load_settings(c);   /* la tasa y los porcentajes del cuadro Tasa de la calculadora */
 
     if ((argc == 2 || argc == 3) && !strcmp(argv[1], "--restaurar-base")) {
         static char report[4096];

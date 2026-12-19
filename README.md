@@ -1,4 +1,4 @@
-# AmazingCalc 1.2
+# AmazingCalc 1.3
 
 **Calculadora científica programable para Windows y Linux, escrita desde cero en C.**
 
@@ -66,7 +66,8 @@ Windows, pero reescrita de forma original e independiente y llevada más allá:
 | Modos | Decimal, hexadecimal, binario, octal y base N (8 a 64 bits); ángulo, tiempo, pies y pulgadas, números romanos, IP; fracciones, estadística, finanzas, complejos y matrices con cuadrícula |
 | Programación | Variables, funciones de una línea y con bloque, recursión, `if / elif / else`, `while`, `for`, texto; editor de programas con F5 |
 | Base de datos | Tablas en una base SQLite, editables en una ventana con búsqueda, filtro, orden, varias filas a la vez, deshacer y rehacer, copiar y pegar con Excel; consultables desde fórmulas y con `sql()`; importar y exportar CSV; copia de fábrica para restaurar |
-| Finanzas | Pago, valor presente y futuro, plazo y tasa; VPN, TIR, TIRM, valor presente de flujos de caja, período de recuperación; interés y capital de cada cuota; tasa efectiva y nominal; depreciación SLN, DDB, SYD y DB |
+| Finanzas | Pago, valor presente y futuro, plazo y tasa; VPN, TIR, TIRM, valor presente de flujos de caja, período de recuperación; interés y capital de cada cuota; tasa efectiva y nominal; depreciación SLN, DDB, SYD y DB; cuadro *Tasa…* con la tasa por omisión (nominal, efectiva o por período, vencida o anticipada, capitalización, pagos por año, pagos al inicio o al final) e impuesto, margen y descuento |
+| Monedas | 206 monedas, metales y criptomonedas con nombres en español e inglés; tasas del día de internet (fawazahmed0 y la TRM oficial de Colombia), que se guardan y sirven sin conexión; búsqueda, favoritas y la función `divisa()` |
 | Conversión de unidades | 179 unidades en 20 magnitudes, incluido el consumo de combustible y las monedas del euro |
 | Gráficas | Hasta 4 funciones de x en el plano cartesiano, en radianes (marcas en múltiplos de π) o grados; acercar, alejar y mover con el ratón; valores bajo el cursor; asíntotas punteadas; análisis: período, amplitud, línea media, desfase, máximos, mínimos, ceros y asíntotas; modelo A·sen(B·x + C) + D |
 | Fechas | Diferencia entre dos fechas en años, meses, semanas y días, total de días (y "atrás" si la segunda es anterior); sumar o restar días, semanas, meses o años; funciones `dias_entre`, `sumar_dias`, `sumar_meses`, `dia_semana` y `hoy` |
@@ -85,16 +86,18 @@ La [guía de uso](#guía-de-uso) describe cada ventana en detalle, y
 | Tecnología | Uso |
 |---|---|
 | **C11** (C puro) | Todo el programa: motor, consola e interfaces |
-| **API Win32** (user32, gdi32, comctl32, comdlg32, shell32, dwmapi, uxtheme, winmm) | Interfaz de Windows, temas, alta resolución (DPI por monitor) y sonidos |
+| **API Win32** (user32, gdi32, comctl32, comdlg32, shell32, dwmapi, uxtheme, winmm, winhttp) | Interfaz de Windows, temas, alta resolución (DPI por monitor), sonidos y descarga de las tasas de las monedas |
 | **GTK 3** (con GLib, GDK, Pango y Cairo) | Interfaz de Linux |
+| **libcurl** | Descarga de las tasas de las monedas en Linux |
 | **GCC**: WinLibs (MinGW-w64, UCRT) en Windows, GCC del sistema en Linux | Compilación |
 | **GNU Make** y **PowerShell** (`build.ps1`) | Construcción, pruebas y versiones portátiles |
 | **windres** | Icono, manifiesto y datos de versión del `.exe` |
 | **CSV** (UTF-8) | Formato de todas las tablas de datos |
 | **PowerShell** (`herramientas/`) | Generar tablas a partir de las fuentes y revisar las traducciones |
+| **Python 3** (`herramientas/generar_monedas.py`) | Generar la tabla de monedas de fábrica |
 | PipeWire, PulseAudio o ALSA (`pw-play`, `paplay`, `aplay`) | Sonidos del Pomodoro en Linux |
 
-No usa frameworks, motores de interfaz ni bibliotecas externas además de las del sistema. Los
+No usa frameworks, motores de interfaz ni bibliotecas externas además de las del sistema (en Linux, GTK 3 y libcurl). Los
 sonidos del Pomodoro se generan en el propio programa, y el icono, con un script.
 
 ## Arquitectura
@@ -270,8 +273,8 @@ espacios.
 **Linux** (GCC, `make` y GTK 3, que ya traen casi todas las distribuciones):
 
 ```sh
-sudo apt install build-essential libgtk-3-dev     # Debian, Ubuntu, Mint
-sudo dnf install gcc make gtk3-devel              # Fedora
+sudo apt install build-essential libgtk-3-dev libcurl4-openssl-dev   # Debian, Ubuntu, Mint
+sudo dnf install gcc make gtk3-devel libcurl-devel                   # Fedora
 make gtk && ./build/Linux/amazingcalc               # calculadora con ventanas
 make && make test                                 # consola y pruebas
 make version-final                                # carpeta portátil VersionFinalLinux/
@@ -345,6 +348,18 @@ versiones tienen las mismas ventanas, menús y atajos:
     σn, σn−1, mediana...) y *Finanzas* (pago, VA, VF, nper y tasa, como en las hojas de cálculo; desde la 1.2 también
     VPN, TIR, TIRM, valor presente de flujos de caja, período de recuperación, interés y capital
     de cada cuota, tasa efectiva y nominal, y depreciación SLN, DDB, SYD y DB).
+  - **Cuadro Tasa** (tecla *Tasa…* del modo Finanzas o Herramientas > Tasa de interés y
+    porcentajes, Ctrl+Mayús+T): la tasa de interés (nominal anual, efectiva anual o por período de pago),
+    vencida o anticipada (descuento), la capitalización (1 a 365 veces al año o continua), los
+    pagos por año, si los pagos son al inicio o al final, y los porcentajes de impuesto, margen
+    (sobre el costo o sobre el precio de venta) y descuento. Muestra al momento la tasa por
+    período, la efectiva anual y la nominal equivalentes. Son los valores por omisión de las
+    finanzas: las teclas *pago*, *VA*, *VF*, *nper*, *VPN*... escriben `tasa_periodo()` como
+    tasa (se puede borrar y escribir un número), y `pmt`, `pv`, `fv`, `nper`, `rate`, `ipmt`,
+    `ppmt`, `cumipmt` y `cumprinc` usan el tipo de pago del cuadro cuando no se escribe. Las
+    teclas *i*/*EA* dan la tasa por período y la efectiva anual; *+Imp*/*−Imp*, *M/U*/*−M/U* y
+    *D/C*/*−D/C* agregan o quitan el impuesto, el margen y el descuento. Se guarda con la
+    configuración.
   - *Complejos* (`(3+4i)*(1-2i)` = `11-2i`, `sqrt(-4)` = `2i`) y *Matrices* (`[1, 2; 3, 4]`,
     `det`, `inv`, `solve`...). En el modo Matrices la pantalla de la calculadora muestra una
     cuadrícula (hasta 12×12, con barras de desplazamiento) para escribir los valores, sobre el
@@ -354,6 +369,18 @@ versiones tienen las mismas ventanas, menús y atajos:
   frecuencia, viscosidad, densidad, caudal, consumo de combustible (L/100 km, km/L, mpg) y
   las monedas del euro. Las unidades están en la tabla `unidades` y se pueden editar.
   Después de insertar una conversión, las teclas *cnv>* y *<cnv* la repiten (y la inversa).
+- **Conversión de monedas** (Herramientas, Ctrl+Mayús+O): 206 monedas (159 monedas vigentes con los DEG del
+  FMI, oro, plata, platino, paladio y 43 criptomonedas) con nombres en español e inglés. Se escribe la cantidad y
+  se eligen las monedas de origen y destino (⇄ las intercambia); se ven el resultado, la tasa
+  en los dos sentidos y su fecha. La lista de abajo muestra cuánto es la cantidad en cada
+  moneda, se busca por código o nombre (sin importar tildes) y las favoritas (★) van primero.
+  *Actualizar tasas* baja las del día de internet: las de [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api)
+  (gratuitas, diarias, con una réplica si la primera dirección falla) y, para el peso
+  colombiano, la TRM oficial de la Superintendencia Financiera publicada en datos.gov.co. Un
+  solo archivo trae todas las monedas, porque cualquier par se calcula pasando por el dólar.
+  Las tasas se guardan en la tabla `monedas` con su fecha y su fuente, y sirven sin conexión.
+  En Opciones, *Actualizar las tasas de las monedas una vez al día al abrir* lo hace solo, en
+  segundo plano. En fórmulas: `divisa(100, "USD", "COP")` (también `currency`).
 - **Constantes físicas** (Ctrl+F): 46 constantes CODATA 2022 con su unidad; búsqueda, grupos,
   orden por columna, insertar el valor o `constante("h")`, y agregar, modificar o borrar.
 - **Tabla periódica** (Ctrl+P): los 118 elementos en su lugar, coloreados por categoría.
@@ -430,7 +457,8 @@ versiones tienen las mismas ventanas, menús y atajos:
   la deja sin atajo y *Valores de fábrica* vuelve a los de siempre. Los menús muestran el atajo
   actual. De fábrica: Partículas Ctrl+Mayús+P, Fracciones Ctrl+0, Estadística Ctrl+Mayús+E,
   Finanzas Ctrl+Mayús+I, Complejos Ctrl+Mayús+C, Matrices Ctrl+Mayús+M, Gráficas Ctrl+Mayús+G,
-  Fechas Ctrl+Mayús+D, Limpiar historial Ctrl+L, además de los de siempre.
+  Fechas Ctrl+Mayús+D, Monedas Ctrl+Mayús+O, Tasa de interés Ctrl+Mayús+T, Limpiar historial
+  Ctrl+L, además de los de siempre.
 - **Guardar datos como / Cargar datos** (menú Archivo, Ctrl+Mayús+S y Ctrl+O): guardan en un
   `.ncp` las funciones, memorias, variables y datos de estadística, para llevarlos a otro equipo
   o tener varios juegos de datos. Al cargar, lo actual se guarda antes en
