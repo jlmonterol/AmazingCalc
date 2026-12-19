@@ -22,7 +22,8 @@ typedef enum {
     K_CNV,     /* repite la última conversión de unidades: text = "fwd" (cnv>) o "back" (<cnv) */
     K_WATCH,   /* cronómetro del modo Tiempo: "start", "stop", "lap", "reset", "count" o "now" */
     K_ASCII,   /* abre la tabla ASCII (modos enteros) */
-    K_SHIFT    /* tecla Shift: las teclas muestran su segunda función hasta usar una */
+    K_SHIFT,   /* tecla Shift: las teclas muestran su segunda función hasta usar una */
+    K_RATE     /* abre el cuadro Tasa (tasa de interés y porcentajes por omisión de las finanzas) */
 } KeyKind;
 
 /* Una tecla. La segunda función (slabel, stext, skind) es la que tiene con Shift; sin slabel la

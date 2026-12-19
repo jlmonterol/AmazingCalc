@@ -5,6 +5,7 @@
  * Los cambios se aplican al momento; la configuración se guarda al salir (ventana.ini). */
 #include "gui.h"
 #include "ayuda.h"
+#include "monedas.h"
 #include "modos.h"
 #include "pantalla.h"
 
@@ -13,6 +14,7 @@ static GtkWidget *o_dec, *o_group, *o_align;   /* símbolo decimal, separador de
 static GtkWidget *o_font, *o_sample;           /* nombre de la fuente y ejemplo de número */
 static GtkWidget *o_logic, *o_paren;           /* lógica de cálculo y Completar paréntesis */
 static GtkWidget *o_horiz;                     /* Teclado horizontal */
+static GtkWidget *o_curauto;                   /* tasas de las monedas al abrir */
 static GtkWidget *o_help;                      /* Ayuda: globos y/o barra de estado */
 static int o_filling;                          /* 1 mientras el programa llena las listas (no es el usuario) */
 
@@ -50,6 +52,14 @@ static void on_paren(GtkToggleButton *t, gpointer ud)
     (void)ud;
     if (o_filling) return;
     app_set_autoparen(gtk_toggle_button_get_active(t));
+}
+
+static void on_curauto(GtkToggleButton *t, gpointer ud)
+{
+    (void)ud;
+    if (o_filling) return;
+    cur_prefs.auto_daily = gtk_toggle_button_get_active(t);
+    if (cur_due_today()) currency_update_start(1);   /* recién activada: la de hoy */
 }
 
 static void on_horiz(GtkToggleButton *t, gpointer ud)
@@ -337,15 +347,21 @@ void options_show(void)
     o_horiz = gtk_check_button_new();
     tr_widget(o_horiz, "Teclado &horizontal (funciones a la izquierda)");
     gtk_grid_attach(GTK_GRID(grid), o_horiz, 1, 4, 1, 1);
+    o_curauto = gtk_check_button_new();
+    tr_widget(o_curauto, "Actualizar las tasas de las &monedas una vez al día al abrir");
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(o_curauto), cur_prefs.auto_daily);
+    g_signal_connect(o_curauto, "toggled", G_CALLBACK(on_curauto), NULL);
+    tr_tooltip(o_curauto, "Al abrir AmazingCalc, si hay internet y no se hizo hoy, baja las tasas del día de las monedas (en segundo plano).");
+    gtk_grid_attach(GTK_GRID(grid), o_curauto, 1, 5, 1, 1);
     o_help = gtk_combo_box_text_new();
-    add_row(grid, 5, "A&yuda:", o_help);
+    add_row(grid, 6, "A&yuda:", o_help);
 
     /* recuadro Pantalla */
     GtkWidget *frame = gtk_frame_new(NULL);
     GtkWidget *flbl = gtk_label_new(NULL);
     tr_widget(flbl, "Pantalla");
     gtk_frame_set_label_widget(GTK_FRAME(frame), flbl);
-    gtk_grid_attach(GTK_GRID(grid), frame, 0, 6, 2, 1);
+    gtk_grid_attach(GTK_GRID(grid), frame, 0, 7, 2, 1);
     GtkWidget *pg = gtk_grid_new();
     gtk_grid_set_row_spacing(GTK_GRID(pg), 8);
     gtk_grid_set_column_spacing(GTK_GRID(pg), 12);
@@ -399,15 +415,15 @@ void options_show(void)
     gtk_box_set_homogeneous(GTK_BOX(bb), TRUE);
     gtk_box_pack_start(GTK_BOX(bb), tipped(button("Atajos de &teclado...", G_CALLBACK(on_shortcuts)), "Cambiar las teclas que abren cada orden."), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(bb), tipped(button("&Valores de fábrica...", G_CALLBACK(on_factory)), "Borra la configuración (idioma, tema, pantalla, modo, teclado y atajos) y vuelve a abrir AmazingCalc. No toca la memoria, las funciones ni las tablas."), TRUE, TRUE, 0);
-    gtk_grid_attach(GTK_GRID(grid), bb, 0, 7, 2, 1);
-    gtk_grid_attach(GTK_GRID(grid), note, 0, 8, 2, 1);
+    gtk_grid_attach(GTK_GRID(grid), bb, 0, 8, 2, 1);
+    gtk_grid_attach(GTK_GRID(grid), note, 0, 9, 2, 1);
 
     GtkWidget *close = gtk_button_new();
     tr_widget(close, "Cerrar");
     gtk_style_context_add_class(gtk_widget_get_style_context(close), "suggested-action");
     gtk_widget_set_halign(close, GTK_ALIGN_END);
     g_signal_connect(close, "clicked", G_CALLBACK(on_close), win);
-    gtk_grid_attach(GTK_GRID(grid), close, 0, 9, 2, 1);
+    gtk_grid_attach(GTK_GRID(grid), close, 0, 10, 2, 1);
 
     tr_tooltip(o_lang, "Idioma de los menús, las ventanas, los mensajes y las tablas.");
     tr_tooltip(o_theme, "Colores de todas las ventanas: Claro, Oscuro o Ámbar.");

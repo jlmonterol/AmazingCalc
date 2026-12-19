@@ -19,6 +19,7 @@
 #include <wchar.h>
 
 #include "ascii.h"
+#include "monedas.h"
 #include "ayuda.h"
 #include "atajos.h"
 #include "cronometro.h"
@@ -59,7 +60,7 @@ enum {
     IDM_LOGIC0 = 2320,   /* + Logic */
     IDM_LOGIC_RPN_TOGGLE = 2329,   /* Ctrl+R: entra o sale de RPN */
     IDM_RPN0 = 2330,     /* + RpnCmd (órdenes de la pila en el menú) */
-    IDM_PERIODIC = 2340, IDM_PARTICLES, IDM_ENERGY, IDM_POMODORO, IDM_GRAPHS, IDM_DATES,
+    IDM_PERIODIC = 2340, IDM_PARTICLES, IDM_ENERGY, IDM_POMODORO, IDM_GRAPHS, IDM_DATES, IDM_RATE, IDM_CURRENCY,
     IDM_SAVEDATA = 2350, IDM_LOADDATA, IDM_ASCII, IDM_LANDSCAPE, IDM_SHORTCUTS, IDM_SHIFT,
     IDM_WATCH0 = 2360    /* + orden del cronómetro (WATCH_CMDS) */
 };
@@ -309,6 +310,8 @@ static void config_line(Config *cf, char *line)
     if (!strncmp(line, "cnv_a=", 6)) { snprintf(g.cnv_to, sizeof g.cnv_to, "%.47s", line + 6); return; }
     if (!strncmp(line, "fuente=", 7)) { snprintf(disp.font, sizeof disp.font, "%.63s", line + 7); return; }
     if (pomo_config_line(line)) return;
+    if (calc_fin_config_line(g.calc, line)) return;   /* cuadro Tasa: fin_...= */
+    if (cur_config_line(line)) return;                 /* monedas_...= */
     if (sc_config_line(line)) return;   /* atajo.nombre=Ctrl+T */
     unsigned col;
     if (sscanf(line, "colorresultado=%x", &col) == 1) { disp.result_color = col; return; }
@@ -413,6 +416,8 @@ static void config_save(void)
             g.mem_slot, disp.dec_comma, (int)disp.group, (int)disp.align, disp.font_size, disp.result_color, disp.panel_color);
     cfg_add(text, sizeof text, "logica=%d\nparentesis=%d\nhorizontal=%d\nayuda=%d\n", g.logic, g.autoparen, g.landscape, help_mode);
     pomo_config_write(text, sizeof text);
+    calc_fin_config_write(g.calc, text, sizeof text);
+    cur_config_write(text, sizeof text);
     sc_config_write(text, sizeof text);
     if (disp.font[0]) cfg_add(text, sizeof text, "fuente=%s\n", disp.font);
     if (g.cnv_from[0] && g.cnv_to[0]) cfg_add(text, sizeof text, "cnv_de=%s\ncnv_a=%s\n", g.cnv_from, g.cnv_to);
@@ -784,6 +789,7 @@ static HMENU build_menu(void)
     HMENU tools = CreatePopupMenu();
     add_cmd(tools, IDM_TABLES, "&Tablas...\tCtrl+T", CMD_TABLES);
     add_cmd(tools, IDM_CONVERT, "&Conversión de unidades...\tCtrl+U", CMD_CONVERT);
+    add_cmd(tools, IDM_CURRENCY, "Conversión de &monedas...", CMD_CURRENCY);
     add_cmd(tools, IDM_CONSTANTS, "Constantes &físicas...\tCtrl+F", CMD_CONSTANTS);
     add_cmd(tools, IDM_PERIODIC, "Tabla &periódica...\tCtrl+P", CMD_PERIODIC);
     add_cmd(tools, IDM_PARTICLES, "P&artículas elementales...", CMD_PARTICLES);
@@ -794,6 +800,8 @@ static HMENU build_menu(void)
     AppendMenuW(tools, MF_SEPARATOR, 0, NULL);
     add_cmd(tools, IDM_NUTRITION, "Calculadora &nutricional...\tCtrl+N", CMD_NUTRITION);
     add_cmd(tools, IDM_ENERGY, "Calculadora de calorías y p&roteína...\tCtrl+G", CMD_ENERGY);
+    AppendMenuW(tools, MF_SEPARATOR, 0, NULL);
+    add_cmd(tools, IDM_RATE, "Tasa de &interés y porcentajes...", CMD_RATE);
     AppendMenuW(tools, MF_SEPARATOR, 0, NULL);
     add_cmd(tools, IDM_POMODORO, "Pomo&doro...", CMD_POMODORO);
     AppendMenuW(tools, MF_SEPARATOR, 0, NULL);
@@ -1422,6 +1430,7 @@ static void key_pressed(int i)
     if (shifted) app_set_shift(0);   /* Shift vale para una sola tecla */
     if (k->kind == K_WATCH) { watch_command(k->text); SetFocus(h_input); return; }
     if (k->kind == K_ASCII) { ascii_show(); return; }
+    if (k->kind == K_RATE) { rate_show(); return; }
     if (g.logic == LOGIC_RPN && rpn_key_pressed(k, h_keys[i])) { SetFocus(h_input); return; }
     switch (k->kind) {
     case K_MEM:
@@ -2010,6 +2019,8 @@ void app_set_language(CalcLang l)
     nutrition_relabel();
     micro_relabel();
     energy_relabel();
+    rate_relabel();
+    currency_relabel();
     pomodoro_relabel();
     graphs_relabel();
     dates_relabel();
@@ -2074,6 +2085,7 @@ static int cmd_idm(int c)
     case CMD_PARTICLES: return IDM_PARTICLES;     case CMD_NUTRITION: return IDM_NUTRITION;
     case CMD_ENERGY: return IDM_ENERGY;           case CMD_ASCII: return IDM_ASCII;
     case CMD_POMODORO: return IDM_POMODORO;
+    case CMD_CURRENCY: return IDM_CURRENCY;       case CMD_RATE: return IDM_RATE;
     case CMD_GRAPHS: return IDM_GRAPHS;           case CMD_DATES: return IDM_DATES;
     case CMD_CLEARHIST: return IDM_CLEARHIST;     case CMD_TOPMOST: return IDM_TOPMOST;
     case CMD_LANDSCAPE: return IDM_LANDSCAPE;     case CMD_OPTIONS: return IDM_OPTIONS;
@@ -2253,6 +2265,8 @@ void app_display_changed(void)
     nutrition_fonts_changed();
     micro_fonts_changed();
     energy_fonts_changed();
+    rate_fonts_changed();
+    currency_fonts_changed();
     pomodoro_fonts_changed();
     graphs_fonts_changed();
     dates_fonts_changed();
@@ -2278,7 +2292,7 @@ void app_set_theme(ThemeId id)
 {
     theme_set(id);
     rebuild_menu();
-    HWND wins[] = { g.main, g.editor, g.tables, g.memory, g.convert, g.nutrition, g.options, g.constants, g.periodic, g.particles, g.detail, g.energy, g.ascii, g.shortcuts, g.micro, g.pomodoro, g.graphs, g.dates };   /* el panel de matrices va con g.main */
+    HWND wins[] = { g.main, g.editor, g.tables, g.memory, g.convert, g.nutrition, g.options, g.constants, g.periodic, g.particles, g.detail, g.energy, g.rate, g.currency, g.ascii, g.shortcuts, g.micro, g.pomodoro, g.graphs, g.dates };   /* el panel de matrices va con g.main */
     for (size_t i = 0; i < sizeof wins / sizeof wins[0]; i++) theme_apply(wins[i]);
     matrix_theme();
     help_apply();
@@ -2410,6 +2424,8 @@ static void on_command(HWND hwnd, int id, int code)
     case IDM_POMODORO:  pomodoro_show(); break;
     case IDM_GRAPHS:    graphs_show(); break;
     case IDM_DATES:     dates_show(); break;
+    case IDM_RATE:      rate_show(); break;
+    case IDM_CURRENCY:  currency_show(); break;
     case IDM_FMT_NORMAL: case IDM_FMT_FIX: case IDM_FMT_SCI: case IDM_FMT_ENG: {
         int d;
         calc_get_format(g.calc, &d);
@@ -2446,7 +2462,7 @@ static void on_command(HWND hwnd, int id, int code)
     }
     if (id >= IDM_EDITOR && id != IDM_OPTIONS && id != IDM_NUTRITION && id != IDM_CONSTANTS &&
         id != IDM_PERIODIC && id != IDM_PARTICLES && id != IDM_ENERGY && id != IDM_ASCII && id != IDM_SHORTCUTS && id != IDM_POMODORO &&
-        id != IDM_GRAPHS && id != IDM_DATES && id != IDM_ABOUT &&
+        id != IDM_GRAPHS && id != IDM_DATES && id != IDM_RATE && id != IDM_CURRENCY && id != IDM_ABOUT &&
         g.main) SetFocus(h_input);
 }
 
@@ -2455,6 +2471,9 @@ static void on_command(HWND hwnd, int id, int code)
 static LRESULT CALLBACK main_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
     switch (msg) {
+    case WM_CURRENCY_DONE:
+        currency_download_done((void *)lp);
+        return 0;
     case WM_CREATE: {
         g.main = hwnd;
         h_history = CreateWindowExW(0, L"LISTBOX", NULL,
@@ -2562,6 +2581,8 @@ static LRESULT CALLBACK main_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         nutrition_fonts_changed();
         micro_fonts_changed();
         energy_fonts_changed();
+        rate_fonts_changed();
+        currency_fonts_changed();
         pomodoro_fonts_changed();
         constants_fonts_changed();
         periodic_fonts_changed();
@@ -2676,6 +2697,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     }
 
     accel_rebuild();   /* atajos de teclado (los de fábrica o los de ventana.ini) */
+    if (cur_due_today()) currency_update_start(1);   /* tasas de las monedas, una vez al día */
 
     /* bucle de mensajes: atajos de la ventana principal y Tab/Enter/Esc en las demás */
     MSG m;
@@ -2691,6 +2713,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
         if (g.graphs && IsDialogMessageW(g.graphs, &m)) continue;
         if (g.dates && IsDialogMessageW(g.dates, &m)) continue;
         if (g.energy && IsDialogMessageW(g.energy, &m)) continue;
+        if (g.rate && IsDialogMessageW(g.rate, &m)) continue;
+        if (g.currency && IsDialogMessageW(g.currency, &m)) continue;
         if (g.constants && IsDialogMessageW(g.constants, &m)) continue;
         if (g.options && IsDialogMessageW(g.options, &m)) continue;
         if (g.ascii && IsDialogMessageW(g.ascii, &m)) continue;

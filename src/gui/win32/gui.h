@@ -53,7 +53,7 @@ typedef struct {
     Calc     *calc;                /* el motor de cálculo */
     UINT      dpi;                 /* resolución actual (96 = 100 %) */
     HWND      main, editor, tables, memory, convert, nutrition, options, constants, periodic, particles, detail, energy,
-              ascii, shortcuts, micro, pomodoro, graphs, dates;   /* ventanas (NULL = cerrada) */
+              ascii, shortcuts, micro, pomodoro, graphs, dates, rate, currency;   /* ventanas (NULL = cerrada) */
     HWND      matrix;     /* panel de matrices dentro de la ventana principal (visible en el modo Matrices) */
     HFONT     font_ui, font_button, font_input, font_result, font_mono; /* fuentes, ver fonts_create */
     PrintTarget print_target;      /* adónde va print() */
@@ -178,6 +178,16 @@ void     nutrition_targets_changed(void);   /* cambió la meta diaria de energia
 void     energy_show(void);                 /* calorías y proteína (energia.c) */
 void     energy_relabel(void);
 void     energy_fonts_changed(void);
+void     rate_show(void);                   /* cuadro Tasa de las finanzas (tasa.c) */
+void     rate_relabel(void);
+void     rate_fonts_changed(void);
+void     currency_show(void);               /* conversión de monedas (monedas.c) */
+void     currency_relabel(void);
+void     currency_fonts_changed(void);
+void     currency_update_start(int automatic);   /* baja las tasas en otro hilo */
+void     currency_download_done(void *d);        /* al llegar WM_CURRENCY_DONE a la ventana principal */
+#define  WM_CURRENCY_DONE (WM_APP + 0x60)          /* lParam: CurDownload* (monedas.h) */
+int      net_get(const char *url, char **body, size_t *len, char *err, size_t errsz);   /* red.c */
 void     micro_show(void);                  /* vitaminas y minerales (micronutrientes.c) */
 void     micro_relabel(void);
 void     micro_fonts_changed(void);

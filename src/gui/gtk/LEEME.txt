@@ -17,11 +17,13 @@ equipo con Linux: la calculadora usa siempre la carpeta datos/ que está a su la
 Actualizar desde la 1.1: copie encima de su carpeta los programas nuevos y datos/amazingcalc_default.db.
 Al abrirla, sus tablas .csv y la configuración (ventana.ini) pasan solas a la base de datos;
 los archivos originales quedan en datos/respaldo-1.1. Su sesión (sesion.ncp) se sigue usando.
+Desde la 1.2 es igual: copie encima los programas y datos/amazingcalc_default.db; al abrirla,
+su base recibe la tabla nueva de monedas (currencies) sin perder nada.
 
 Menú de aplicaciones: ejecute ./crear-acceso-directo.sh. Si mueve la carpeta, vuelva a
 ejecutarlo desde el sitio nuevo. Para quitarlo: ./crear-acceso-directo.sh quitar
 
-Requisitos del otro equipo: Linux de 64 bits (x86-64) con GTK 3, que traen casi todas las
-distribuciones de escritorio, y la biblioteca C (glibc) 2.38 o más nueva: Ubuntu 24.04,
+Requisitos del otro equipo: Linux de 64 bits (x86-64) con GTK 3 y libcurl (para bajar las tasas
+de las monedas), que traen casi todas las distribuciones de escritorio, y la biblioteca C (glibc) 2.38 o más nueva: Ubuntu 24.04,
 Zorin OS 18, Linux Mint 22, Debian 13, Fedora 39 o posteriores. En distribuciones más antiguas
 hay que compilarla allí con "make gtk".

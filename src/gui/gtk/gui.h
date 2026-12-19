@@ -55,6 +55,8 @@ typedef struct {
     GtkWidget   *pomodoro;      /* Pomodoro */
     GtkWidget   *graphs;        /* gráficas de funciones */
     GtkWidget   *dates;         /* calculadora de fechas */
+    GtkWidget   *rate;          /* cuadro Tasa de las finanzas */
+    GtkWidget   *currency;      /* conversión de monedas */
     int          landscape;     /* teclado horizontal: funciones a la izquierda, números a la derecha */
     int          logic;         /* Logic (modos.h): algebraica, como se introduce o RPN */
     int          autoparen;     /* completar los paréntesis que faltan al calcular */
@@ -142,6 +144,12 @@ void nutrition_relabel(void);            /* vuelve a llenar las listas con los n
 void nutrition_targets_changed(void);    /* cambió la meta diaria de energia.c */
 void energy_show(void);                  /* calorías y proteína (energia.c) */
 void energy_relabel(void);
+void rate_show(void);                    /* cuadro Tasa de las finanzas (tasa.c) */
+void rate_relabel(void);
+void currency_show(void);                /* conversión de monedas (monedas.c) */
+void currency_relabel(void);
+void currency_update_start(int automatic);   /* baja las tasas en otro hilo */
+int  net_get(const char *url, char **body, size_t *len, char *err, size_t errsz);   /* red.c (libcurl) */
 void micro_show(void);                   /* vitaminas y minerales (micronutrientes.c) */
 void micro_relabel(void);
 void micro_update(int food, double grams);   /* otro alimento, otra cantidad (-1 = no válida) u otro plato */

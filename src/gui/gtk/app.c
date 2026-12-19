@@ -18,6 +18,7 @@
 
 #include "atajos.h"
 #include "ayuda.h"
+#include "monedas.h"
 #include "cronometro.h"
 #include "pomodoro.h"
 #include "modos.h"
@@ -654,6 +655,8 @@ static void config_line(Config *cf, char *line)
     if (!strncmp(line, "cnv_de=", 7)) { g_strlcpy(g.cnv_from, line + 7, sizeof g.cnv_from); return; }
     if (!strncmp(line, "cnv_a=", 6)) { g_strlcpy(g.cnv_to, line + 6, sizeof g.cnv_to); return; }
     if (pomo_config_line(line)) return;
+    if (calc_fin_config_line(g.calc, line)) return;   /* cuadro Tasa: fin_...= */
+    if (cur_config_line(line)) return;                 /* monedas_...= */
     if (sc_config_line(line)) return;   /* atajo.nombre=Ctrl+T */
     if (sscanf(line, "colorresultado=%x", &col) == 1) { disp.result_color = col; return; }
     if (sscanf(line, "colorpantalla=%x", &col) == 1) { disp.panel_color = col; return; }
@@ -741,6 +744,8 @@ static void config_save(void)
     static char extra[16384];
     extra[0] = 0;
     pomo_config_write(extra, sizeof extra);
+    calc_fin_config_write(g.calc, extra, sizeof extra);
+    cur_config_write(extra, sizeof extra);
     sc_config_write(extra, sizeof extra);
     g_string_append(s, extra);
     if (disp.font[0]) g_string_append_printf(s, "fuente=%s\n", disp.font);
@@ -1720,6 +1725,7 @@ static void key_pressed(GtkButton *b, gpointer data)
     }
     if (k->kind == K_WATCH) { watch_command(k->text); focus_input(); return; }
     if (k->kind == K_ASCII) { ascii_show(); return; }
+    if (k->kind == K_RATE) { rate_show(); return; }
     if (g.logic == LOGIC_RPN && rpn_key_pressed(k, GTK_WIDGET(b))) {
         if (!(k->kind == K_MEM && !strcmp(k->text, "sel"))) focus_input();
         return;
@@ -1896,6 +1902,8 @@ static void cmd_energy(GtkMenuItem *it, gpointer ud) { (void)it; (void)ud; energ
 static void cmd_pomodoro(GtkMenuItem *it, gpointer ud) { (void)it; (void)ud; pomodoro_show(); }
 static void cmd_graphs(GtkMenuItem *it, gpointer ud)   { (void)it; (void)ud; graphs_show(); }
 static void cmd_dates(GtkMenuItem *it, gpointer ud)    { (void)it; (void)ud; dates_show(); }
+static void cmd_rate(GtkMenuItem *it, gpointer ud)     { (void)it; (void)ud; rate_show(); }
+static void cmd_currency(GtkMenuItem *it, gpointer ud) { (void)it; (void)ud; currency_show(); }
 /* Ver > Cuadrícula de matrices: pasa al modo Matrices y lleva el foco a la cuadrícula */
 static void cmd_matrix(GtkMenuItem *it, gpointer ud)
 {
@@ -2462,6 +2470,7 @@ static GtkWidget *build_menu(void)
     m = add_menu(bar, "&Herramientas");
     add_cmd(m, "&Tablas...\tCtrl+T", G_CALLBACK(cmd_tables), CMD_TABLES);
     add_cmd(m, "&Conversión de unidades...\tCtrl+U", G_CALLBACK(cmd_convert), CMD_CONVERT);
+    add_cmd(m, "Conversión de &monedas...", G_CALLBACK(cmd_currency), CMD_CURRENCY);
     add_cmd(m, "Constantes &físicas...\tCtrl+F", G_CALLBACK(cmd_constants), CMD_CONSTANTS);
     add_cmd(m, "Tabla &periódica...\tCtrl+P", G_CALLBACK(cmd_periodic), CMD_PERIODIC);
     add_cmd(m, "P&artículas elementales...", G_CALLBACK(cmd_particles), CMD_PARTICLES);
@@ -2472,6 +2481,8 @@ static GtkWidget *build_menu(void)
     add_separator(m);
     add_cmd(m, "Calculadora &nutricional...\tCtrl+N", G_CALLBACK(cmd_nutrition), CMD_NUTRITION);
     add_cmd(m, "Calculadora de calorías y p&roteína...\tCtrl+G", G_CALLBACK(cmd_energy), CMD_ENERGY);
+    add_separator(m);
+    add_cmd(m, "Tasa de &interés y porcentajes...", G_CALLBACK(cmd_rate), CMD_RATE);
     add_separator(m);
     add_cmd(m, "Pomo&doro...", G_CALLBACK(cmd_pomodoro), CMD_POMODORO);
     add_separator(m);
@@ -2558,7 +2569,7 @@ static void fill_keypad(void)
         [K_EVAL] = "key-eval", [K_CLEAR] = "key-clear", [K_BACK] = "key-clear", [K_NEG] = "key-func",
         [K_CONV] = "key-func", [K_RUN] = "key-func", [K_MATRIX] = "key-func",
         [K_MEM] = "key-func", [K_CNV] = "key-func",
-        [K_WATCH] = "key-func", [K_ASCII] = "key-func", [K_SHIFT] = "key-func",
+        [K_WATCH] = "key-func", [K_ASCII] = "key-func", [K_SHIFT] = "key-func", [K_RATE] = "key-func",
     };
     GList *old = gtk_container_get_children(GTK_CONTAINER(w_keypad));
     for (GList *l = old; l; l = l->next) gtk_widget_destroy(GTK_WIDGET(l->data));
@@ -2720,7 +2731,7 @@ void app_set_language(CalcLang lang)
     update_status();
     /* otras ventanas abiertas: sus textos fijos y luego lo que cada una calcula */
     matrix_relabel();
-    GtkWidget *wins[] = { g.editor, g.tables, g.memory, g.convert, g.nutrition, g.options, g.constants, g.periodic, g.particles, g.detail, g.energy, g.ascii, g.shortcuts, g.micro, g.pomodoro, g.graphs, g.dates };
+    GtkWidget *wins[] = { g.editor, g.tables, g.memory, g.convert, g.nutrition, g.options, g.constants, g.periodic, g.particles, g.detail, g.energy, g.ascii, g.shortcuts, g.micro, g.pomodoro, g.graphs, g.dates, g.rate, g.currency };
     for (size_t i = 0; i < G_N_ELEMENTS(wins); i++) tr_refresh(wins[i]);
     editor_relabel();
     tables_refresh();
@@ -2729,6 +2740,8 @@ void app_set_language(CalcLang lang)
     nutrition_relabel();
     micro_relabel();
     energy_relabel();
+    rate_relabel();
+    currency_relabel();
     pomodoro_relabel();
     graphs_relabel();
     dates_relabel();
@@ -2851,6 +2864,7 @@ int main(int argc, char **argv)
         app_message(g.main, migrated > 0 ? GTK_MESSAGE_INFO : GTK_MESSAGE_WARNING,
                     migrated > 0 ? T("Datos de la versión 1.1") : T("Base de datos"), mig_report);
 
+    if (cur_due_today()) currency_update_start(1);   /* tasas de las monedas, una vez al día */
     gtk_main();
     calc_free(g.calc);
     return 0;

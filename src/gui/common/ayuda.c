@@ -383,6 +383,38 @@ static const KeyHelp KEYS[] = {
     { K_RUN, ANY, ALL, NULL, "geomean()", "x̄g — media geométrica", "x̄g — geometric mean",
       "Raíz n-ésima del producto de los datos (positivos).", "n-th root of the product of the (positive) data.", "geomean(2, 8) = 4", "geomean(2, 8) = 4" },
 
+    /* Finanzas: cuadro Tasa y porcentajes */
+    { K_RATE, ANY, ALL, NULL, NULL, "Tasa… — tasa de interés y porcentajes", "Rate… — interest rate and percentages",
+      "Abre el cuadro Tasa: tasa nominal, efectiva o por período, vencida o anticipada, capitalización, pagos por año, pagos al inicio o al final, impuesto, margen y descuento. Son los valores por omisión de los cálculos financieros.",
+      "Opens the Rate box: nominal, effective or periodic rate, in arrears or in advance, compounding, payments per year, payments at the beginning or the end, tax, markup and discount. They are the default values of the financial calculations.",
+      "12 % nominal mes vencido → tasa_periodo() = 0.01", "12 % nominal, monthly in arrears → period_rate() = 0.01" },
+    { K_FUNC, ANY, ALL, NULL, "tasa_periodo()", "Tasa por período de pago", "Rate per payment period",
+      "Tasa efectiva por período de pago del cuadro Tasa, en tanto por uno: la que usan pmt, pv, fv, nper y npv.",
+      "Effective rate per payment period from the Rate box, as a fraction: the one used by pmt, pv, fv, nper and npv.",
+      "tasa_periodo() = 0.01 (12 % nominal mes vencido)", "period_rate() = 0.01 (12 % nominal, monthly)" },
+    { K_FUNC, ANY, ALL, NULL, "tasa_efectiva()", "Tasa efectiva anual del cuadro Tasa", "Effective annual rate from the Rate box",
+      "La tasa del cuadro Tasa convertida en efectiva anual, en tanto por uno.", "The Rate box rate as an effective annual rate, as a fraction.",
+      "tasa_efectiva() = 0.126825 (12 % nominal mes vencido)", "effective_rate() = 0.126825 (12 % nominal, monthly)" },
+    { K_FUNC, ANY, ALL, NULL, "con_impuesto(", "+Imp — agregar el impuesto", "+Tax — add the tax",
+      "Precio con el impuesto del cuadro Tasa (p. ej. IVA).", "Price with the tax from the Rate box (e.g. VAT).",
+      "con_impuesto(100) = 119 (impuesto 19 %)", "add_tax(100) = 119 (tax 19 %)" },
+    { K_FUNC, ANY, ALL, NULL, "sin_impuesto(", "−Imp — quitar el impuesto", "−Tax — remove the tax",
+      "Precio sin el impuesto, a partir del precio que ya lo incluye.", "Price without the tax, from a price that includes it.",
+      "sin_impuesto(119) = 100 (impuesto 19 %)", "remove_tax(119) = 100 (tax 19 %)" },
+    { K_FUNC, ANY, ALL, NULL, "con_margen(", "M/U — precio con margen", "M/U — price with markup",
+      "Precio de venta a partir del costo, con el margen del cuadro Tasa: sobre el costo o sobre el precio de venta.",
+      "Selling price from the cost, with the markup from the Rate box: on cost or on the selling price.",
+      "con_margen(100) = 125 (25 % sobre el costo) o 133.33 (25 % sobre el precio)", "add_markup(100) = 125 (25 % on cost) or 133.33 (25 % on price)" },
+    { K_FUNC, ANY, ALL, NULL, "sin_margen(", "−M/U — costo a partir del precio", "−M/U — cost from the price",
+      "Costo a partir del precio de venta, quitando el margen del cuadro Tasa.", "Cost from the selling price, removing the markup from the Rate box.",
+      "sin_margen(125) = 100 (25 % sobre el costo)", "remove_markup(125) = 100 (25 % on cost)" },
+    { K_FUNC, ANY, ALL, NULL, "con_descuento(", "D/C — aplicar el descuento", "D/C — apply the discount",
+      "Precio con el descuento del cuadro Tasa.", "Price with the discount from the Rate box.",
+      "con_descuento(200) = 180 (descuento 10 %)", "add_discount(200) = 180 (discount 10 %)" },
+    { K_FUNC, ANY, ALL, NULL, "sin_descuento(", "−D/C — precio antes del descuento", "−D/C — price before the discount",
+      "Precio original a partir del precio con descuento.", "Original price from the discounted price.",
+      "sin_descuento(180) = 200 (descuento 10 %)", "remove_discount(180) = 200 (discount 10 %)" },
+
     /* Finanzas */
     { K_FUNC, ANY, ALL, NULL, "pmt(", "Pago periódico", "Periodic payment",
       "Cuota fija de un préstamo o ahorro. La tasa es por período; lo que se paga sale negativo.",
@@ -527,8 +559,25 @@ static int same(const char *a, const char *b)
 }
 
 /* la entrada que describe la tecla k (ya con Shift aplicado) */
+/* "pmt(tasa_periodo(), " y "npv(tasa_periodo()" usan la ayuda de "pmt(" y "npv(" */
+static const char *const DEFAULT_RATE = "(tasa_periodo()";
+
+static int uses_default_rate(const Key *k)
+{
+    return k->text && strstr(k->text, DEFAULT_RATE) && k->text[0] != '(';
+}
+
 static const KeyHelp *find_key(const Key *k, int mode, int rpn)
 {
+    char base[48];
+    Key kb;
+    if (uses_default_rate(k)) {
+        size_t len = (size_t)(strstr(k->text, DEFAULT_RATE) - k->text) + 1;   /* con el ( */
+        snprintf(base, sizeof base, "%.*s", (int)len, k->text);
+        kb = *k;
+        kb.text = base;
+        k = &kb;
+    }
     for (int i = 0; i < NKEYS; i++) {
         const KeyHelp *h = &KEYS[i];
         if (h->kind != (int)k->kind) continue;
@@ -583,6 +632,9 @@ int help_key(const Key *k, int mode, int shifted, int rpn, char *title, size_t t
     addf(body, bsz, "%s", TR(h, d), NULL);
     const char *syn = TR(h, s);
     if (syn) addf(body, bsz, "\n%s", syn, NULL);
+    if (uses_default_rate(e))
+        addf(body, bsz, "%s", english() ? "\nThe key writes the rate from the Rate box, period_rate(); a number can be typed instead."
+                                        : "\nLa tecla escribe la tasa del cuadro Tasa, tasa_periodo(); se puede escribir un número en su lugar.", NULL);
     if (rpn) {
         char note[160];
         rpn_note(e, note, sizeof note);
@@ -708,6 +760,10 @@ static const MenuHelp MENUS[] = {
       "Calories, macronutrients, vitamins and minerals of 523 foods." },
     { "Calculadora de calorías y proteína", "Calorías y proteína diarias según su cuerpo, actividad y objetivo.",
       "Daily calories and protein for your body, activity and goal." },
+    { "Conversión de monedas", "Más de 200 monedas, metales y criptomonedas, con las tasas del día de internet.",
+      "Over 200 currencies, metals and cryptocurrencies, with today's rates from the internet." },
+    { "Tasa de interés y porcentajes", "Tasa por omisión de las finanzas: nominal o efectiva, capitalización, pagos, impuesto, margen y descuento.",
+      "Default rate for finance: nominal or effective, compounding, payments, tax, markup and discount." },
     { "Pomodoro", "Ciclos de estudio y descanso con avisos.", "Study and break cycles with alerts." },
     { "Opciones (idioma, tema y pantalla)", "Idioma, tema, pantalla, lógica, teclado y ayuda.", "Language, theme, display, logic, keypad and help." },
     { "Atajos de teclado", "Cambiar las teclas que abren cada orden.", "Change the keys that run each command." },

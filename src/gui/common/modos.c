@@ -146,14 +146,24 @@ static const Key STAT_KEYS[] = {
 /* Finanzas: como en las hojas de cálculo (tasa por período, pagos negativos). Los flujos de caja
  * se agregan con Dat (o se escriben: npv(0.1, -1000, 300, 400)); VPN, TIR y recup los usan. Las
  * depreciaciones usan los nombres de las hojas de cálculo (SLN, DDB, SYD, DB). */
+/* Finanzas: las teclas de pago, valores y flujos escriben la tasa del cuadro Tasa (tasa_periodo()),
+ * que se puede reemplazar por un número; sin tipo de pago, las funciones usan el del cuadro */
+#define TP "tasa_periodo()"
 static const Key FIN_KEYS[] = {
-    { "pago", "pmt(",  K_FUNC, 1, "int",   "ipmt(", K_FUNC },  { "VA",   "pv(",   K_FUNC, 1, "amort", "ppmt(", K_FUNC },
-    { "VF",   "fv(",   K_FUNC, 1, "VAFC",  "pvcf(", K_FUNC },  { "nper", "nper(", K_FUNC, 1, "durac", "pduration(", K_FUNC },
-    { "tasa", "rate(", K_FUNC, 1, "crec",  "rri(",  K_FUNC },  { "%",    "%",     K_OP, 1,   "TEA",   "effect(", K_FUNC },
+    { "pago", "pmt(" TP ", ",  K_FUNC, 1, "int",   "ipmt(" TP ", ", K_FUNC },
+    { "VA",   "pv(" TP ", ",   K_FUNC, 1, "amort", "ppmt(" TP ", ", K_FUNC },
+    { "VF",   "fv(" TP ", ",   K_FUNC, 1, "VAFC",  "pvcf(" TP, K_FUNC },
+    { "nper", "nper(" TP ", ", K_FUNC, 1, "durac", "pduration(" TP ", ", K_FUNC },
+    { "i?",   "rate(", K_FUNC, 1, "crec",  "rri(",  K_FUNC },  { "%",    "%",     K_OP, 1,   "TEA",   "effect(", K_FUNC },
 
-    { "Dat",  "dat(%s)", K_RUN, 1, "CD",   "clrdat()", K_RUN }, { "VPN",  "npv(",  K_FUNC, 1, "n",  "count()", K_RUN },
-    { "TIR",  "irr()",   K_RUN, 1, "TIRM", "mirr(",  K_FUNC },  { "recup", "payback()", K_RUN, 1, "recupD", "dpayback(", K_FUNC },
-    { "int.ac", "cumipmt(", K_FUNC, 1, "cap.ac", "cumprinc(", K_FUNC }, { "redond", "round(", K_FUNC, 1, "TNA", "nominal(", K_FUNC },
+    { "Dat",  "dat(%s)", K_RUN, 1, "CD",   "clrdat()", K_RUN }, { "VPN",  "npv(" TP,  K_FUNC, 1, "n",  "count()", K_RUN },
+    { "TIR",  "irr()",   K_RUN, 1, "TIRM", "mirr(",  K_FUNC },  { "recup", "payback()", K_RUN, 1, "recupD", "dpayback(" TP, K_FUNC },
+    { "int.ac", "cumipmt(" TP ", ", K_FUNC, 1, "cap.ac", "cumprinc(" TP ", ", K_FUNC }, { "redond", "round(", K_FUNC, 1, "TNA", "nominal(", K_FUNC },
+
+    { "Tasa…", NULL, K_RATE, 2 }, { "i", TP, K_FUNC, 1, "EA", "tasa_efectiva()", K_FUNC },
+    { "+Imp", "con_impuesto(", K_FUNC, 1, "−Imp", "sin_impuesto(", K_FUNC },
+    { "M/U",  "con_margen(", K_FUNC, 1, "−M/U", "sin_margen(", K_FUNC },
+    { "D/C",  "con_descuento(", K_FUNC, 1, "−D/C", "sin_descuento(", K_FUNC },
 
     { "SLN",  "sln(",  K_FUNC, 1 }, { "DDB",  "ddb(",  K_FUNC, 1 }, { "SYD",  "syd(",  K_FUNC, 1 },
     { "DB",   "db(",   K_FUNC, 1 }, { "÷12",  "/12",   K_OP, 1, "×12", "*12", K_OP }, { "xʸ", "^", K_OP, 1, "abs", "abs(", K_FUNC },
@@ -319,6 +329,7 @@ static int func_arity(const char *name, size_t len)
         { "pmt", 3 }, { "pv", 3 }, { "fv", 3 }, { "nper", 3 }, { "rate", 3 }, { "ip", 4 },
         { "ipmt", 4 }, { "ppmt", 4 }, { "pduration", 3 }, { "rri", 3 }, { "effect", 2 }, { "nominal", 2 },
         { "mirr", 2 }, { "sln", 3 }, { "ddb", 4 }, { "syd", 4 }, { "db", 4 },
+        { "cumipmt", 5 }, { "cumprinc", 5 },
     };
     for (size_t i = 0; i < sizeof AR / sizeof AR[0]; i++)
         if (strlen(AR[i].name) == len && !strncmp(AR[i].name, name, len)) return AR[i].n;
@@ -363,6 +374,25 @@ RpnAction rpn_key(const Key *k, char *expr, size_t sz, int *need, int *pop, int 
         return RA_APPLY;
     }
     size_t n = strlen(t);
+    /* funciones con el primer argumento ya escrito, "pmt(tasa_periodo(), ": el resto, de la pila */
+    if (n > 2 && t[n - 2] == ',' && t[n - 1] == ' ' && strchr(t, '(')) {
+        size_t len = (size_t)(strchr(t, '(') - t);
+        int a = func_arity(t, len) - 1;
+        if (a < 1) a = 1;
+        if (a > 4) a = 4;
+        snprintf(expr, sz, "%.*s%s)", (int)n, t, LV[a - 1]);
+        *need = *pop = a;
+        return RA_APPLY;
+    }
+    /* "npv(tasa_periodo()": con los flujos del registro (Dat); se cierra el paréntesis */
+    {
+        int open = 0;
+        for (const char *p = t; *p; p++) open += *p == '(' ? 1 : *p == ')' ? -1 : 0;
+        if (open > 0 && t[n - 1] != '(') {
+            snprintf(expr, sz, "%s%.*s", t, open, "))))");
+            return RA_PUSH;
+        }
+    }
     /* operadores que siguen al número: x², n!, x⁻¹, ÷12, ×12 */
     if (t[0] == '!' || (t[0] == '^' && n > 1) || ((t[0] == '*' || t[0] == '/') && n > 1)) {
         snprintf(expr, sz, "(x)%s", t);

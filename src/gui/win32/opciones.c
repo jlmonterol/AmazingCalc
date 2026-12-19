@@ -3,6 +3,7 @@
  * ../common/pantalla.h), lógica, teclado horizontal, atajos de teclado y valores de fábrica.
  * Los cambios se aplican al momento y se guardan al salir (ventana.ini). */
 #include "gui.h"
+#include "monedas.h"
 #include "ayuda.h"
 #include "modos.h"
 #include "pantalla.h"
@@ -17,7 +18,7 @@ enum {
     IDO_FRAME, IDO_LDEC, IDO_DEC, IDO_LGROUP, IDO_GROUP, IDO_LALIGN, IDO_ALIGN,
     IDO_LFONT, IDO_FONTNAME, IDO_FONT, IDO_FONTRESET, IDO_LCOLOR, IDO_RCOLOR, IDO_PCOLOR, IDO_COLORRESET,
     IDO_SAMPLE, IDO_INPUTNOTE, IDO_LLOGIC, IDO_LOGIC, IDO_PAREN, IDO_HORIZ, IDO_SHORTCUTS, IDO_FACTORY,
-    IDO_LHELP, IDO_HELP
+    IDO_LHELP, IDO_HELP, IDO_CURAUTO
 };
 
 static HWND o_llang, o_lang, o_ltheme, o_theme, o_note, o_close;   /* idioma y tema */
@@ -27,6 +28,7 @@ static HWND o_sample, o_inputnote;
 static HWND o_llogic, o_logic, o_paren;   /* lógica de cálculo y paréntesis */
 static HWND o_horiz, o_shortcuts, o_factory;   /* teclado horizontal, atajos y valores de fábrica */
 static HWND o_lhelp, o_help;                   /* ayuda: globos y barra de estado */
+static HWND o_curauto;                         /* tasas de las monedas al abrir */
 static int  o_filling;   /* se están llenando las listas: no son cambios del usuario */
 
 static HWND child(HWND parent, const wchar_t *cls, DWORD style, int id)
@@ -61,6 +63,8 @@ static void layout(HWND hwnd)
     MoveWindow(o_paren, x2, y, fw, h, TRUE);
     y += h;
     MoveWindow(o_horiz, x2, y, fw, h, TRUE);
+    y += h;
+    MoveWindow(o_curauto, x2, y, fw, h, TRUE);
     y += h + gap;
     MoveWindow(o_lhelp, m, y, lw, h, TRUE);
     MoveWindow(o_help, x2, y, fw, S(200), TRUE);
@@ -142,6 +146,8 @@ void options_relabel(void)
     SetWindowTextW(o_llogic, TW("&Lógica:"));
     SetWindowTextW(o_paren, TW("&Completar paréntesis al calcular"));
     SetWindowTextW(o_horiz, TW("Teclado &horizontal (funciones a la izquierda)"));
+    SetWindowTextW(o_curauto, TW("Actualizar las tasas de las &monedas una vez al día al abrir"));
+    SendMessageW(o_curauto, BM_SETCHECK, cur_prefs.auto_daily ? BST_CHECKED : BST_UNCHECKED, 0);
     SetWindowTextW(o_shortcuts, TW("Atajos de &teclado..."));
     SetWindowTextW(o_factory, TW("&Valores de fábrica..."));
     SetWindowTextW(o_lhelp, TW("A&yuda:"));
@@ -261,6 +267,7 @@ static LRESULT CALLBACK options_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         o_logic  = child(hwnd, L"COMBOBOX", WS_TABSTOP | CBS_DROPDOWNLIST, IDO_LOGIC);
         o_paren  = child(hwnd, L"BUTTON", WS_TABSTOP | BS_AUTOCHECKBOX, IDO_PAREN);
         o_horiz  = child(hwnd, L"BUTTON", WS_TABSTOP | BS_AUTOCHECKBOX, IDO_HORIZ);
+        o_curauto = child(hwnd, L"BUTTON", WS_TABSTOP | BS_AUTOCHECKBOX, IDO_CURAUTO);
         o_frame  = child(hwnd, L"BUTTON", BS_GROUPBOX, IDO_FRAME);
         o_ldec   = child(hwnd, L"STATIC", SS_CENTERIMAGE, IDO_LDEC);
         o_dec    = child(hwnd, L"COMBOBOX", WS_TABSTOP | CBS_DROPDOWNLIST, IDO_DEC);
@@ -287,6 +294,7 @@ static LRESULT CALLBACK options_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         tr_tooltip(o_logic, "Algebraica respeta la prioridad (1 + 2 × 3 = 7); como se introduce calcula de izquierda a derecha (= 9); RPN usa una pila (3 Enter 2 +).");
         tr_tooltip(o_paren, "Al calcular, cierra los paréntesis que falten: sin(30 se calcula como sin(30).");
         tr_tooltip(o_horiz, "Pone las funciones a la izquierda y los números a la derecha, en una ventana más ancha.");
+        tr_tooltip(o_curauto, "Al abrir AmazingCalc, si hay internet y no se hizo hoy, baja las tasas del día de las monedas (en segundo plano).");
         tr_tooltip(o_help, "Qué ayuda se muestra al pasar el ratón por las teclas, los botones y los menús.");
         tr_tooltip(o_dec, "Símbolo con que se muestran los decimales del resultado. Al escribir se usa siempre el punto.");
         tr_tooltip(o_group, "Separador de los miles en el resultado.");
@@ -336,6 +344,12 @@ static LRESULT CALLBACK options_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             break;
         case IDO_SHORTCUTS:
             shortcuts_show();
+            break;
+        case IDO_CURAUTO:
+            if (HIWORD(wp) == BN_CLICKED) {
+                cur_prefs.auto_daily = SendMessageW(o_curauto, BM_GETCHECK, 0, 0) == BST_CHECKED;
+                if (cur_due_today()) currency_update_start(1);   /* recién activada: la de hoy */
+            }
             break;
         case IDO_FACTORY:
             app_factory_reset(hwnd);
@@ -430,7 +444,7 @@ void options_show(void)
     RECT r;
     GetWindowRect(g.main, &r);
     HWND h = CreateWindowExW(0, L"AmazingCalcOptions", L"", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
-                             r.left + S(30), r.top + S(40), S(480), S(740), g.main, NULL, g.inst, NULL);
+                             r.left + S(30), r.top + S(40), S(480), S(766), g.main, NULL, g.inst, NULL);
     if (!h) return;
     theme_apply(h);
     ShowWindow(h, SW_SHOWNORMAL);
