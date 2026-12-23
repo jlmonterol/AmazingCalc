@@ -265,6 +265,36 @@ int key_enabled(const Key *k, int base)
 
 const int FRAC_DENS[N_FRAC_DEN] = { 8, 16, 64, 100, 1000, 10000 };
 
+/* Texto de una tecla (en español en MODES) tal como se escribe en la calculadora: con la interfaz en
+ * inglés, los nombres de función en español pasan a inglés (tasa_periodo() es period_rate()).
+ * El resultado vale hasta la próxima llamada */
+const char *key_expr(const char *es)
+{
+    static const char *const NAMES[][2] = {
+        { "tasa_periodo", "period_rate" }, { "tasa_efectiva", "effective_rate" },
+        { "con_impuesto", "add_tax" },     { "sin_impuesto", "remove_tax" },
+        { "con_margen", "add_markup" },    { "sin_margen", "remove_markup" },
+        { "con_descuento", "add_discount" }, { "sin_descuento", "remove_discount" },
+    };
+    static char out[1400];
+    if (!es || calc_get_language() == CALC_LANG_ES) return es;
+    size_t n = 0;
+    for (const char *p = es; *p && n + 1 < sizeof out;) {
+        const char *to = NULL;
+        for (size_t i = 0; i < sizeof NAMES / sizeof NAMES[0] && !to; i++) {
+            size_t len = strlen(NAMES[i][0]);
+            if (!strncmp(p, NAMES[i][0], len) && p[len] == '(') { to = NAMES[i][1]; p += len; }
+        }
+        if (!to) { out[n++] = *p++; continue; }
+        size_t len = strlen(to);
+        if (n + len + 1 > sizeof out) break;
+        memcpy(out + n, to, len);
+        n += len;
+    }
+    out[n] = '\0';
+    return out;
+}
+
 /* texto a calcular para una tecla de cálculo inmediato (Dat, x̄, σ...) con la entrada actual o ans; 0 si no aplica */
 int key_run_text(const Key *k, const char *input, char *out, size_t sz)
 {
@@ -305,7 +335,7 @@ int mem_run_text(const char *op, int slot, int exists, const char *input, char *
 int cnv_run_text(int reverse, const char *from, const char *to, const char *input, char *out, size_t sz)
 {
     const char *in = input && input[0] ? input : "ans";
-    int n = snprintf(out, sz, "convertir(%s, \"%s\", \"%s\")", in, reverse ? to : from, reverse ? from : to);
+    int n = snprintf(out, sz, "%s(%s, \"%s\", \"%s\")", calc_tr("convertir"), in, reverse ? to : from, reverse ? from : to);
     return n > 0 && (size_t)n < sz;
 }
 /* ---------- lógica de la calculadora ---------- */
@@ -336,7 +366,7 @@ static int func_arity(const char *name, size_t len)
     return 1;
 }
 
-RpnAction rpn_key(const Key *k, char *expr, size_t sz, int *need, int *pop, int *cmd)
+static RpnAction rpn_key_es(const Key *k, char *expr, size_t sz, int *need, int *pop, int *cmd)
 {
     static const char *const LV[] = { "x", "y, x", "z, y, x", "t, z, y, x" };
     const char *t = k->text ? k->text : "";
@@ -428,6 +458,13 @@ RpnAction rpn_key(const Key *k, char *expr, size_t sz, int *need, int *pop, int 
     /* constantes y nombres: π, e, i, A, ip(255, 255, 255, 0)... */
     snprintf(expr, sz, "%s", t);
     return RA_PUSH;
+}
+
+RpnAction rpn_key(const Key *k, char *expr, size_t sz, int *need, int *pop, int *cmd)
+{
+    RpnAction r = rpn_key_es(k, expr, sz, need, pop, cmd);
+    if (sz && calc_get_language() == CALC_LANG_EN) snprintf(expr, sz, "%s", key_expr(expr));
+    return r;
 }
 
 const char *rpn_key_label(const Key *k)

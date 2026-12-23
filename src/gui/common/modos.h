@@ -88,6 +88,9 @@ void mem_var(int slot, char *out, size_t sz);
 int  mem_run_text(const char *op, int slot, int exists, const char *input, char *out, size_t sz);
 
 /* cnv> y <cnv: convertir(entrada, "de", "a"), o al revés con reverse. 0 si no cabe. */
+/* texto de una tecla como se escribe en la calculadora, en el idioma de la interfaz (vale hasta la
+ * próxima llamada) */
+const char *key_expr(const char *es);
 int  cnv_run_text(int reverse, const char *from, const char *to, const char *input, char *out, size_t sz);
 
 /* denominadores máximos que ofrece el menú del modo Fracciones */

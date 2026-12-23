@@ -33,10 +33,10 @@ static const CalcText GUI_TEXTS[] = {
     { "%d filas copiadas", "%d rows copied" },
     { "%d celdas pegadas", "%d cells pasted" },
     { "%d valores de fábrica restaurados", "%d factory values restored" },
-    { "La tabla «%ls» volverá a quedar como viene con AmazingCalc: se pierden sus cambios, filas y columnas agregadas.\n\nAntes se guarda una copia de la base en la carpeta datos\\respaldos.\n\n¿Continuar?",
-      "Table «%ls» will be put back as it comes with AmazingCalc: its changes and added rows and columns are lost.\n\nA copy of the database is saved first in the datos\\respaldos folder.\n\nContinue?" },
-    { "La tabla «%s» volverá a quedar como viene con AmazingCalc: se pierden sus cambios, filas y columnas agregadas.\n\nAntes se guarda una copia de la base en la carpeta datos/respaldos.\n\n¿Continuar?",
-      "Table «%s» will be put back as it comes with AmazingCalc: its changes and added rows and columns are lost.\n\nA copy of the database is saved first in the datos/respaldos folder.\n\nContinue?" },
+    { "La tabla «%ls» volverá a quedar como viene con AmazingCalc: se pierden sus cambios, filas y columnas agregadas.\n\nAntes se guarda una copia de la base en la carpeta de respaldos.\n\n¿Continuar?",
+      "Table «%ls» will be put back as it comes with AmazingCalc: its changes and added rows and columns are lost.\n\nA copy of the database is saved first in the backup folder.\n\nContinue?" },
+    { "La tabla «%s» volverá a quedar como viene con AmazingCalc: se pierden sus cambios, filas y columnas agregadas.\n\nAntes se guarda una copia de la base en la carpeta de respaldos.\n\n¿Continuar?",
+      "Table «%s» will be put back as it comes with AmazingCalc: its changes and added rows and columns are lost.\n\nA copy of the database is saved first in the backup folder.\n\nContinue?" },
     { "Restaurar tabla de fábrica", "Restore factory table" },
     { "Títulos de la columna", "Column titles" },
     { "El título se ve en lugar del nombre de la columna, según el idioma. Los programas pueden usar el nombre o cualquiera de los títulos.",
@@ -54,10 +54,10 @@ static const CalcText GUI_TEXTS[] = {
     { "Se crea una tabla nueva con las mismas filas, columnas y títulos.", "A new table is created with the same rows, columns and titles." },
     { "Use letras, números, '_' o '-'. Los programas que usan el nombre anterior tendrán que cambiarlo.",
       "Use letters, digits, '_' or '-'. Programs that use the old name will have to change it." },
-    { "¿Borrar la tabla «%ls» con todos sus datos?\n\nAntes se guarda una copia de la base en la carpeta datos\\respaldos, por si la necesita.",
-      "Delete table «%ls» with all its data?\n\nA copy of the database is saved first in the datos\\respaldos folder, in case you need it." },
-    { "¿Borrar la tabla «%s» con todos sus datos?\n\nAntes se guarda una copia de la base en la carpeta datos/respaldos, por si la necesita.",
-      "Delete table «%s» with all its data?\n\nA copy of the database is saved first in the datos/respaldos folder, in case you need it." },
+    { "¿Borrar la tabla «%ls» con todos sus datos?\n\nAntes se guarda una copia de la base en la carpeta de respaldos, por si la necesita.",
+      "Delete table «%ls» with all its data?\n\nA copy of the database is saved first in the backup folder, in case you need it." },
+    { "¿Borrar la tabla «%s» con todos sus datos?\n\nAntes se guarda una copia de la base en la carpeta de respaldos, por si la necesita.",
+      "Delete table «%s» with all its data?\n\nA copy of the database is saved first in the backup folder, in case you need it." },
     { "Borrar tabla", "Delete table" },
     { "Copia de la base de datos guardada en:\n%ls", "Copy of the database saved in:\n%ls" },
     { "Copia de la base de datos guardada en:\n%s", "Copy of the database saved in:\n%s" },
@@ -86,19 +86,11 @@ static const CalcText GUI_TEXTS[] = {
     { "Las tablas de fábrica (elementos, partículas, unidades, constantes, alimentos y porciones) "
       "volverán a quedar como vienen con AmazingCalc, desde la copia amazingcalc_default.db.\n\n"
       "Sus tablas propias, funciones, memorias y configuración se conservan, y antes se guarda "
-      "una copia de la base actual en la carpeta datos\\respaldos.\n\n¿Continuar?",
+      "una copia de la base actual en la carpeta de respaldos.\n\n¿Continuar?",
       "The factory tables (elements, particles, units, constants, foods and portions) "
       "will be put back as they come with AmazingCalc, from the amazingcalc_default.db copy.\n\n"
       "Your own tables, functions, memories and settings are kept, and a copy of the current "
-      "database is saved first in the datos\\respaldos folder.\n\nContinue?" },
-    { "Las tablas de fábrica (elementos, partículas, unidades, constantes, alimentos y porciones) "
-      "volverán a quedar como vienen con AmazingCalc, desde la copia amazingcalc_default.db.\n\n"
-      "Sus tablas propias, funciones, memorias y configuración se conservan, y antes se guarda "
-      "una copia de la base actual en la carpeta datos/respaldos.\n\n¿Continuar?",
-      "The factory tables (elements, particles, units, constants, foods and portions) "
-      "will be put back as they come with AmazingCalc, from the amazingcalc_default.db copy.\n\n"
-      "Your own tables, functions, memories and settings are kept, and a copy of the current "
-      "database is saved first in the datos/respaldos folder.\n\nContinue?" },
+      "database is saved first in the backup folder.\n\nContinue?" },
     { "&Salir", "E&xit" },
     { "&Modo", "&Mode" },
     { "&Binario\tCtrl+3", "&Binary\tCtrl+3" },
@@ -188,8 +180,8 @@ static const CalcText GUI_TEXTS[] = {
       "Variables:  r = 2\n"
       "Your own functions:  f(x) = x^2 + 1\n"
       "Programs (if, while, for, func...):  File > Program editor\n\n"
-      "Tables:  buscar(\"elementos\", \"simbolo\", \"Fe\", \"masa\")\n"
-      "              dato(\"elementos\", 79, \"nombre\")      Tools > Tables\n\n"
+      "Tables:  lookup(\"elements\", \"symbol\", \"Fe\", \"mass\")\n"
+      "              cell_value(\"elements\", 79, \"name\")      Tools > Tables\n\n"
       "Logic:  Mode > algebraic, as entered (1 + 2 × 3 = 9) or RPN with a stack (Ctrl+R)\n"
       "Tools > Periodic table (Ctrl+P) · Particles (Ctrl+Shift+P) · ASCII table (Ctrl+Shift+A)\n"
       "Shift (⇧ or F2): second function of the keys · Tools > Keyboard shortcuts (Ctrl+Shift+K)\n"
@@ -454,6 +446,11 @@ static const CalcText GUI_TEXTS[] = {
     { "Constantes _físicas...", "Physical _constants..." },
     { "Constantes físicas — AmazingCalc", "Physical constants — AmazingCalc" },
     { "&Insertar valor", "&Insert value" }, { "Insertar %ls", "Insert %ls" }, { "Insertar %s", "Insert %s" },
+    /* lo que escriben los botones Insertar */
+    { "constante(…)", "constant(…)" }, { "constante(\"%s\")", "constant(\"%s\")" },
+    { "buscar(\"elementos\", \"simbolo\", \"%s\", \"masa\")", "lookup(\"elements\", \"symbol\", \"%s\", \"mass\")" },
+    /* nombres de archivo propuestos al guardar */
+    { "datos.ncp", "data.ncp" }, { "programa.ncp", "program.ncp" }, { "tabla", "table" },
     { "&Agregar...", "&Add..." }, { "&Modificar...", "&Modify..." }, { "B&orrar", "&Delete" },
     { "Símbolo", "Symbol" }, { "Valor", "Value" }, { "Unidad", "Unit" },
     { "Elija una constante de la lista.", "Choose a constant from the list." },
@@ -1227,7 +1224,7 @@ static const CalcText GUI_TEXTS[] = {
     { "Escribe el valor de la constante en la calculadora.",
       "Types the value of the constant into the calculator." },
     { "Escribe la llamada constante(\"símbolo\"), que siempre usa el valor de la tabla.",
-      "Types the call constante(\"symbol\") (Spanish name of constant), which always uses the value in the table." },
+      "Types the call constant(\"symbol\"), which always uses the value in the table." },
     { "Agrega una constante propia.",
       "Adds a constant of your own." },
     { "Cambia la constante elegida.",
@@ -1441,7 +1438,7 @@ static const CalcText GUI_TEXTS[] = {
     { "Escribe la masa atómica del elemento elegido en la calculadora.",
       "Types the atomic mass of the chosen element into the calculator." },
     { "Escribe buscar(\"elementos\", ...) con el símbolo del elemento, para usarlo en un cálculo.",
-      "Types buscar(\"elementos\", ...) (Spanish name of lookup) with the element's symbol, to use it in a calculation." },
+      "Types lookup(\"elements\", ...) with the element's symbol, to use it in a calculation." },
     { "Minutos de cada período de estudio.",
       "Minutes of each study period." },
     { "Minutos de cada descanso.",

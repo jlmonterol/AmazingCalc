@@ -3,20 +3,24 @@
 # apuntando a esta carpeta. Si se mueve la carpeta, se vuelve a ejecutar desde el sitio nuevo.
 #   ./crear-acceso-directo.sh          crea o actualiza el acceso
 #   ./crear-acceso-directo.sh quitar   lo quita
+# create-shortcut.sh hace lo mismo con los mensajes en inglés (remove para quitarlo).
 set -e
 DIR=$(cd "$(dirname "$0")" && pwd)
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ARCHIVO="$APPS/amazingcalc.desktop"
 
-if [ "$1" = "quitar" ]; then
+# di "mensaje en español" "message in English"
+di() { if [ "$AC_LANG" = "en" ]; then echo "$2"; else echo "$1"; fi; }
+
+if [ "$1" = "quitar" ] || [ "$1" = "remove" ]; then
     rm -f "$ARCHIVO"
     update-desktop-database "$APPS" 2>/dev/null || true
-    echo "Acceso directo quitado."
+    di "Acceso directo quitado." "Shortcut removed."
     exit 0
 fi
 
 if [ ! -x "$DIR/amazingcalc" ]; then
-    echo "No se encuentra $DIR/amazingcalc" >&2
+    di "No se encuentra $DIR/amazingcalc" "$DIR/amazingcalc was not found" >&2
     exit 1
 fi
 mkdir -p "$APPS"
@@ -25,8 +29,10 @@ cat > "$ARCHIVO" <<EOF
 [Desktop Entry]
 Type=Application
 Name=AmazingCalc
-GenericName=Calculadora programable
-Comment=Calculadora científica programable con base de datos de tablas
+GenericName=Programmable calculator
+GenericName[es]=Calculadora programable
+Comment=Programmable scientific calculator with a database of tables
+Comment[es]=Calculadora científica programable con base de datos de tablas
 Exec="$DIR/amazingcalc"
 Path=$DIR
 Icon=$DIR/amazingcalc.png
@@ -38,4 +44,4 @@ StartupWMClass=amazingcalc
 EOF
 chmod +x "$ARCHIVO"
 update-desktop-database "$APPS" 2>/dev/null || true
-echo "AmazingCalc está en el menú de aplicaciones (apunta a $DIR)."
+di "AmazingCalc está en el menú de aplicaciones (apunta a $DIR)." "AmazingCalc is in the applications menu (it points to $DIR)."

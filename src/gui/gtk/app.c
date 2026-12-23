@@ -559,12 +559,13 @@ static void copy_shared_tables(const char *from, const char *to)
     g_free(list_path);
 }
 
-/* Elige la carpeta de datos: NCALC_DATOS; o datos/ junto al ejecutable (versión portátil); o
+/* Elige la carpeta de datos: NCALC_DATOS (o NCALC_DATA); o datos/ (o data/) junto al ejecutable (versión portátil); o
  * datos/ del proyecto si se ejecuta desde build/Linux (o build/); o ~/.local/share/amazingcalc
  * (instalada). */
 static void find_data_dir(void)
 {
     const char *env = getenv("NCALC_DATOS");
+    if (!env || !*env) env = getenv("NCALC_DATA");
     char exe[4096];
     ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
     if (n > 0) {
@@ -579,7 +580,7 @@ static void find_data_dir(void)
         g_strlcpy(g.data_dir, env, sizeof g.data_dir);
         return;
     }
-    char *cand = g_build_filename(exe_dir, "datos", NULL);
+    char *cand = g_build_filename(exe_dir, calc_data_folder(exe_dir), NULL);
     if (g_file_test(cand, G_FILE_TEST_IS_DIR)) {
         g_strlcpy(g.data_dir, cand, sizeof g.data_dir);
         g_free(cand);
@@ -1785,10 +1786,10 @@ static void key_pressed(GtkButton *b, gpointer data)
     case K_OP:
         /* un operador al empezar continúa desde el último resultado */
         if (gtk_entry_get_text_length(GTK_ENTRY(w_input)) == 0) input_insert("ans");
-        input_insert(k->text);
+        input_insert(key_expr(k->text));
         break;
     default:
-        if (k->text) input_insert(k->text);
+        if (k->text) input_insert(key_expr(k->text));
         break;
     }
     focus_input();
@@ -2012,7 +2013,7 @@ static void cmd_save_data(GtkMenuItem *it, gpointer ud)
     app_add_ncp_filter(GTK_FILE_CHOOSER(d));
     gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER(d), TRUE);
     gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(d), g.data_dir);
-    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(d), "datos.ncp");
+    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(d), T("datos.ncp"));
     char *path = NULL;
     if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT) path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(d));
     gtk_widget_destroy(d);
@@ -2117,7 +2118,7 @@ static void cmd_restore_db(GtkMenuItem *it, gpointer ud)
                     T("Las tablas de fábrica (elementos, partículas, unidades, constantes, alimentos y porciones) "
                       "volverán a quedar como vienen con AmazingCalc, desde la copia amazingcalc_default.db.\n\n"
                       "Sus tablas propias, funciones, memorias y configuración se conservan, y antes se guarda "
-                      "una copia de la base actual en la carpeta datos/respaldos.\n\n¿Continuar?"))) return;
+                      "una copia de la base actual en la carpeta de respaldos.\n\n¿Continuar?"))) return;
     static char report[4096];
     int ok = calc_db_restore(g.calc, NULL, report, sizeof report);
     if (g.tables) tables_refresh();

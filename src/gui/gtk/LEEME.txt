@@ -1,5 +1,6 @@
 AmazingCalc para Linux — versión portátil
 ========================================
+(In English: README.txt)
 
 Esta carpeta tiene todo lo necesario y se puede mover o copiar a cualquier sitio o a otro
 equipo con Linux: la calculadora usa siempre la carpeta datos/ que está a su lado.
@@ -11,14 +12,19 @@ equipo con Linux: la calculadora usa siempre la carpeta datos/ que está a su la
                              amazingcalc.db, con las tablas y la configuración; aquí se guarda
                              también la sesión (sesion.ncp). Las copias van a datos/respaldos
   ejemplos/                  programas de ejemplo (Archivo > Ejecutar archivo de programa)
+  examples/                  el mismo programa de ejemplo, en inglés
   amazingcalc.png            icono
   crear-acceso-directo.sh    pone AmazingCalc con su icono en el menú de aplicaciones
+                             (create-shortcut.sh es lo mismo, en inglés)
 
 Actualizar desde la 1.1: copie encima de su carpeta los programas nuevos y datos/amazingcalc_default.db.
 Al abrirla, sus tablas .csv y la configuración (ventana.ini) pasan solas a la base de datos;
 los archivos originales quedan en datos/respaldo-1.1. Su sesión (sesion.ncp) se sigue usando.
 Desde la 1.2 es igual: copie encima los programas y datos/amazingcalc_default.db; al abrirla,
 su base recibe la tabla nueva de monedas (currencies) sin perder nada.
+
+La carpeta datos también se puede llamar data: con la calculadora cerrada, cámbiele el nombre. Si
+están las dos, se usa datos.
 
 Menú de aplicaciones: ejecute ./crear-acceso-directo.sh. Si mueve la carpeta, vuelva a
 ejecutarlo desde el sitio nuevo. Para quitarlo: ./crear-acceso-directo.sh quitar

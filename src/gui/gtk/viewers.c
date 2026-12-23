@@ -1208,7 +1208,7 @@ static void restore_table(void)
     if (!t_current[0] || t_editing) return;
     char title[256] = "";
     calc_table_title(g.calc, t_current, -1, title, sizeof title);
-    char *q = g_strdup_printf(T("La tabla «%s» volverá a quedar como viene con AmazingCalc: se pierden sus cambios, filas y columnas agregadas.\n\nAntes se guarda una copia de la base en la carpeta datos/respaldos.\n\n¿Continuar?"), title);
+    char *q = g_strdup_printf(T("La tabla «%s» volverá a quedar como viene con AmazingCalc: se pierden sus cambios, filas y columnas agregadas.\n\nAntes se guarda una copia de la base en la carpeta de respaldos.\n\n¿Continuar?"), title);
     int yes = ask(q, 1);
     g_free(q);
     if (!yes) return;
@@ -1322,7 +1322,7 @@ static void drop_table(void)
     }
     char title[256] = "";
     calc_table_title(g.calc, t_current, -1, title, sizeof title);
-    char *q = g_strdup_printf(T("¿Borrar la tabla «%s» con todos sus datos?\n\nAntes se guarda una copia de la base en la carpeta datos/respaldos, por si la necesita."), title);
+    char *q = g_strdup_printf(T("¿Borrar la tabla «%s» con todos sus datos?\n\nAntes se guarda una copia de la base en la carpeta de respaldos, por si la necesita."), title);
     int yes = ask(q, 1);
     g_free(q);
     if (!yes) return;

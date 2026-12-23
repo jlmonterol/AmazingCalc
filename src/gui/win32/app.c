@@ -256,7 +256,7 @@ void set_font_tree(HWND parent, HFONT font)
 
 /* ---------- carpeta de datos y configuración ---------- */
 
-/* datos/ junto al ejecutable (o un nivel arriba si el ejecutable está en build/) */
+/* datos/ (o data/) junto al ejecutable (o un nivel arriba si el ejecutable está en build/) */
 static void find_data_dir(void)
 {
     wchar_t exe[2048];
@@ -266,6 +266,9 @@ static void find_data_dir(void)
     if (!slash) { strcpy(g.data_dir, "datos"); return; }
     *slash = 0;
     const wchar_t *base = L"\\datos";
+    char *here = w_to_u8(exe);
+    if (here && !strcmp(calc_data_folder(here), "data")) base = L"\\data";
+    free(here);
     if (slash - exe >= 6 && _wcsicmp(slash - 6, L"\\build") == 0) base = L"\\..\\datos";
     wchar_t full[2100];
     _snwprintf(full, 2100, L"%ls%ls", exe, base);
@@ -1492,10 +1495,10 @@ static void key_pressed(int i)
     case K_OP:
         /* un operador al empezar continúa desde el último resultado */
         if (GetWindowTextLengthW(h_input) == 0) SendMessageW(h_input, EM_REPLACESEL, TRUE, (LPARAM)L"ans");
-        insert_u8(k->text);
+        insert_u8(key_expr(k->text));
         break;
     default:
-        if (k->text) insert_u8(k->text);
+        if (k->text) insert_u8(key_expr(k->text));
         break;
     }
     SetFocus(h_input);
@@ -2125,7 +2128,8 @@ void app_shortcuts_changed(void)
 /* Archivo > Guardar datos como: funciones, memorias, variables y datos de estadística */
 static void save_data_as(void)
 {
-    wchar_t path[MAX_PATH] = L"datos.ncp", filter[256];
+    wchar_t path[MAX_PATH], filter[256];
+    _snwprintf(path, MAX_PATH, L"%ls", TW("datos.ncp"));
     ncp_filter(filter, 256);
     wchar_t *dir = u8_to_w(g.data_dir);
     OPENFILENAMEW of = { sizeof of };
@@ -2208,7 +2212,7 @@ static void restore_database(HWND parent)
     if (MessageBoxW(parent, TW("Las tablas de fábrica (elementos, partículas, unidades, constantes, alimentos y porciones) "
                                "volverán a quedar como vienen con AmazingCalc, desde la copia amazingcalc_default.db.\n\n"
                                "Sus tablas propias, funciones, memorias y configuración se conservan, y antes se guarda "
-                               "una copia de la base actual en la carpeta datos\\respaldos.\n\n¿Continuar?"),
+                               "una copia de la base actual en la carpeta de respaldos.\n\n¿Continuar?"),
                     TW("Restaurar base de datos de fábrica"), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES) return;
     static char report[4096];
     int ok = calc_db_restore(g.calc, NULL, report, sizeof report);

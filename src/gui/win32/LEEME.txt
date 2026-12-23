@@ -1,5 +1,6 @@
 AmazingCalc para Windows — versión portátil
 ==========================================
+(In English: README.txt)
 
 Esta carpeta tiene todo lo necesario y se puede mover o copiar a cualquier sitio, a una memoria
 USB o a otro equipo con Windows. No hay que instalar nada: la calculadora usa siempre la carpeta
@@ -12,10 +13,14 @@ datos que está a su lado. Mueva la carpeta entera, no sólo el programa.
                       las tablas y la configuración; aquí se guarda también la sesión
                       (sesion.ncp). Las copias de seguridad van a datos\respaldos
   ejemplos\           programas de ejemplo (Archivo > Ejecutar archivo de programa)
+  examples\           el mismo programa de ejemplo, en inglés
 
 Actualizar desde la 1.1: copie encima de su carpeta los programas nuevos y datos\amazingcalc_default.db.
 Al abrirla, sus tablas .csv y la configuración (ventana.ini) pasan solas a la base de datos;
 los archivos originales quedan en datos\respaldo-1.1. Su sesión (sesion.ncp) se sigue usando.
+
+La carpeta datos también se puede llamar data: con la calculadora cerrada, cámbiele el nombre. Si
+están las dos, se usa datos.
 
 Acceso directo: clic derecho en AmazingCalc.exe > Mostrar más opciones > Enviar a > Escritorio. Si
 mueve la carpeta, vuelva a crearlo.

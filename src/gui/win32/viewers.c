@@ -1310,7 +1310,7 @@ static void export_csv(void)
     if (!t_current[0]) return;
     wchar_t path[MAX_PATH], filter[400];
     wchar_t *wn = u8_to_w(t_current);
-    _snwprintf(path, MAX_PATH, L"%ls.csv", wn ? wn : L"tabla");
+    _snwprintf(path, MAX_PATH, L"%ls.csv", wn ? wn : TW("tabla"));
     path[MAX_PATH - 1] = 0;
     free(wn);
     csv_filter(filter, 400, 1);
@@ -1515,7 +1515,7 @@ static void restore_table(void)
     char title[256] = "";
     calc_table_title(g.calc, t_current, -1, title, sizeof title);
     wchar_t *wt = u8_to_w(title), q[700];
-    _snwprintf(q, 700, TW("La tabla «%ls» volverá a quedar como viene con AmazingCalc: se pierden sus cambios, filas y columnas agregadas.\n\nAntes se guarda una copia de la base en la carpeta datos\\respaldos.\n\n¿Continuar?"),
+    _snwprintf(q, 700, TW("La tabla «%ls» volverá a quedar como viene con AmazingCalc: se pierden sus cambios, filas y columnas agregadas.\n\nAntes se guarda una copia de la base en la carpeta de respaldos.\n\n¿Continuar?"),
                wt ? wt : L"");
     q[699] = 0;
     free(wt);
@@ -1667,7 +1667,7 @@ static void drop_table(void)
     char title[256] = "";
     calc_table_title(g.calc, t_current, -1, title, sizeof title);
     wchar_t *wt = u8_to_w(title), q[600];
-    _snwprintf(q, 600, TW("¿Borrar la tabla «%ls» con todos sus datos?\n\nAntes se guarda una copia de la base en la carpeta datos\\respaldos, por si la necesita."),
+    _snwprintf(q, 600, TW("¿Borrar la tabla «%ls» con todos sus datos?\n\nAntes se guarda una copia de la base en la carpeta de respaldos, por si la necesita."),
                wt ? wt : L"");
     q[599] = 0;
     free(wt);

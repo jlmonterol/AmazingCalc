@@ -185,7 +185,7 @@ unsigned pt_color(const char *cat, int dark)
 
 void pt_insert_text(const PtElement *e, int formula, char *out, size_t sz)
 {
-    if (formula) snprintf(out, sz, "buscar(\"elementos\", \"simbolo\", \"%s\", \"masa\")", e->sym);
+    if (formula) snprintf(out, sz, calc_tr("buscar(\"elementos\", \"simbolo\", \"%s\", \"masa\")"), e->sym);
     else snprintf(out, sz, "%s", e->mass[0] ? e->mass : "0");
 }
 

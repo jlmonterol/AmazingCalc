@@ -129,7 +129,7 @@ static char *choose_file(int save)
     if (save) {
         gtk_file_chooser_set_do_overwrite_confirmation(fc, TRUE);
         if (file_path) gtk_file_chooser_set_filename(fc, file_path);
-        else gtk_file_chooser_set_current_name(fc, "programa.ncp");
+        else gtk_file_chooser_set_current_name(fc, T("programa.ncp"));
     }
     char *path = NULL;
     if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT) path = gtk_file_chooser_get_filename(fc);

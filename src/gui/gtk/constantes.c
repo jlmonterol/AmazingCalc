@@ -103,7 +103,7 @@ static void show_detail(void)
         return;
     }
     char buf[900], f[160];
-    snprintf(f, sizeof f, "constante(\"%s\")", k->f[CF_SYM]);
+    snprintf(f, sizeof f, T("constante(\"%s\")"), k->f[CF_SYM]);
     snprintf(buf, sizeof buf, "%s = %s %s\n%s%s%s  ·  %s %s", k->f[CF_SYM], k->f[CF_VALUE], k->f[CF_UNIT],
              const_text(k, CF_NAME), k->f[CF_GROUP][0] ? "  ·  " : "", k->f[CF_GROUP][0] ? const_text(k, CF_GROUP) : "",
              T("en expresiones:"), f);
@@ -157,7 +157,7 @@ static void insert_formula(void)
     const Const *k = const_get(selected_const());
     if (!k) return;
     char buf[200];
-    snprintf(buf, sizeof buf, "constante(\"%s\")", k->f[CF_SYM]);
+    snprintf(buf, sizeof buf, T("constante(\"%s\")"), k->f[CF_SYM]);
     app_insert(buf);
 }
 
@@ -349,7 +349,7 @@ void constants_relabel(void)
 {
     if (!g.constants) return;
     char lbl[96];
-    snprintf(lbl, sizeof lbl, T("Insertar %s"), "constante(…)");
+    snprintf(lbl, sizeof lbl, T("Insertar %s"), T("constante(…)"));
     gtk_button_set_label(GTK_BUTTON(k_formula), lbl);
     int keep = selected_const();
     fill_groups();
