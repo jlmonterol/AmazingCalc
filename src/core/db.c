@@ -1245,7 +1245,7 @@ int calc_convert(Calc *c, cnum v, const char *from, const char *to, cnum *out, c
 {
     c->failed = 0;
     c->multiline = 0;
-    int ok = convert_units(c, v, from, to, out, "convertir");
+    int ok = convert_units(c, v, from, to, out, TR("convertir"));
     if (!ok && err && errsz) snprintf(err, errsz, "%s", c->err);
     c->failed = 0;
     return ok;
@@ -1353,7 +1353,7 @@ int calc_currency_convert(Calc *c, double x, const char *from, const char *to, d
     c->failed = 0;
     c->multiline = 0;
     cnum r;
-    int ok = currency_convert(c, x, from, to, &r, "divisa");
+    int ok = currency_convert(c, x, from, to, &r, TR("divisa"));
     if (ok) *out = r;
     else if (err && errsz) snprintf(err, errsz, "%s", c->err);
     c->failed = 0;
@@ -1363,7 +1363,7 @@ int calc_currency_convert(Calc *c, double x, const char *from, const char *to, d
 int calc_currency_count(Calc *c)
 {
     c->failed = 0;
-    Table *t = currency_table(c, "divisa");
+    Table *t = currency_table(c, TR("divisa"));
     c->failed = 0;
     return t ? t->nrows : 0;
 }
@@ -1382,9 +1382,9 @@ int calc_currency_info(Calc *c, int row, CalcCurrency *out)
 {
     c->failed = 0;
     memset(out, 0, sizeof *out);
-    Table *t = currency_table(c, "divisa");
+    Table *t = currency_table(c, TR("divisa"));
     CurCols k;
-    int ok = t && currency_cols(c, t, &k, "divisa") && row >= 0 && row < t->nrows;
+    int ok = t && currency_cols(c, t, &k, TR("divisa")) && row >= 0 && row < t->nrows;
     c->failed = 0;
     if (!ok) return 0;
     int es = calc_get_language() == CALC_LANG_ES;
@@ -1444,9 +1444,9 @@ int calc_currency_update(Calc *c, const char *usd_json, const char *trm_json, co
 {
     report[0] = 0;
     c->failed = 0;
-    Table *t = currency_table(c, "divisa");
+    Table *t = currency_table(c, TR("divisa"));
     CurCols k;
-    if (!t || !currency_cols(c, t, &k, "divisa")) {
+    if (!t || !currency_cols(c, t, &k, TR("divisa"))) {
         snprintf(report, sz, "%s", c->err);
         c->failed = 0;
         return -1;
@@ -1836,7 +1836,7 @@ int calc_constant(Calc *c, const char *name, cnum *out, char *err, size_t errsz)
 {
     c->failed = 0;
     c->multiline = 0;
-    int ok = constant_value(c, name, out, "constante");
+    int ok = constant_value(c, name, out, TR("constante"));
     if (!ok && err && errsz) snprintf(err, errsz, "%s", c->err);
     c->failed = 0;
     return ok;
@@ -2067,7 +2067,7 @@ int db_is_builtin(const char *name)
 /* crear_tabla(nombre, "col1", "col2", ...): crea una tabla vacía con esos encabezados */
 static Value create_table(Calc *c, const Value *a, int n)
 {
-    const char *name = arg_text(c, a[0], "crear_tabla", TR("el nombre de la tabla"));
+    const char *name = arg_text(c, a[0], TR("crear_tabla"), TR("el nombre de la tabla"));
     if (!name) return v_none();
     if (!valid_name(name, ieq(name, TITLES_TABLE))) {
         calc_fail(c, TR("crear_tabla: nombre inválido \"%s\" (use letras, números, '_' o '-')"), name);
@@ -2075,7 +2075,7 @@ static Value create_table(Calc *c, const Value *a, int n)
     }
     if (table_exists(c, name)) { calc_fail(c, TR("crear_tabla: la tabla '%s' ya existe"), name); return v_none(); }
     for (int i = 1; i < n; i++) {
-        const char *col = arg_text(c, a[i], "crear_tabla", TR("cada nombre de columna"));
+        const char *col = arg_text(c, a[i], TR("crear_tabla"), TR("cada nombre de columna"));
         if (!col) return v_none();
         if (!*col || strchr(col, '\n')) { calc_fail(c, TR("crear_tabla: nombre de columna inválido")); return v_none(); }
         for (int j = 1; j < i; j++)
@@ -2286,8 +2286,8 @@ Value db_call(Calc *c, const char *call, const Value *a, int n)
 #define DEFAULT_FILE   "amazingcalc_default.db"
 #define SETTINGS_TABLE "_settings"
 #define MIGRATED_KEY   "_migracion_1_1"
-#define BACKUP_11      "respaldo-1.1"
-#define BACKUP_DIR     "respaldos"
+#define BACKUP_11      "respaldo-1.1"    /* en inglés, backup-1.1 */
+#define BACKUP_DIR     "respaldos"       /* en inglés, backups */
 
 /* ruta de name dentro de la carpeta de datos ("" si no cabe en out) */
 static void data_path(Calc *c, const char *name, char *out, size_t sz)
@@ -2624,14 +2624,15 @@ static int migrate_run(Calc *c, char *report, size_t sz)
     if (settings_has(db, MIGRATED_KEY)) return 0;   /* ya se pasó: son archivos que se dejaron después */
 
     /* carpeta del respaldo (respaldo-1.1, o respaldo-1.1-2... si ya existe) y copia de la base */
-    char bdir[1200], bname[64] = BACKUP_11;
+    char bdir[1200], bname[64];
+    snprintf(bname, sizeof bname, "%s", TR(BACKUP_11));
     data_path(c, bname, bdir, sizeof bdir);
     for (int k = 2; calc_file_exists(bdir) && k < 100; k++) {
-        snprintf(bname, sizeof bname, "%s-%d", BACKUP_11, k);
+        snprintf(bname, sizeof bname, "%s-%d", TR(BACKUP_11), k);
         data_path(c, bname, bdir, sizeof bdir);
     }
     char bdb[1300];
-    snprintf(bdb, sizeof bdb, "%s/amazingcalc-antes.db", bdir);
+    snprintf(bdb, sizeof bdb, "%s/%s", bdir, TR("amazingcalc-antes.db"));
     if (!calc_mkdir(bdir) || !calc_copy_file(dbp, bdb)) {
         snprintf(report, sz, TR("no se pudo crear la carpeta de respaldo %s; sus archivos de la versión 1.1 no se tocaron"), bdir);
         return -1;
@@ -2793,9 +2794,9 @@ static int migrate_run(Calc *c, char *report, size_t sz)
     }
     snprintf(report, sz, "%s", TR("AmazingCalc 1.2 pasó sus datos de la versión 1.1 a la base de datos amazingcalc.db:\n\n"));
     rep_add(report, sz, "%s", body);
-    rep_add(report, sz, TR("\nLos archivos originales y una copia de la base anterior quedaron en la carpeta datos/%s.\n"), bname);
+    rep_add(report, sz, TR("\nLos archivos originales y una copia de la base anterior quedaron en la carpeta %s.\n"), bdir);
     char leeme[1400];
-    snprintf(leeme, sizeof leeme, "%s/LEEME.txt", bdir);
+    snprintf(leeme, sizeof leeme, "%s/%s", bdir, TR("LEEME.txt"));
     FILE *lf = calc_fopen(leeme, "wb");
     if (lf) {
         fputs("\xEF\xBB\xBF", lf);   /* BOM: el Bloc de notas lo abre como UTF-8 */
@@ -2806,6 +2807,21 @@ static int migrate_run(Calc *c, char *report, size_t sz)
 }
 
 /* ---------- base de fábrica ---------- */
+
+/* API: nombre de la carpeta de datos que hay junto a base: "data" si es la que está (con la base
+ * de datos dentro) y no hay "datos"; si no, "datos" */
+const char *calc_data_folder(const char *base)
+{
+    static const char *const NAMES[] = { "datos", "data" };
+    static const char *const FILES[] = { DB_FILE, DEFAULT_FILE };
+    char p[2400];
+    for (int i = 0; i < 2; i++)
+        for (int k = 0; k < 2; k++) {
+            snprintf(p, sizeof p, "%s/%s/%s", base, NAMES[i], FILES[k]);
+            if (calc_file_exists(p)) return NAMES[i];
+        }
+    return NAMES[0];
+}
 
 /* 1 si la conexión pasa la revisión rápida de SQLite */
 static int db_healthy(sqlite3 *db)
@@ -2850,6 +2866,18 @@ int calc_install_default(const char *src, const char *dir, char *err, size_t err
     return 1;
 }
 
+/* carpeta de las copias de la base: la que ya exista (respaldos o backups) o, la primera vez, la
+ * del idioma de los mensajes */
+static void backup_dir(Calc *c, char *out, size_t sz)
+{
+    const char *here = TR(BACKUP_DIR);
+    data_path(c, here, out, sz);
+    if (calc_file_exists(out)) return;
+    const char *other = !strcmp(here, BACKUP_DIR) ? calc_tr_en(BACKUP_DIR) : BACKUP_DIR;
+    data_path(c, other, out, sz);
+    if (!calc_file_exists(out)) data_path(c, here, out, sz);
+}
+
 /* guarda las tablas con cambios, cierra la base y la copia en datos/respaldos/amazingcalc-
  * AAAAMMDD-HHMMSS.db (ruta en bpath); 0 si no se pudo (la carpeta queda en rdir) */
 static int make_backup(Calc *c, char *bpath, size_t bsz, char *rdir, size_t rsz)
@@ -2858,7 +2886,7 @@ static int make_backup(Calc *c, char *bpath, size_t bsz, char *rdir, size_t rsz)
     db_flush(c, ferr, sizeof ferr);
     db_close(c);
     data_path(c, DB_FILE, dbp, sizeof dbp);
-    data_path(c, BACKUP_DIR, rdir, rsz);
+    backup_dir(c, rdir, rsz);
     char stamp[32];
     time_t now = time(NULL);
     strftime(stamp, sizeof stamp, "%Y%m%d-%H%M%S", localtime(&now));

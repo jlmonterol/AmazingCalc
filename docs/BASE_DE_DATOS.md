@@ -1,21 +1,22 @@
 # Base de datos de AmazingCalc
 
 Desde la versión 1.2 las tablas están en una **base de datos SQLite**, en la carpeta **`datos/`**
-que está junto al ejecutable (se puede cambiar con la variable de entorno `NCALC_DATOS`; el comando
-`:datos` muestra cuál se usa):
+que está junto al ejecutable (se puede cambiar con la variable de entorno `NCALC_DATOS` o `NCALC_DATA`; el comando
+`:datos` muestra cuál se usa). La carpeta también se puede llamar **`data/`**: si no hay `datos/` con una
+base y sí `data/`, se usa esa.
 
 | Archivo | Contenido |
 |---|---|
 | `datos/amazingcalc.db` | **Base de datos del usuario**: todas las tablas (las que vienen con AmazingCalc y las propias), los títulos de las columnas en español e inglés y la configuración de la ventana |
 | `datos/amazingcalc_default.db` | **Copia de fábrica**, de sólo lectura. Viene con el programa y sirve para crear la base la primera vez y para restaurarla |
 | `datos/sesion.ncp` | **Sesión**: sus funciones y variables (memoria). Es un archivo de texto aparte; se guarda al salir y se carga al iniciar |
-| `datos/respaldos/` | Copias de la base que hace el programa antes de restaurar o borrar algo, y las que usted pida |
+| `datos/respaldos/` | Copias de la base que hace el programa antes de restaurar o borrar algo, y las que usted pida. Si la carpeta se crea con la interfaz en inglés se llama `backups/`; la que ya exista se sigue usando |
 
 - La primera vez que se abre, AmazingCalc crea `amazingcalc.db` a partir de la copia de fábrica.
   Así, un paquete nuevo nunca borra los cambios del usuario.
 - **Desde la 1.1:** si en `datos/` están las tablas `.csv` y `ventana.ini` de la 1.1, se pasan a la
   base automáticamente. Las filas que usted cambió o agregó se conservan; los archivos originales
-  y una copia quedan en `datos/respaldo-1.1` (con un `LEEME.txt`). Se muestra un resumen de lo que
+  y una copia quedan en `datos/respaldo-1.1` (con un `LEEME.txt`; en inglés, `backup-1.1` y `README.txt`). Se muestra un resumen de lo que
   se hizo.
 - **Restaurar:** *Archivo > Restaurar base de datos de fábrica...* vuelve a poner las tablas de
   fábrica como vienen (las tablas propias no se tocan) y guarda antes una copia en
@@ -154,12 +155,12 @@ exportar_csv("gastos", "gastos.csv", ";")
 
 | Comando | Acción |
 |---|---|
-| `:tabla nombre [desde [cuántas]]` | muestra una tabla |
-| `:guardar` | guarda la sesión ahora (también se guarda al salir) |
-| `:borrar nombre` | olvida una variable o función |
+| `:tabla nombre [desde [cuántas]]` (`:table`) | muestra una tabla |
+| `:guardar` (`:save`) | guarda la sesión ahora (también se guarda al salir) |
+| `:borrar nombre` (`:delete`) | olvida una variable o función |
 | `:vars` · `:funcs` | lista la memoria y las funciones |
-| `:datos` | muestra la carpeta de datos |
-| `ncalc --restaurar-base [tabla]` | restaura la base de fábrica (o sólo una tabla), con copia previa |
+| `:datos` (`:data`) | muestra la carpeta de datos |
+| `ncalc --restaurar-base [tabla]` (`--restore-database`) | restaura la base de fábrica (o sólo una tabla), con copia previa |
 
 ## Tabla periódica
 

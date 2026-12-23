@@ -7,12 +7,12 @@
 #define AMAZINGCALC_VERSION_H
 
 #define AC_NAME        "AmazingCalc"
-#define AC_VERSION     "1.3"
-#define AC_VERSION_RC  1,3,0,0            /* para VERSIONINFO de app.rc */
-#define AC_VERSION_TXT "1.3.0"
+#define AC_VERSION     "1.3.1"
+#define AC_VERSION_RC  1,3,1,0            /* para VERSIONINFO de app.rc */
+#define AC_VERSION_TXT "1.3.1"
 #define AC_YEAR        2026               /* fecha de la versión */
 #define AC_MONTH       12
-#define AC_DAY         17
+#define AC_DAY         22
 #define AC_AUTHOR1     "Jose Luis Montero Castellanos" /* autores: Acerca de, LICENSE y app.rc */
 #define AC_AUTHOR2     "Jose Luis Montero Laguado"
 #define AC_AUTHOR      AC_AUTHOR1 ", " AC_AUTHOR2  /* titulares del copyright (app.rc) */

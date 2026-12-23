@@ -1,4 +1,4 @@
-# AmazingCalc 1.3
+# AmazingCalc 1.3.1
 
 **Calculadora científica programable para Windows y Linux, escrita desde cero en C.**
 
@@ -26,6 +26,7 @@ fechas, calculadora nutricional con vitaminas y minerales, y un Pomodoro.
 - [Pruebas](#pruebas)
 - [Datos y fuentes](#datos-y-fuentes)
 - [Documentación](#documentación)
+- [Origen y licencia de Calc98](#origen-y-licencia-de-calc98)
 - [Licencia](#licencia)
 
 ## Concepto
@@ -198,13 +199,14 @@ AmazingCalc_C/
 │       │   ├── ascii.c        tabla ASCII
 │       │   ├── atajos.c       atajos de teclado
 │       │   ├── opciones.c     opciones
-│       │   └── LEEME.txt      instrucciones de la versión portátil
+│       │   ├── LEEME.txt      instrucciones de la versión portátil
+│       │   └── README.txt     las mismas, en inglés
 │       └── gtk/               interfaz de Linux (GTK 3), con los mismos archivos
 │           ├── ...            app.c, editor.c, viewers.c, pomodoro.c, graficas.c (cairo)...
 │           ├── amazingcalc.desktop  acceso del menú de aplicaciones
 │           ├── amazingcalc.png      icono
-│           ├── crear-acceso-directo.sh
-│           └── LEEME.txt
+│           ├── crear-acceso-directo.sh   (y create-shortcut.sh, en inglés)
+│           └── LEEME.txt, README.txt
 ├── datos/
 │   └── fuente/                datos de fábrica en CSV, en español e inglés (con ellos se genera
 │       │                      amazingcalc_default.db al compilar)
@@ -216,13 +218,14 @@ AmazingCalc_C/
 │       ├── portions.csv       700 medidas caseras
 │       └── _titles.csv        títulos de tablas y columnas en los dos idiomas
 ├── ejemplos/
-│   └── matematicas.ncp        programas de ejemplo del lenguaje
+│   └── matematicas.ncp        programa de ejemplo del lenguaje
+├── examples/
+│   └── mathematics.ncp        el mismo, en inglés
 ├── docs/
 │   ├── ESPECIFICACION.md      funciones, estado y comparación con Calc98
 │   ├── LENGUAJE.md            referencia del lenguaje de programación
 │   ├── BASE_DE_DATOS.md       base de datos, ventana Tablas, sql(), migración desde la 1.1
-│   ├── FUENTES_ALIMENTOS.md   registro del USDA de cada alimento
-│   └── TRASPASO_LINUX.md      registro de compilación y pruebas en Linux
+│   └── FUENTES_ALIMENTOS.md   registro del USDA de cada alimento
 ├── herramientas/              scripts de PowerShell para el desarrollo
 │   ├── generar_elementos.ps1  crea la tabla de elementos desde los datos de PubChem
 │   ├── generar_particulas.ps1 crea la tabla de partículas
@@ -289,7 +292,7 @@ lo quita). Sin instalar, usa la carpeta `datos/` del proyecto.
 `make version-final` crea `VersionFinalLinux/`, una carpeta portátil que se puede mover o copiar
 a cualquier sitio u otro equipo: lleva la calculadora, la consola, las tablas en `datos/` (donde
 guarda también la sesión y la configuración), los ejemplos, el icono y
-`crear-acceso-directo.sh`, que la pone en el menú de aplicaciones desde donde esté. Al repetirlo
+`crear-acceso-directo.sh` (o `create-shortcut.sh`), que la pone en el menú de aplicaciones desde donde esté. Al repetirlo
 pasa lo mismo que en Windows con los programas, los ejemplos y las tablas.
 
 Instalada, guarda tablas, sesión y
@@ -382,7 +385,7 @@ versiones tienen las mismas ventanas, menús y atajos:
   En Opciones, *Actualizar las tasas de las monedas una vez al día al abrir* lo hace solo, en
   segundo plano. En fórmulas: `divisa(100, "USD", "COP")` (también `currency`).
 - **Constantes físicas** (Ctrl+F): 46 constantes CODATA 2022 con su unidad; búsqueda, grupos,
-  orden por columna, insertar el valor o `constante("h")`, y agregar, modificar o borrar.
+  orden por columna, insertar el valor o `constante("h")` (en inglés, `constant("h")`), y agregar, modificar o borrar.
 - **Tabla periódica** (Ctrl+P): los 118 elementos en su lugar, coloreados por categoría.
   Los elementos sin isótopos estables llevan el símbolo de radiactividad. Un clic abre la
   **ficha** del elemento con todos sus datos:
@@ -390,7 +393,7 @@ versiones tienen las mismas ventanas, menús y atajos:
   electronegatividad, radio, energía de ionización, afinidad electrónica, estados de
   oxidación, puntos de fusión y ebullición (K y °C), densidad y año de descubrimiento. Un clic
   en un valor en color lo inserta en la calculadora; *Copiar todo* copia la ficha. Doble clic
-  (o Enter) inserta la masa; *Insertar búsqueda* inserta `buscar("elementos", ...)`. Las
+  (o Enter) inserta la masa; *Insertar búsqueda* inserta `buscar("elementos", ...)` (en inglés, `lookup("elements", ...)`). Las
   flechas recorren los elementos y la ficha los sigue; Espacio la abre.
 - **Partículas elementales** (Herramientas > Partículas elementales): 51 partículas dibujadas como
   círculos por secciones (quarks, leptones, bosones de gauge, Higgs, bariones y mesones) y
@@ -505,9 +508,10 @@ build/ncalc programa.ncp     # un archivo de programa (ver ejemplos/)
 ```
 
 Los mensajes salen en inglés; en español con `:idioma es` (o `:language es`) dentro de la
-consola, o con la variable de entorno `NCALC_IDIOMA=es`. Las funciones de tablas tienen nombre en inglés
+consola, o con la variable de entorno `NCALC_IDIOMA=es` (o `NCALC_LANGUAGE=es`). Las funciones de tablas tienen nombre en inglés
 (`lookup`, `cell_value`, `show_table`...) y las tablas y columnas se pueden nombrar por su
-título en inglés: `lookup("elements", "symbol", "Fe", "atomic mass (u)")`.
+título en inglés: `lookup("elements", "symbol", "Fe", "atomic mass (u)")`. Los comandos de la consola
+también tienen los dos nombres (`:guardar` o `:save`, `:tabla` o `:table`, `:ver` o `:view`...).
 
 Ejemplo de sesión:
 
@@ -564,7 +568,14 @@ en CSV en `datos/fuente/`.
 - [docs/LENGUAJE.md](docs/LENGUAJE.md): referencia del lenguaje de programación.
 - [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md): base de datos, ventana Tablas, consultas, `sql()`, migración y restauración.
 - [docs/FUENTES_ALIMENTOS.md](docs/FUENTES_ALIMENTOS.md): fuentes de cada alimento.
-- [docs/TRASPASO_LINUX.md](docs/TRASPASO_LINUX.md): compilación y pruebas en Linux.
+
+## Origen y licencia de Calc98
+
+AmazingCalc es un proyecto **original e independiente**. Se inspira en las funciones de Calc98, de
+Flow Simulation Limited, y respeta su licencia: no se descompiló, desensambló ni se aplicó ingeniería
+inversa a Calc98, y no se usan sus recursos, archivos de datos, nombre ni marca. Sólo sirvieron de
+referencia su documentación de ayuda y su comportamiento visible. Todo el código, el diseño y los
+datos son propios o vienen de las fuentes públicas citadas arriba.
 
 ## Licencia
 

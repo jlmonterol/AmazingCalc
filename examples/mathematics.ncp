@@ -1,0 +1,46 @@
+# mathematics.ncp — examples of the AmazingCalc language
+# Run it from the package folder:  ncalc examples/mathematics.ncp
+# or inside the console:  :load examples/mathematics.ncp
+# or in the calculator:  File > Run program file
+
+# One-line function
+hypotenuse(a, b) = sqrt(a^2 + b^2)
+
+# Function with a block, a loop and return
+func is_prime(n)
+    if n < 2 then return 0 end
+    for d = 2 to sqrt(n)
+        if n % d == 0 then return 0 end
+    end
+    return 1
+end
+
+# Square root by Newton's method
+func newton_root(x)
+    r = x
+    while abs(r * r - x) > 1e-12
+        r = (r + x / r) / 2
+    end
+    return r
+end
+
+# Payment of a loan with equal payments
+func payment(principal, annual_rate, months)
+    i = annual_rate / 100 / 12
+    return principal * i / (1 - (1 + i)^-months)
+end
+
+print("Hypotenuse of 3 and 4:", hypotenuse(3, 4))
+
+list = ""
+total = 0
+for n = 1 to 50
+    if is_prime(n) then
+        list = list + str(n) + " "
+        total = total + 1
+    end
+end
+print("Primes up to 50 (" + str(total) + "):", list)
+
+print("Square root of 2 by Newton:", newton_root(2))
+print("Monthly payment of 30000 at 10% over 300 months:", round(payment(30000, 10, 300), 2))

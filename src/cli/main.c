@@ -3,7 +3,7 @@
  *   ncalc                 modo interactivo
  *   ncalc -e "2+2"        evalúa una expresión o programa y termina
  *   ncalc programa.ncp    ejecuta un archivo de programa
- *   ncalc --restaurar-base [tabla]
+ *   ncalc --restaurar-base [tabla]     (o --restore-database)
  *                         vuelve a poner las tablas de fábrica (todas o una) desde
  *                         datos/amazingcalc_default.db; las tablas propias se conservan
  *   ncalc --instalar-fabrica base.db carpeta
@@ -12,8 +12,9 @@
  *                         crea de nuevo carpeta/amazingcalc.db con esas tablas (lo usa el Makefile
  *                         para armar la base de fábrica con las tablas de datos/fuente)
  *
- * Los mensajes salen en inglés; NCALC_IDIOMA=es los pone en español y, en el modo interactivo,
- * se cambia con el comando :idioma en | es.
+ * Los mensajes salen en inglés; NCALC_IDIOMA=es (o NCALC_LANGUAGE=es) los pone en español y, en el modo interactivo,
+ * se cambia con el comando :idioma en | es. Los comandos
+ * de la consola tienen nombre en español y en inglés (:guardar o :save), y valen los dos siempre.
  */
 #ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L
@@ -59,7 +60,7 @@ static const char HELP_ES[] =
         "              :norm [n] :fix [n] :sci [n] :eng [n]   formato y dígitos\n"
         "              :dec :hex :oct :bin :base N             base de salida\n"
         "              :ver normal|dms|hora|pies|romano|ip|fraccion   :complejo\n"
-        "              :load archivo.ncp   :vars  :funcs  :help  :quit\n"
+        "              :load archivo.ncp   :vars  :funcs  :help  :idioma es|en  :quit\n"
         "Base de datos (datos/amazingcalc.db, SQLite):\n"
         "              dato(\"elementos\", 26, \"masa\")    buscar(\"elementos\", \"simbolo\", \"Fe\", \"masa\")\n"
         "              buscar_fila(t, col, valor)   filas(t)  columnas(t)  columna(t, n)\n"
@@ -91,10 +92,10 @@ static const char HELP_EN[] =
     "Commands:     :deg :rad :grad        angle mode\n"
     "              :norm [n] :fix [n] :sci [n] :eng [n]   format and digits\n"
     "              :dec :hex :oct :bin :base N             output base\n"
-    "              :ver normal|dms|hora|pies|romano|ip|fraccion   :complejo\n"
-    "              :load file.ncp   :vars  :funcs  :help  :idioma es|en  :quit\n"
-    "Database (datos/amazingcalc.db, SQLite):\n"
-    "              cell_value(\"elements\", 26, \"name\")   lookup(\"elements\", \"symbol\", \"Fe\", \"atomic mass (u)\")\n"
+    "              :view normal|dms|time|feet|roman|ip|fraction   :complex\n"
+    "              :load file.ncp   :vars  :funcs  :help  :language en|es  :quit\n"
+    "Database (amazingcalc.db, SQLite):\n"
+    "              cell_value(\"elements\", 26, \"name\")   lookup(\"elements\", \"symbol\", \"Fe\", \"mass\")\n"
     "              lookup_row(t, col, value)   table_rows(t)  table_columns(t)  column_name(t, n)\n"
     "              create_table(t, \"col1\", ...)  add_row(t, v1, ...)  set_cell(t, row, col, v)\n"
     "              delete_row(t, row)  table_exists(t)  show_table(t [, from [, how many]])\n"
@@ -103,7 +104,7 @@ static const char HELP_EN[] =
     "              sql(\"SELECT name FROM elements WHERE number = 26\")   (read-only queries)\n"
     "              tables and columns can also be named by their titles in either language\n"
     "Session:      functions and variables are saved on exit and loaded on start\n"
-    "              :guardar   :borrar name   :tabla name [from [how many]]   :datos";
+    "              :save   :delete name   :table name [from [how many]]   :data";
 
 /* Textos propios de la consola, en inglés (los del motor están en src/core/textos_en.c). */
 static const CalcText CLI_TEXTS[] = {
@@ -112,7 +113,7 @@ static const CalcText CLI_TEXTS[] = {
     { "  modo complejo %s (3+4i, sqrt(-1))\n", "  complex mode %s (3+4i, sqrt(-1))\n" },
     { "activado", "on" },
     { "desactivado", "off" },
-    { "  uso: :ver normal | dms | hora | pies | romano | ip | fraccion", "  usage: :ver normal | dms | hora | pies | romano | ip | fraccion" },
+    { "  uso: :ver normal | dms | hora | pies | romano | ip | fraccion", "  usage: :view normal | dms | time | feet | roman | ip | fraction" },
     { "  sesión guardada en %s/sesion.ncp\n", "  session saved to %s/sesion.ncp\n" },
     { "  error: %s\n", "  error: %s\n" },
     { "  no existe la variable o función '%s'\n", "  there is no variable or function '%s'\n" },
@@ -121,11 +122,11 @@ static const CalcText CLI_TEXTS[] = {
     { "  uso: :load archivo.ncp", "  usage: :load file.ncp" },
     { "  cargado: %s\n", "  loaded: %s\n" },
     { "  comando desconocido: :%s  (:help para ayuda)\n", "  unknown command: :%s  (:help for help)\n" },
-    { "  uso: :idioma es | en", "  usage: :idioma es | en" },
+    { "  uso: :idioma es | en", "  usage: :language en | es" },
     { "  idioma: español", "  language: English" },
     { "%s %s — calculadora programable (:help para ayuda, :quit para salir)", "%s %s — programmable calculator (:help for help, :quit to exit)" },
     { "aviso: %s\n", "warning: %s\n" },
-    { "uso: ncalc [-e \"expresión\" | programa.ncp | --restaurar-base [tabla]]", "usage: ncalc [-e \"expression\" | program.ncp | --restaurar-base [table]]" },
+    { "uso: ncalc [-e \"expresión\" | programa.ncp | --restaurar-base [tabla]]", "usage: ncalc [-e \"expression\" | program.ncp | --restore-database [table]]" },
     { "Base de datos creada: %s/amazingcalc.db (%d tablas)\n", "Database created: %s/amazingcalc.db (%d tables)\n" },
 };
 
@@ -186,15 +187,16 @@ static int command(Calc *c, const char *line)
     else if (!strcmp(cmd, "base")) {
         if (!calc_set_base(c, atoi(arg))) puts(T("  la base debe estar entre 2 y 36"));
     }
-    else if (!strcmp(cmd, "complejo")) {
+    else if (!strcmp(cmd, "complejo") || !strcmp(cmd, "complex")) {
         calc_set_complex(c, !calc_get_complex(c));
         printf(T("  modo complejo %s (3+4i, sqrt(-1))\n"), T(calc_get_complex(c) ? "activado" : "desactivado"));
     }
-    else if (!strcmp(cmd, "ver")) {
+    else if (!strcmp(cmd, "ver") || !strcmp(cmd, "view")) {
         static const char *const names[] = { "normal", "dms", "hora", "pies", "romano", "ip", "fraccion" };
+        static const char *const names_en[] = { "normal", "dms", "time", "feet", "roman", "ip", "fraction" };
         int found = 0;
         for (int i = 0; i < 7; i++)
-            if (!strcmp(arg, names[i])) { calc_set_display(c, (DisplayMode)i); found = 1; }
+            if (!strcmp(arg, names[i]) || !strcmp(arg, names_en[i])) { calc_set_display(c, (DisplayMode)i); found = 1; }
         if (!found) puts(T("  uso: :ver normal | dms | hora | pies | romano | ip | fraccion"));
     }
     else if (!strcmp(cmd, "idioma") || !strcmp(cmd, "language")) {
@@ -205,16 +207,16 @@ static int command(Calc *c, const char *line)
     }
     else if (!strcmp(cmd, "vars"))  calc_each_var(c, show_var, NULL);
     else if (!strcmp(cmd, "funcs")) calc_each_func(c, show_fn, NULL);
-    else if (!strcmp(cmd, "guardar")) {
+    else if (!strcmp(cmd, "guardar") || !strcmp(cmd, "save")) {
         char err[300];
         if (calc_save_session(c, err, sizeof err)) printf(T("  sesión guardada en %s/sesion.ncp\n"), calc_get_data_dir(c));
         else printf(T("  error: %s\n"), err);
     }
-    else if (!strcmp(cmd, "borrar")) {
+    else if (!strcmp(cmd, "borrar") || !strcmp(cmd, "delete")) {
         if (!calc_delete(c, arg)) printf(T("  no existe la variable o función '%s'\n"), arg);
     }
-    else if (!strcmp(cmd, "datos")) printf(T("  carpeta de datos: %s\n"), calc_get_data_dir(c));
-    else if (!strcmp(cmd, "tabla")) {
+    else if (!strcmp(cmd, "datos") || !strcmp(cmd, "data")) printf(T("  carpeta de datos: %s\n"), calc_get_data_dir(c));
+    else if (!strcmp(cmd, "tabla") || !strcmp(cmd, "table")) {
         char name[128] = "", prog[300], out[64], err[300];
         double from = 1, count = 20;
         sscanf(arg, "%127s %lf %lf", name, &from, &count);
@@ -305,10 +307,12 @@ static int repl(Calc *c)
     return 0;
 }
 
-/* Carpeta de datos: variable de entorno NCALC_DATOS, o "datos" junto al ejecutable. */
+/* Carpeta de datos: variable de entorno NCALC_DATOS (o NCALC_DATA), o "datos" (o "data") junto al
+ * ejecutable. */
 static void find_data_dir(char *buf, size_t sz)
 {
     const char *env = getenv("NCALC_DATOS");
+    if (!env || !*env) env = getenv("NCALC_DATA");
     if (env && *env) { snprintf(buf, sz, "%s", env); return; }
     char exe[2048] = "";
 #ifdef _WIN32
@@ -328,7 +332,7 @@ static void find_data_dir(char *buf, size_t sz)
      * proyecto está uno o dos niveles arriba */
     size_t len = (size_t)(slash - exe);
     const char *base = len >= 11 && !strcmp(slash - 11, "build/Linux") ? "/../../datos"
-                     : len >= 5 && (!strcmp(slash - 5, "build") || !strcmp(slash - 5, "BUILD")) ? "/../datos" : "/datos";
+                     : len >= 5 && (!strcmp(slash - 5, "build") || !strcmp(slash - 5, "BUILD")) ? "/../datos" : !strcmp(calc_data_folder(exe), "data") ? "/data" : "/datos";
     snprintf(buf, sz, "%s%s", exe, base);
 #ifndef _WIN32
     /* instalada (make install): sin datos/ junto al ejecutable se usa la carpeta del usuario,
@@ -394,6 +398,7 @@ int main(int argc, char **argv)
 #endif
     calc_add_texts(CLI_TEXTS, sizeof CLI_TEXTS / sizeof CLI_TEXTS[0]);
     const char *lang = getenv("NCALC_IDIOMA");   /* en inglés salvo NCALC_IDIOMA=es */
+    if (!lang || !*lang) lang = getenv("NCALC_LANGUAGE");
     calc_set_language(lang && !strncmp(lang, "es", 2) ? CALC_LANG_ES : CALC_LANG_EN);
     Calc *c = calc_new();
     if (!c) { fprintf(stderr, "%s\n", T("memoria insuficiente")); return 1; }
@@ -431,7 +436,7 @@ int main(int argc, char **argv)
     }
     calc_fin_load_settings(c);   /* la tasa y los porcentajes del cuadro Tasa de la calculadora */
 
-    if ((argc == 2 || argc == 3) && !strcmp(argv[1], "--restaurar-base")) {
+    if ((argc == 2 || argc == 3) && (!strcmp(argv[1], "--restaurar-base") || !strcmp(argv[1], "--restore-database"))) {
         static char report[4096];
         rc = !calc_db_restore(c, argc == 3 ? argv[2] : NULL, report, sizeof report);
         fprintf(rc ? stderr : stdout, "%s\n", report);

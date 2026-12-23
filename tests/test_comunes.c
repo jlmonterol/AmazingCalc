@@ -487,6 +487,29 @@ static void test_help(void)
     ok(eq && help_key(eq, MODE_DEC, 0, 1, title, sizeof title, body, sizeof body) && !strcmp(title, "Enter"), "= es Enter en RPN");
     calc_set_language(CALC_LANG_EN);
     ok(vpn && help_key(vpn, MODE_FIN, 0, 0, title, sizeof title, body, sizeof body) && strstr(title, "Net present value"), "NPV tooltip in English");
+    /* en inglés, lo que escriben las teclas y los botones Insertar va con los nombres en inglés */
+    {
+        PtElement e;
+        memset(&e, 0, sizeof e);
+        snprintf(e.sym, sizeof e.sym, "Fe");
+        char t[200], x[128];
+        int need, pop, cmd;
+        pt_insert_text(&e, 1, t, sizeof t);
+        ok(!strcmp(t, "lookup(\"elements\", \"symbol\", \"Fe\", \"mass\")"), "insert lookup in English");
+        ok(cnv_run_text(0, "km", "mi", "5", t, sizeof t) && !strcmp(t, "convert(5, \"km\", \"mi\")"), "cnv> in English");
+        ok(!strcmp(key_expr("pmt(tasa_periodo(), "), "pmt(period_rate(), ") && !strcmp(key_expr("sin_margen("), "remove_markup("), "key_expr");
+        ok(!strcmp(key_expr("sin("), "sin("), "key_expr leaves sin( alone");
+        ok(vpn && rpn_key(vpn, x, sizeof x, &need, &pop, &cmd) == RA_PUSH && !strcmp(x, "npv(period_rate())"), "NPV in RPN, in English");
+        ok(!strcmp(T("constante(\"%s\")"), "constant(\"%s\")"), "constant() in English");
+        static const char *const ES[] = { "tasa_", "con_impuesto", "sin_impuesto", "con_margen", "sin_margen", "con_descuento", "sin_descuento" };
+        for (int m = 0; m < MODE_COUNT; m++)
+            for (int i = 0; i < MODES[m].nkeys; i++)
+                for (int s = 0; s < 2; s++) {
+                    const char *kt = s ? MODES[m].keys[i].stext : MODES[m].keys[i].text;
+                    for (size_t q = 0; kt && q < sizeof ES / sizeof ES[0]; q++)
+                        if (strstr(key_expr(kt), ES[q])) ok(0, kt);
+                }
+    }
     calc_set_language(CALC_LANG_ES);
     /* menús */
     ok(help_menu("&Tablas...\tCtrl+T") && strstr(help_menu("&Tablas...\tCtrl+T"), "tablas"), "ayuda del menú Tablas");

@@ -296,7 +296,7 @@ void calc_each_func(const Calc *c, calc_fn_cb cb, void *ud)
 
 /* ---------- nombres ---------- */
 
-static const char *const VALUE_BUILTINS[] = { "if", "print", "str", "num", "len", "type", "romano", NULL };
+static const char *const VALUE_BUILTINS[] = { "if", "print", "str", "num", "len", "type", "romano", "roman", NULL };
 
 /* 1 si name es una función que trabaja con valores de cualquier tipo (if, print, str, num, len, type, romano) */
 static int is_value_builtin(const char *name)
@@ -517,6 +517,23 @@ static cnum num_binary(Calc *c, Op op, cnum a, cnum b)
     }
 }
 
+/* nombres de los tipos que da type(x), en el idioma de los mensajes (TR) */
+static const char *const TYPE_NAMES[] = { "número", "texto", "complejo", "matriz", "nada" };
+
+/* s, o el nombre del tipo en el idioma actual si s es uno de esos nombres en español o en inglés */
+static const char *type_name_local(const char *s)
+{
+    for (size_t i = 0; i < sizeof TYPE_NAMES / sizeof TYPE_NAMES[0]; i++)
+        if (!strcmp(s, TYPE_NAMES[i]) || !strcmp(s, calc_tr_en(TYPE_NAMES[i]))) return TR(TYPE_NAMES[i]);
+    return s;
+}
+
+/* 1 si el nodo es una llamada a type() */
+static int is_type_call(const Node *n)
+{
+    return n && n->k == N_CALL && n->name && !strcmp(n->name, "type");
+}
+
 /* evalúa a op b: and/or con cortocircuito, textos, complejos, matrices o números */
 static Value eval_binary(Calc *c, const Node *n)
 {
@@ -549,6 +566,9 @@ static Value eval_binary(Calc *c, const Node *n)
         r = v_num(num_binary(c, n->op, a.n, b.n));
     } else if (a.k == V_STR && b.k == V_STR) {
         int cmp = strcmp(a.s->data, b.s->data);
+        /* type(x) == "texto" y type(x) == "text" valen en los dos idiomas de la interfaz */
+        if (cmp && (n->op == OP_EQ || n->op == OP_NE) && (is_type_call(n->a) || is_type_call(n->b)))
+            cmp = strcmp(type_name_local(a.s->data), type_name_local(b.s->data));
         switch (n->op) {
         case OP_ADD: {
             size_t len = a.s->len + b.s->len;
@@ -731,9 +751,9 @@ static Value eval_value_builtin(Calc *c, const Node *n)
         if (v.k == V_STR) r = v_num((cnum)utf8_len(v.s));
         else calc_fail(c, TR("len: se esperaba un texto"));
     } else if (!strcmp(name, "type")) {
-        const char *t = v.k == V_NUM ? "número" : v.k == V_STR ? "texto" : v.k == V_CPLX ? "complejo" : v.k == V_MAT ? "matriz" : "nada";
+        const char *t = TR(TYPE_NAMES[v.k == V_NUM ? 0 : v.k == V_STR ? 1 : v.k == V_CPLX ? 2 : v.k == V_MAT ? 3 : 4]);
         r = v_text(c, t, strlen(t));
-    } else if (!strcmp(name, "romano")) {   /* romano(14) = "XIV", romano("XIV") = 14 */
+    } else if (!strcmp(name, "romano") || !strcmp(name, "roman")) {   /* romano(14) = "XIV", romano("XIV") = 14 */
         char buf[32];
         cnum k;
         if (v.k == V_NUM) {

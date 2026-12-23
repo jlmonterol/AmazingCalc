@@ -96,7 +96,13 @@ static void note_missing(const char *es)
 /* traducción del texto en español es al idioma actual; si no hay traducción, el mismo texto */
 const char *calc_tr(const char *es)
 {
-    if (lang == CALC_LANG_ES || !es || !*es) return es;
+    return lang == CALC_LANG_ES ? es : calc_tr_en(es);
+}
+
+/* traducción al inglés, sea cual sea el idioma elegido */
+const char *calc_tr_en(const char *es)
+{
+    if (!es || !*es) return es;
     if (!index_ok) build_index();
     size_t lo = 0, hi = nindex;
     while (lo < hi) {   /* búsqueda binaria */

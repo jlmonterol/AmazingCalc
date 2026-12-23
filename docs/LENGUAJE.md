@@ -11,7 +11,9 @@ de una línea continúa la sentencia en la siguiente. Los comentarios empiezan c
 | Número | `42`, `3.5`, `1.2e-3`, `0xFF`, `0b1010`, `0o17`, `pi`, `e` |
 | Texto | `"Hierro"`, `"línea\nnueva"`, `"comillas \"así\""` |
 
-`type(x)` devuelve `"número"`, `"texto"` o `"nada"`.
+`type(x)` devuelve `"número"`, `"texto"`, `"complejo"`, `"matriz"` o `"nada"`; con los mensajes en inglés,
+`"number"`, `"text"`, `"complex"`, `"matrix"` o `"nothing"`. Comparar directamente funciona con los dos nombres en
+cualquier idioma: `type(x) == "número"` y `type(x) == "number"` dan lo mismo.
 
 ### Números con unidades
 
@@ -25,12 +27,13 @@ Se pueden escribir directamente, en cualquier modo; el resultado es un número n
 | `192.168.1.10` | dirección IPv4, como entero de 32 bits |
 
 Las funciones `dms(g, m, s)`, `hms(h, m, s)` e `ip(a, b, c, d)` hacen lo mismo con
-números calculados. `romano(1994)` da `"MCMXCIV"` y `romano("XIV")` da 14; en el modo
+números calculados. `romano(1994)` da `"MCMXCIV"` y `romano("XIV")` da 14 (en inglés, `roman`); en el modo
 Números romanos, `XIV + X` se puede escribir tal cual.
 
 Los modos de la calculadora (Ángulo, Tiempo, Pies y pulgadas, Romanos, Dirección IP) sólo
 cambian cómo se muestra el resultado: `13°15'15"`, `16:15:20`, `5' 10 7/8"`, `MMXXVI`,
-`192.168.1.0`. En la consola: `:ver dms | hora | pies | romano | ip | fraccion | normal`.
+`192.168.1.0`. En la consola: `:ver dms | hora | pies | romano | ip | fraccion | normal`
+(o `:view dms | time | feet | roman | ip | fraction | normal`).
 
 ### Fracciones, estadística y finanzas
 
@@ -226,7 +229,7 @@ end
 | Matrices | `det inv trans trace rows cols norm ident zeros dot cross solve` |
 | Combinatoria | `fact nPr nCr gamma` |
 | Texto | `print(...) str(x) num(texto) len(texto) type(x)` |
-| Sexagesimal, IP, romanos | `dms(g, m, s) hms(h, m, s) ip(a, b, c, d) romano(x)` |
+| Sexagesimal, IP, romanos | `dms(g, m, s) hms(h, m, s) ip(a, b, c, d) romano(x)` (`roman`) |
 | Fechas | `dias_entre sumar_dias sumar_meses dia_semana hoy`, y en inglés `days_between add_days add_months weekday today` (ver abajo) |
 | Tablas (base de datos `datos/amazingcalc.db`) | `dato buscar buscar_fila filas columnas columna crear_tabla agregar poner borrar_fila existe_tabla mostrar convertir constante`, y en inglés `cell_value lookup lookup_row table_rows table_columns column_name create_table add_row set_cell delete_row table_exists show_table convert constant` (ver [BASE_DE_DATOS.md](BASE_DE_DATOS.md)) |
 

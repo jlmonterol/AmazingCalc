@@ -142,14 +142,15 @@ desinstalar-usuario:
 DIST := VersionFinalLinux
 
 version-final: $(BUILD)/amazingcalc $(BUILD)/ncalc $(FABRICA)/amazingcalc.db
-	mkdir -p $(DIST)/datos $(DIST)/ejemplos
+	mkdir -p $(DIST)/datos $(DIST)/ejemplos $(DIST)/examples
 	rm -f $(DIST)/nuevacalc $(DIST)/nuevacalc.png   # el nombre anterior a la 1.0
 	rm -f $(DIST)/amazingcalc $(DIST)/ncalc   # se borra antes de copiar: así se puede actualizar aunque la calculadora esté abierta
-	cp $(BUILD)/amazingcalc $(BUILD)/ncalc src/gui/gtk/crear-acceso-directo.sh $(DIST)/
+	cp $(BUILD)/amazingcalc $(BUILD)/ncalc src/gui/gtk/crear-acceso-directo.sh src/gui/gtk/create-shortcut.sh $(DIST)/
 	strip $(DIST)/amazingcalc $(DIST)/ncalc
-	-chmod 755 $(DIST)/amazingcalc $(DIST)/ncalc $(DIST)/crear-acceso-directo.sh 2>/dev/null
-	cp src/gui/gtk/amazingcalc.png src/gui/gtk/LEEME.txt $(DIST)/
+	-chmod 755 $(DIST)/amazingcalc $(DIST)/ncalc $(DIST)/crear-acceso-directo.sh $(DIST)/create-shortcut.sh 2>/dev/null
+	cp src/gui/gtk/amazingcalc.png src/gui/gtk/LEEME.txt src/gui/gtk/README.txt $(DIST)/
 	cp ejemplos/*.ncp $(DIST)/ejemplos/
+	cp examples/*.ncp $(DIST)/examples/
 	"$(BUILD)/ncalc" --instalar-fabrica $(FABRICA)/amazingcalc.db $(DIST)/datos   # la de fábrica; amazingcalc.db no se toca
 	@echo "Lista: $(DIST)/ (se puede mover o copiar entera)"
 

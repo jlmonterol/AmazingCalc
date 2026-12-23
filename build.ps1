@@ -26,16 +26,17 @@ if ($Target -eq "version-final") {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     $ErrorActionPreference = "Stop"
     $dist = "$PSScriptRoot\VersionFinalWindows"
-    New-Item -ItemType Directory -Force "$dist\datos", "$dist\ejemplos" | Out-Null
+    New-Item -ItemType Directory -Force "$dist\datos", "$dist\ejemplos", "$dist\examples" | Out-Null
     foreach ($exe in "AmazingCalc.exe", "ncalc.exe") {
         Copy-Item "$PSScriptRoot\build\$exe" $dist -Force
         & strip "$dist\$exe"
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
-    Copy-Item "$PSScriptRoot\src\gui\win32\LEEME.txt" $dist -Force
+    Copy-Item "$PSScriptRoot\src\gui\win32\LEEME.txt", "$PSScriptRoot\src\gui\win32\README.txt" $dist -Force
     # los ejemplos son del programa: siempre se actualizan. La base de datos puede tener cambios
     # del usuario: sólo se copia la de fábrica si falta (la 1.2 migra las tablas .csv de la 1.1)
     Copy-Item "$PSScriptRoot\ejemplos\*.ncp" "$dist\ejemplos" -Force
+    Copy-Item "$PSScriptRoot\examples\*.ncp" "$dist\examples" -Force
     # la copia de fábrica (de sólo lectura) siempre se renueva; amazingcalc.db, la del usuario, no se toca:
     # el programa la crea a partir de la de fábrica la primera vez y pasa a ella los datos de la 1.1
     & "$PSScriptRoot\build\ncalc.exe" --instalar-fabrica "$PSScriptRoot\build\fabrica\amazingcalc.db" "$dist\datos"

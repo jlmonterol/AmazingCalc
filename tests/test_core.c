@@ -100,7 +100,29 @@ static void test_language(Calc *c)
     ok_val(c, "\"abc\" == \"abc\"", 1);
     ok_val(c, "\"abc\" < \"abd\"", 1);
     ok_val(c, "\"1\" == 1", 0);
-    ok_text(c, "type(\"x\") + \"/\" + type(1)", "texto/número");
+    ok_text(c, "type(\"x\") + \"/\" + type(1)", calc_get_language() == CALC_LANG_EN ? "text/number" : "texto/número");
+    /* los nombres de tipo se comparan igual en los dos idiomas, y siguen al de los mensajes */
+    {
+        CalcLang antes = calc_get_language();
+        for (int en = 0; en < 2; en++) {
+            calc_set_language(en ? CALC_LANG_EN : CALC_LANG_ES);
+            ok_text(c, "type(1)", en ? "number" : "número");
+            ok_text(c, "type(\"x\")", en ? "text" : "texto");
+            ok_text(c, "type(cplx(1, 1))", en ? "complex" : "complejo");
+            ok_text(c, "type([1, 2])", en ? "matrix" : "matriz");
+            ok_val(c, "type(1) == \"número\"", 1);
+            ok_val(c, "type(1) == \"number\"", 1);
+            ok_val(c, "\"text\" == type(\"x\")", 1);
+            ok_val(c, "type(1) != \"texto\"", 1);
+            ok_val(c, "type(1) != \"text\"", 1);
+            ok_val(c, "type(1) == \"otra cosa\"", 0);
+            ok_val(c, "\"number\" == \"número\"", 0);   /* sin type(), son textos distintos */
+            ok_text(c, "roman(14)", "XIV");
+            ok_val(c, "roman(\"XIV\") + romano(\"I\")", 15);
+            ok_err_msg(c, "roman(4000)", en ? "roman: only integers" : "romano: sólo enteros");
+        }
+        calc_set_language(antes);
+    }
     ok_text(c, "\"comillas \\\"dentro\\\"\"", "comillas \"dentro\"");
     ok_err_msg(c, "\"a\" + 1", "texto con un número");
     ok_err_msg(c, "sin(\"x\")", "se esperaba un número");
@@ -254,7 +276,7 @@ static void test_database(void)
     ok_val(c, "buscar(\"prueba\", \"nombre\", \"AGUA\", \"valor\")", 18.015);   /* sin distinguir mayúsculas */
     ok_val(c, "buscar_fila(\"prueba\", \"nombre\", \"Oro\")", 0);
     ok_val(c, "buscar_fila(\"prueba\", 2, 58.44)", 2);
-    ok_text(c, "type(dato(\"prueba\", 2, \"codigo\"))", "nada");
+    ok_text(c, "type(dato(\"prueba\", 2, \"codigo\"))", calc_tr("nada"));
     ok_val(c, "poner(\"prueba\", 2, \"codigo\", 99)", 99);
     ok_err_msg(c, "dato(\"prueba\", 4, 1)", "filas de 1 a 3");
     ok_err_msg(c, "dato(\"prueba\", 1, \"color\")", "no tiene la columna");
@@ -600,6 +622,14 @@ static void test_migration(void)
     ok_val(c, "dato(\"units\", 1, \"factor\")", 99);         /* las demás no se tocaron */
     check(!calc_db_restore(c, "gastos", rep, sizeof rep) && strstr(rep, "no es una tabla de fábrica"), "gastos no es de fábrica");
     check(calc_db_restore(c, NULL, rep, sizeof rep) && strstr(rep, "7 tablas de fábrica") && strstr(rep, "respaldos"), "restaurar todas");
+    /* carpeta de las copias: se sigue usando la que ya hay; en una carpeta nueva, según el idioma */
+    {
+        char bk[1400];
+        CalcLang antes = calc_get_language();
+        calc_set_language(CALC_LANG_EN);
+        check(calc_db_backup(c, bk, sizeof bk, err, sizeof err) && strstr(bk, "respaldos"), "en inglés se sigue usando respaldos");
+        calc_set_language(antes);
+    }
     ok_val(c, "dato(\"units\", 1, \"factor\")", 1);       /* units restaurada */
     ok_val(c, "filas(\"gastos\")", 2);
     ok_text(c, "dato(\"mis gastos\", 1, \"concepto\")", "Pan");
@@ -874,7 +904,7 @@ static void test_complex_matrix(void)
     ok_val(c, "real(cplx(3, 4)) + imag(cplx(3, 4))", 7);
     ok_val(c, "arg(cplx(0, 1))", 90);                  /* en la unidad de ángulo actual */
     ok_text(c, "polar(2, 90)", "2i");
-    ok_text(c, "type(cplx(1, 1))", "complejo");
+    ok_text(c, "type(cplx(1, 1))", calc_tr("complejo"));
     ok_err(c, "sqrt(-4)");                             /* fuera del modo complejo, error */
     ok_err(c, "cplx(1, 1) < 2");
     ok_err(c, "3i");
@@ -1000,6 +1030,21 @@ static void test_units(void)
     Calc *c = calc_new();
     calc_set_data_dir(c, FABRICA);
     ok_val(c, "convertir(1, \"km\", \"m\")", 1000);
+    {   /* los mensajes nombran la función en el idioma elegido */
+        CalcLang antes = calc_get_language();
+        for (int en = 0; en < 2; en++) {
+            char e[300];
+            double r;
+            calc_set_language(en ? CALC_LANG_EN : CALC_LANG_ES);
+            ok_err_msg(c, "lookup(\"elements\", \"symbol\", \"Zz\", \"mass\")", en ? "lookup: " : "buscar: ");
+            ok_err_msg(c, "crear_tabla(\"a/b\", \"x\")", en ? "create_table: " : "crear_tabla: ");
+            total++;
+            if (calc_convert(c, 1, "km", "xyz", &r, e, sizeof e) || strncmp(e, en ? "convert: " : "convertir: ", en ? 9 : 11)) {
+                fails++; printf("FALLA  mensaje de calc_convert: %s\n", e);
+            }
+        }
+        calc_set_language(antes);
+    }
     ok_val(c, "convertir(1, \"mi\", \"km\")", 1.609344);
     ok_val(c, "convertir(12, \"in\", \"ft\")", 1);
     ok_val(c, "convertir(100, \"°C\", \"°F\")", 212);

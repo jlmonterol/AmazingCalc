@@ -108,6 +108,8 @@ int        calc_db_create(Calc *c, const char *const *paths, int n, char *err, s
 int        calc_migrate(Calc *c, char *report, size_t sz);
 int        calc_db_restore(Calc *c, const char *table, char *report, size_t sz);
 int        calc_install_default(const char *src, const char *dir, char *err, size_t errsz);
+/* nombre de la carpeta de datos que hay dentro de base: "data" si es la que está; si no, "datos" */
+const char *calc_data_folder(const char *base);
 /* Configuración de las interfaces (antes ventana.ini) en la base: líneas clave=valor */
 char      *calc_settings_get(Calc *c);                                   /* liberar con free; NULL si no hay */
 int        calc_settings_put(Calc *c, const char *text, char *err, size_t errsz);
@@ -343,6 +345,8 @@ CalcLang    calc_get_language(void);
 /* Traduce un texto escrito en español al idioma actual; si no hay traducción, lo devuelve igual.
  * El puntero devuelto es permanente (no se libera). */
 const char *calc_tr(const char *es);
+/* lo mismo, siempre al inglés */
+const char *calc_tr_en(const char *es);
 
 /* Par de textos {español, inglés}. Una interfaz registra con calc_add_texts su propia tabla de
  * traducciones (que debe existir mientras dure el programa). */
